@@ -1502,3 +1502,341 @@ body.modo-foco .pergaminho-leitura {
   color: var(--carmesim);
   transform: translateY(-1px);
 }
+
+/* =========================================================================
+   CORREÇÕES DE RESPONSIVIDADE MOBILE (CELULARES E TABLETS)
+   ========================================================================= */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img, svg, iframe {
+  max-width: 100%;
+}
+
+/* 1. Telas até 820px (Tablets e Celulares Grandes) */
+@media (max-width: 820px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  /* Conflito resolvido: garante que o menu colapsável fique escondido até clicar no botão ☰ */
+  .cabecalho-site .nav-conteudo {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    text-align: left;
+    padding: 12px 0;
+    gap: 10px;
+  }
+
+  .logo {
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    max-width: calc(100% - 56px);
+    line-height: 1.2;
+  }
+
+  .cabecalho-site .nav-area-colapsavel {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 14px;
+    padding-top: 14px;
+    margin-top: 8px;
+    border-top: 1px dashed var(--borda-sepia);
+  }
+
+  .cabecalho-site .nav-area-colapsavel.aberto {
+    display: flex;
+  }
+
+  .cabecalho-site .menu-lista {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .menu-lista li {
+    width: 100%;
+  }
+
+  .menu-lista a {
+    display: block;
+    width: 100%;
+    padding: 8px 4px;
+    text-align: left;
+  }
+
+  .link-editor {
+    text-align: center;
+    padding: 10px 14px !important;
+  }
+
+  .busca-global-wrapper {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .btn-tema {
+    width: 100%;
+    justify-content: center;
+    padding: 10px 14px;
+  }
+
+  /* Faixa superior de data/clima */
+  .faixa-status-campanha {
+    padding: 6px 12px;
+    font-size: 0.76rem;
+  }
+
+  .faixa-status-campanha .conteudo-status {
+    gap: 4px 12px;
+  }
+
+  /* Banners e Seções */
+  .hero-grimorio {
+    padding: 40px 16px;
+  }
+
+  .hero-grimorio h1 {
+    font-size: 1.9rem;
+    line-height: 1.2;
+  }
+
+  .hero-grimorio p {
+    font-size: 1rem;
+  }
+
+  .banner-interno {
+    padding: 28px 0;
+  }
+
+  .banner-interno h1 {
+    font-size: 1.65rem;
+    line-height: 1.25;
+  }
+
+  .secao {
+    padding: 32px 0;
+  }
+
+  .cabecalho-secao {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cabecalho-secao h2 {
+    font-size: 1.3rem;
+  }
+
+  /* Grid de Cards sem estouro horizontal */
+  .grid-cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .card-pergaminho {
+    padding: 18px;
+  }
+
+  /* Atlas Interativo & Ferramentas no Celular */
+  .container-mapa-interativo {
+    padding: 8px;
+    margin-bottom: 24px;
+  }
+
+  .barra-ferramentas-atlas {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 10px;
+    gap: 10px;
+  }
+
+  .grupo-controle-atlas {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .grupo-controle-atlas:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .select-pino-atlas {
+    min-width: 0;
+    width: 100%;
+    font-size: 0.88rem;
+  }
+
+  .btn-regua-atlas {
+    width: 100%;
+    text-align: center;
+    padding: 9px 10px;
+    font-size: 0.82rem;
+  }
+
+  #mapa-interativo {
+    height: 380px;
+    touch-action: none;
+  }
+
+  .barra-coordenadas {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.8rem;
+  }
+
+  /* Controles do Leaflet mais compactos no mobile */
+  .legenda-leaflet {
+    padding: 6px 10px;
+    font-size: 0.74rem;
+    line-height: 1.4;
+    max-width: 170px;
+  }
+
+  .legenda-leaflet h4 {
+    font-size: 0.78rem;
+  }
+
+  .leaflet-popup-content {
+    margin: 10px 12px !important;
+    max-width: 220px !important;
+  }
+
+  /* Botões das 19 Regiões: carrossel horizontal deslizável no mobile em vez de parede gigante */
+  .filtros-regiao {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+    margin-bottom: 22px;
+    gap: 8px;
+  }
+
+  .filtros-regiao .btn-filtro {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
+  /* Leitura de Artigos */
+  .pergaminho-leitura {
+    padding: 22px 16px;
+  }
+
+  .pergaminho-leitura h1 {
+    font-size: 1.65rem;
+  }
+
+  .barra-ferramentas-leitura {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .controles-fonte {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .corpo-texto > p:first-of-type::first-letter {
+    font-size: 2.8rem;
+    margin: 2px 10px 2px 0;
+  }
+
+  .tooltip-wiki {
+    max-width: calc(100vw - 32px);
+    left: 16px !important;
+    right: 16px !important;
+  }
+
+  /* Carrossel da Home */
+  .carrossel-wrapper {
+    gap: 6px;
+  }
+
+  .btn-carrossel {
+    width: 34px;
+    height: 34px;
+    font-size: 1rem;
+  }
+
+  .carrossel-trilho .card-pergaminho {
+    flex: 0 0 82vw;
+    max-width: 300px;
+  }
+
+  /* Editor / Escrivaninha no Celular */
+  .box-editor {
+    padding: 18px 14px;
+  }
+
+  .item-rascunho {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .acoes-rascunho {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .acoes-rascunho button {
+    flex: 1 1 auto;
+  }
+
+  /* Linha do tempo de Lore */
+  .barra-controles-lore {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .alternador-visualizacao-lore {
+    width: 100%;
+  }
+
+  .btn-view-lore {
+    flex: 1;
+    text-align: center;
+  }
+
+  .linha-do-tempo-lore {
+    padding-left: 26px;
+  }
+
+  .ponto-timeline {
+    left: -22px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* 2. Ajustes finos para telas muito estreitas (até 420px) */
+@media (max-width: 420px) {
+  .logo {
+    font-size: 1.12rem;
+  }
+
+  .grupo-controle-atlas {
+    grid-template-columns: 1fr;
+  }
+
+  #mapa-interativo {
+    height: 330px;
+  }
+
+  .hero-grimorio h1 {
+    font-size: 1.65rem;
+  }
+}
