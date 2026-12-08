@@ -1,0 +1,189 @@
+// Lista central de páginas públicas do site
+const paginasMenu = [
+  { nome: "Início", arquivo: "index.html" },
+  { nome: "Geografia", arquivo: "geografia.html" },
+  { nome: "Lore & História", arquivo: "lore.html" },
+  { nome: "Crônicas", arquivo: "cronicas.html" }
+];
+
+// Aplica o tema salvo imediatamente para evitar piscar a tela clara
+function aplicarTemaSalvo() {
+  const temaSalvo = localStorage.getItem("dagmar_tema");
+  if (temaSalvo === "escuro") {
+    document.body.classList.add("tema-escuro");
+  }
+}
+
+// Injeta automaticamente um Favicon SVG de Brasão/Grimório na aba do navegador
+function injetarFavicon() {
+  if (document.querySelector("link[rel*='icon']")) return;
+
+  const svgBrasao = `
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
+      <path d='M10 8 H54 V34 C54 48 32 58 32 58 C32 58 10 48 10 34 Z' fill='%237c2d12' stroke='%23e6d7b9' stroke-width='4'/>
+      <text x='32' y='40' font-family='Georgia, serif' font-size='28' font-weight='bold' fill='%23fbf6ea' text-anchor='middle'>D</text>
+    </svg>
+  `.trim();
+
+  const link = document.createElement("link");
+  link.rel = "icon";
+  link.type = "image/svg+xml";
+  link.href = `data:image/svg+xml,${svgBrasao}`;
+  document.head.appendChild(link);
+}
+
+function carregarLayout() {
+  aplicarTemaSalvo();
+  injetarFavicon();
+
+  const paginaAtual = window.location.pathname.split("/").pop() || "index.html";
+  const estaEscuro = document.body.classList.contains("tema-escuro");
+
+  // 1. Monta o Cabeçalho + Botão Mobile + Menu + Busca + Botão de Tema
+  const header = document.getElementById("header-principal");
+  if (header) {
+    const linksHTML = paginasMenu.map((pagina) => {
+      const classeAtivo = paginaAtual === pagina.arquivo ? "ativo" : "";
+      return `<li><a href="${pagina.arquivo}" class="${classeAtivo}">${pagina.nome}</a></li>`;
+    }).join("");
+
+    const faixaCampanhaHTML = (typeof ESTADO_CAMPANHA_DAGMAR !== "undefined" && ESTADO_CAMPANHA_DAGMAR.ativo)
+      ? `
+        <div class="faixa-status-campanha">
+          <div class="container conteudo-status">
+            <span>📜 <strong>${ESTADO_CAMPANHA_DAGMAR.dataMundo}</strong></span>
+            <span>•</span>
+            <span>${ESTADO_CAMPANHA_DAGMAR.faseLua}</span>
+            <span>•</span>
+            <span>${ESTADO_CAMPANHA_DAGMAR.climaAtual}</span>
+          </div>
+        </div>
+      `
+      : "";
+
+    header.innerHTML = `
+      ${faixaCampanhaHTML}
+      <div class="container nav-conteudo">
+        <a href="index.html" class="logo">Crônicas de Dagmar</a>
+        
+        <button id="btn-menu-mobile" class="btn-menu-mobile" aria-label="Abrir menu">☰</button>
+
+        <div id="nav-colapsavel" class="nav-area-colapsavel">
+          <nav>
+            <ul class="menu-lista">${linksHTML}</ul>
+          </nav>
+
+          <div class="busca-global-wrapper">
+            <input 
+              type="search" 
+              id="input-busca-global" 
+              class="input-busca-global" 
+              placeholder="Buscar NPC, local, facção..." 
+              autocomplete="off"
+            >
+            <div id="resultados-busca" class="resultados-busca-dropdown escondido"></div>
+          </div>
+
+          <button id="btn-alternar-tema" class="btn-tema" title="Alternar modo claro/escuro">
+            ${estaEscuro ? "☀️ Claro" : "🌙 Escuro"}
+          </button>
+
+          <button id="btn-pergaminho-aleatorio" class="btn-tema" title="Abrir um registro aleatório de Dagmar">
+            🎲 Aleatório
+          </button>
+        </div>
+      </div>
+    `;
+
+    // Controle do botão hambúrguer no celular
+    const btnMobile = document.getElementById("btn-menu-mobile");
+    const navColapsavel = document.getElementById("nav-colapsavel");
+
+    btnMobile.addEventListener("click", () => {
+      const estaAberto = navColapsavel.classList.toggle("aberto");
+      btnMobile.innerText = estaAberto ? "✕" : "☰";
+    });
+
+    // Controle do Modo Noturno (Couro Escuro)
+    const btnTema = document.getElementById("btn-alternar-tema");
+    btnTema.addEventListener("click", () => {
+      const ativouEscuro = document.body.classList.toggle("tema-escuro");
+      localStorage.setItem("dagmar_tema", ativouEscuro ? "escuro" : "claro");
+      btnTema.innerHTML = ativouEscuro ? "☀️ Claro" : "🌙 Escuro";
+    });
+
+    // Botão Pergaminho Aleatório (Explorar ao Acaso)
+    const btnAleatorio = document.getElementById("btn-pergaminho-aleatorio");
+    btnAleatorio.addEventListener("click", () => {
+      if (typeof obterTodosArtigos !== "function") return;
+      const todos = obterTodosArtigos();
+      if (todos.length === 0) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const idAtual = Number(params.get("id"));
+      const candidatos = todos.length > 1 ? todos.filter(a => a.id !== idAtual) : todos;
+      const sorteado = candidatos[Math.floor(Math.random() * candidatos.length)];
+
+      window.location.href = `artigo.html?id=${sorteado.id}`;
+    });
+
+    configurarBuscaGlobal();
+  }
+
+  // 2. Monta o Rodapé com acesso discreto ao Editor
+  const footer = document.getElementById("footer-principal");
+  if (footer) {
+    footer.innerHTML = `
+      <div class="container">
+        <p>Compêndio Oficial do Cenário de Dagmar • Todos os registros reservados.</p>
+        <p style="margin-top: 8px; font-size: 0.8rem;">
+          <a href="editor.html" style="color: var(--tinta-suave); text-decoration: none;">🗝️ Escrivaninha do Guardião</a>
+        </p>
+      </div>
+    `;
+  }
+}
+
+// Motor da Busca em Tempo Real
+function configurarBuscaGlobal() {
+  const inputBusca = document.getElementById("input-busca-global");
+  const caixaResultados = document.getElementById("resultados-busca");
+
+  if (!inputBusca || typeof obterTodosArtigos !== "function") return;
+
+  inputBusca.addEventListener("input", () => {
+    const termo = inputBusca.value.trim().toLowerCase();
+
+    if (termo.length < 2) {
+      caixaResultados.classList.add("escondido");
+      return;
+    }
+
+    const todos = obterTodosArtigos();
+    const encontrados = todos.filter((art) => {
+      const textoCompleto = `${art.titulo} ${art.resumo} ${art.textoCompleto || ""} ${art.subregiao} ${art.campanha || ""}`.toLowerCase();
+      return textoCompleto.includes(termo);
+    });
+
+    if (encontrados.length === 0) {
+      caixaResultados.innerHTML = `<div class="item-busca"><span>Nenhum registro encontrado para "${inputBusca.value}".</span></div>`;
+    } else {
+      caixaResultados.innerHTML = encontrados.slice(0, 8).map((art) => `
+        <a href="artigo.html?id=${art.id}" class="item-busca">
+          <strong>${art.titulo}</strong>
+          <span>${art.categoria.toUpperCase()} • ${art.subregiao}</span>
+        </a>
+      `).join("");
+    }
+
+    caixaResultados.classList.remove("escondido");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".busca-global-wrapper")) {
+      caixaResultados.classList.add("escondido");
+    }
+  });
+}
+
+carregarLayout();

@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Geografia & Atlas Interativo | Dagmar</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    .modal-cartografo-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 14, 11, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9800;
+      padding: 16px;
+    }
+    .modal-cartografo-overlay.escondido {
+      display: none;
+    }
+    .modal-cartografo-box {
+      background-color: var(--pergaminho-card);
+      border: 2px solid var(--carmesim);
+      border-radius: 8px;
+      padding: 24px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .modal-cartografo-box h3 {
+      font-family: 'Cinzel', serif;
+      color: var(--carmesim);
+      margin-bottom: 6px;
+    }
+    .painel-cartografo-ativo {
+      background-color: var(--pergaminho-escuro);
+      border-bottom: 1px solid var(--borda-sepia);
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .painel-cartografo-ativo.escondido {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <header id="header-principal" class="cabecalho-site"></header>
+
+  <main>
+    <section class="banner-interno">
+      <div class="container">
+        <h1>Atlas Interativo de Dagmar</h1>
+        <p>Selecione uma região abaixo para filtrar os registros, localizar marcos e medir distâncias de viagem.</p>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        
+        <div class="container-mapa-interativo">
+          <!-- Barra de Ferramentas Cartográficas -->
+          <div class="barra-ferramentas-atlas">
+            <div class="grupo-controle-atlas">
+              <label for="select-ir-para-pino" style="font-size: 0.88rem; font-weight: bold;">🎯 Ir para local:</label>
+              <select id="select-ir-para-pino" class="select-pino-atlas">
+                <option value="">Selecione um marcador...</option>
+              </select>
+            </div>
+
+            <div class="grupo-controle-atlas">
+              <button type="button" id="btn-alternar-regua" class="btn-regua-atlas">
+                📏 Medir Distância
+              </button>
+              <button type="button" id="btn-limpar-regua" class="btn-regua-atlas escondido">
+                ✖ Limpar Traçado
+              </button>
+              <button type="button" id="btn-modo-cartografo" class="btn-regua-atlas">
+                🗝️ Modo Cartógrafo
+              </button>
+              <button type="button" id="btn-tela-cheia-mapa" class="btn-regua-atlas">
+                ⛶ Tela Cheia
+              </button>
+            </div>
+          </div>
+
+          <!-- Faixa exibida apenas quando o Modo Cartógrafo está desbloqueado -->
+          <div id="painel-cartografo" class="painel-cartografo-ativo escondido">
+            <span>🖋️ <strong>Modo Cartógrafo Ativo:</strong> Clique em qualquer ponto do mapa para cravar um novo pino.</span>
+            <div class="grupo-controle-atlas">
+              <button type="button" id="btn-baixar-dados-mapa" class="btn-regua-atlas" style="border-color: var(--carmesim);">
+                ⬇️ Baixar dados-mapa.js
+              </button>
+              <button type="button" id="btn-limpar-pinos-locais" class="btn-regua-atlas">
+                🗑️ Limpar Pinos Locais
+              </button>
+            </div>
+          </div>
+
+          <div id="mapa-interativo"></div>
+
+          <div class="barra-coordenadas">
+            <span id="status-ferramenta-mapa">Clique no mapa para obter a coordenada <strong>[Y, X]</strong>.</span>
+            <span id="coord-clicada" style="color: var(--carmesim); font-weight: bold;">Coordenada: clique no mapa</span>
+          </div>
+        </div>
+
+        <!-- Os botões das 19 regiões são preenchidos automaticamente via JS -->
+        <div class="filtros-regiao" id="botoes-regiao"></div>
+
+        <div class="cabecalho-secao">
+          <h2 id="subtitulo-locais">Todos os Registros Geográficos</h2>
+        </div>
+
+        <div id="lista-geografia" class="grid-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Visual para Criar Pino sem VS Code -->
+  <div id="modal-novo-pino" class="modal-cartografo-overlay escondido">
+    <div class="modal-cartografo-box">
+      <h3>Cravar Novo Marcador</h3>
+      <p id="modal-pino-coords-texto" style="font-size: 0.85rem; color: var(--tinta-suave); margin-bottom: 14px;"></p>
+
+      <form id="form-novo-pino">
+        <div class="campo-grimorio">
+          <label for="pino-nome">Nome do Local *</label>
+          <input type="text" id="pino-nome" required placeholder="Ex: Forte Cinzento">
+        </div>
+
+        <div class="campo-grimorio">
+          <label for="pino-tipo">Ícone / Categoria *</label>
+          <select id="pino-tipo">
+            <option value="cidade">👑 Capital ou Cidade</option>
+            <option value="fortaleza">🏰 Torre ou Fortaleza</option>
+            <option value="ruina">💀 Ruína ou Masmorra</option>
+            <option value="regiao">🧭 Região ou Território</option>
+          </select>
+        </div>
+
+        <div class="campo-grimorio">
+          <label for="pino-regiao-mapa">Exibir em qual mapa?</label>
+          <select id="pino-regiao-mapa"></select>
+        </div>
+
+        <div class="campo-grimorio">
+          <label for="pino-artigo">Vincular a um Artigo (opcional)</label>
+          <select id="pino-artigo">
+            <option value="">Nenhum artigo vinculado</option>
+          </select>
+        </div>
+
+        <div class="campo-grimorio">
+          <label for="pino-descricao">Descrição curta no balão *</label>
+          <textarea id="pino-descricao" rows="2" required placeholder="Ex: Antiga fortaleza que guarda a passagem leste."></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
+          <button type="button" id="btn-cancelar-pino" class="btn-regua-atlas">Cancelar</button>
+          <button type="submit" class="btn-regua-atlas ativo">Salvar Marcador</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer id="footer-principal" class="rodape-site"></footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="js/dados-geografia.js"></script>
+  <script src="js/dados-lore.js"></script>
+  <script src="js/dados-cronicas.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/dados-mapa.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    // =========================================================================
+    // 1. DIMENSÕES DO MAPA GERAL, ESCALA E SENHA DO MESTRE
+    // =========================================================================
+    const LARGURA_PADRAO = 8000;
+    const ALTURA_PADRAO = 12000;
+    const IMAGEM_MAPA_GERAL = "img/mapa-dagmar.webp";
+    const SENHA_CARTOGRAFO = "dagmar123"; // Mesma senha da Escrivaninha
+
+    const MILHAS_POR_PIXEL = 0.25;
+    const MILHAS_POR_DIA_MARCHA = 24;
+
+    // =========================================================================
+    // 2. CONFIGURAÇÃO DOS MAPAS BASE POR REGIÃO
+    // =========================================================================
+    const configMapasBase = {
+      todas: {
+        titulo: "Continente de Dagmar (Mapa Geral)",
+        imagem: IMAGEM_MAPA_GERAL,
+        largura: LARGURA_PADRAO,
+        altura: ALTURA_PADRAO,
+        camadaHex: ""
+      }
+    };
+
+    REGIOES_DAGMAR.forEach((nomeRegiao) => {
+      configMapasBase[nomeRegiao] = {
+        titulo: `Mapa Regional: ${nomeRegiao}`,
+        imagem: IMAGEM_MAPA_GERAL,
+        largura: LARGURA_PADRAO,
+        altura: ALTURA_PADRAO,
+        camadaHex: ""
+      };
+    });
+
+    // =========================================================================
+    // 3. ÍCONES PERSONALIZADOS E MOTOR DO LEAFLET
+    // =========================================================================
+    const configTipos = {
+      cidade:    { classe: "pino-cidade",    simbolo: "👑", rotulo: "Capitais & Cidades", cor: "#9a6b26" },
+      fortaleza: { classe: "pino-fortaleza", simbolo: "🏰", rotulo: "Torres & Fortalezas", cor: "#7c2d12" },
+      ruina:     { classe: "pino-ruina",     simbolo: "💀", rotulo: "Ruínas & Masmorras", cor: "#2c1e16" },
+      regiao:    { classe: "pino-regiao",    simbolo: "🧭", rotulo: "Regiões & Territórios", cor: "#3f6212" }
+    };
+
+    function criarIconeDagmar(tipo) {
+      const cfg = configTipos[tipo] || configTipos.regiao;
+      return L.divIcon({
+        className: "",
+        html: `<div class="pino-dagmar ${cfg.classe}"><span>${cfg.simbolo}</span></div>`,
+        iconSize: [34, 34],
+        iconAnchor: [17, 34],
+        popupAnchor: [0, -34]
+      });
+    }
+
+    const mapa = L.map('mapa-interativo', {
+      crs: L.CRS.Simple,
+      minZoom: -3,
+      maxZoom: 2
+    });
+
+    let camadaImagemAtual = null;
+    let controleCamadasAtual = null;
+    let gruposAtuais = [];
+    let marcadoresInstanciados = {};
+    let regiaoAtualNoMapa = 'todas';
+
+    const selectIrParaPino = document.getElementById('select-ir-para-pino');
+
+    function montarMapaDaRegiao(regiaoChave, manterZoom = false) {
+      regiaoAtualNoMapa = regiaoChave;
+      const dadosAtlas = configMapasBase[regiaoChave] || configMapasBase.todas;
+      const limites = [[0, 0], [dadosAtlas.altura, dadosAtlas.largura]];
+
+      if (camadaImagemAtual) mapa.removeLayer(camadaImagemAtual);
+      if (controleCamadasAtual) mapa.removeControl(controleCamadasAtual);
+      gruposAtuais.forEach(grupo => mapa.removeLayer(grupo));
+      gruposAtuais = [];
+      marcadoresInstanciados = {};
+
+      camadaImagemAtual = L.imageOverlay(dadosAtlas.imagem, limites).addTo(mapa);
+      if (!manterZoom) {
+        mapa.fitBounds(limites);
+      }
+
+      const grupos = {
+        cidade: L.layerGroup().addTo(mapa),
+        fortaleza: L.layerGroup().addTo(mapa),
+        ruina: L.layerGroup().addTo(mapa),
+        regiao: L.layerGroup().addTo(mapa)
+      };
+      gruposAtuais = Object.values(grupos);
+
+      // Filtra marcadores da base oficial + salvos localmente para a região selecionada
+      const todosPinos = obterTodosMarcadoresMapa().filter(
+        pino => (pino.regiaoMapa || 'todas') === regiaoChave
+      );
+
+      selectIrParaPino.innerHTML = `<option value="">Selecione um marcador (${todosPinos.length})...</option>`;
+
+      todosPinos.forEach((local, idx) => {
+        const destino = grupos[local.tipo] || grupos.regiao;
+        const marcador = L.marker(local.coords, { icon: criarIconeDagmar(local.tipo) }).addTo(destino);
+
+        const linkArtigo = local.artigoId
+          ? `<a href="artigo.html?id=${local.artigoId}" class="titulo-link" style="font-weight:bold; font-size:0.85rem;">Abrir registro completo →</a>`
+          : '';
+
+        marcador.bindPopup(`
+          <div class="popup-dagmar">
+            <h4>${local.nome}</h4>
+            <p>${local.descricao}</p>
+            ${linkArtigo}
+          </div>
+        `);
+
+        marcadoresInstanciados[idx] = { marcador, coords: local.coords };
+        const cfg = configTipos[local.tipo] || configTipos.regiao;
+        selectIrParaPino.innerHTML += `<option value="${idx}">${cfg.simbolo} ${local.nome}</option>`;
+      });
+
+      const overlays = {
+        "👑 Capitais & Cidades": grupos.cidade,
+        "🏰 Torres & Fortalezas": grupos.fortaleza,
+        "💀 Ruínas & Masmorras": grupos.ruina,
+        "🧭 Regiões & Territórios": grupos.regiao
+      };
+
+      if (dadosAtlas.camadaHex) {
+        const camadaHex = L.imageOverlay(dadosAtlas.camadaHex, limites);
+        overlays["⬡ Grade Hexagonal (Hexcrawl)"] = camadaHex;
+        gruposAtuais.push(camadaHex);
+      }
+
+      controleCamadasAtual = L.control.layers({ [dadosAtlas.titulo]: camadaImagemAtual }, overlays).addTo(mapa);
+    }
+
+    selectIrParaPino.addEventListener('change', () => {
+      const idx = selectIrParaPino.value;
+      if (idx === '' || !marcadoresInstanciados[idx]) return;
+
+      const alvo = marcadoresInstanciados[idx];
+      mapa.flyTo(alvo.coords, 0, { duration: 1.2 });
+      setTimeout(() => alvo.marcador.openPopup(), 1250);
+    });
+
+    const legenda = L.control({ position: 'bottomleft' });
+    legenda.onAdd = function () {
+      const div = L.DomUtil.create('div', 'legenda-leaflet');
+      const itensHTML = Object.values(configTipos).map(item => `
+        <div class="item-legenda">
+          <span class="bolinha-legenda" style="background-color: ${item.cor};"></span>
+          <span>${item.simbolo} ${item.rotulo}</span>
+        </div>
+      `).join('');
+      div.innerHTML = `<h4>Legenda do Atlas</h4>${itensHTML}`;
+      return div;
+    };
+    legenda.addTo(mapa);
+
+    // =========================================================================
+    // 4. MODO CARTÓGRAFO VISUAL (CRIAR PINOS SEM VS CODE + EXPORTAR JS)
+    // =========================================================================
+    let modoCartografoAtivo = false;
+    let coordsPendentes = null;
+
+    const btnModoCartografo = document.getElementById('btn-modo-cartografo');
+    const painelCartografo = document.getElementById('painel-cartografo');
+    const modalNovoPino = document.getElementById('modal-novo-pino');
+    const formNovoPino = document.getElementById('form-novo-pino');
+
+    // Preenche opções de mapa e artigos dentro do modal
+    const selectRegiaoModal = document.getElementById('pino-regiao-mapa');
+    selectRegiaoModal.innerHTML = `<option value="todas">Continente de Dagmar (Mapa Geral)</option>` +
+      REGIOES_DAGMAR.map(r => `<option value="${r}">${r}</option>`).join('');
+
+    const selectArtigoModal = document.getElementById('pino-artigo');
+    obterTodosArtigos().forEach(art => {
+      selectArtigoModal.innerHTML += `<option value="${art.id}">[${art.categoria.toUpperCase()}] ${art.titulo}</option>`;
+    });
+
+    btnModoCartografo.addEventListener('click', () => {
+      if (!modoCartografoAtivo) {
+        const autenticado = sessionStorage.getItem('dagmar_mestre_ok') === 'true';
+        if (!autenticado) {
+          const tentativa = prompt("Digite a senha do Guardião para ativar o Modo Cartógrafo:");
+          if (tentativa !== SENHA_CARTOGRAFO) {
+            alert("Senha incorreta.");
+            return;
+          }
+          sessionStorage.setItem('dagmar_mestre_ok', 'true');
+        }
+        // Desativa régua se estiver ligada
+        if (modoReguaAtivo) btnAlternarRegua.click();
+
+        modoCartografoAtivo = true;
+        btnModoCartografo.classList.add('ativo');
+        btnModoCartografo.innerText = "🗝️ Sair do Cartógrafo";
+        painelCartografo.classList.remove('escondido');
+      } else {
+        modoCartografoAtivo = false;
+        btnModoCartografo.classList.remove('ativo');
+        btnModoCartografo.innerText = "🗝️ Modo Cartógrafo";
+        painelCartografo.classList.add('escondido');
+      }
+    });
+
+    function abrirModalNovoPino(y, x) {
+      coordsPendentes = [y, x];
+      document.getElementById('modal-pino-coords-texto').innerText = `Coordenadas selecionadas: [${y}, ${x}]`;
+      selectRegiaoModal.value = regiaoAtualNoMapa;
+      formNovoPino.reset();
+      selectRegiaoModal.value = regiaoAtualNoMapa;
+      modalNovoPino.classList.remove('escondido');
+    }
+
+    document.getElementById('btn-cancelar-pino').addEventListener('click', () => {
+      modalNovoPino.classList.add('escondido');
+      coordsPendentes = null;
+    });
+
+    formNovoPino.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!coordsPendentes) return;
+
+      const artigoVal = document.getElementById('pino-artigo').value;
+      const novoPino = {
+        id: Date.now(),
+        regiaoMapa: selectRegiaoModal.value,
+        nome: document.getElementById('pino-nome').value.trim(),
+        tipo: document.getElementById('pino-tipo').value,
+        coords: coordsPendentes,
+        descricao: document.getElementById('pino-descricao').value.trim(),
+        artigoId: artigoVal ? Number(artigoVal) : null
+      };
+
+      const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
+      salvosLocais.push(novoPino);
+      localStorage.setItem("dagmar_marcadores_mapa", JSON.stringify(salvosLocais));
+
+      modalNovoPino.classList.add('escondido');
+      montarMapaDaRegiao(regiaoAtualNoMapa, true);
+    });
+
+    // Gera e baixa o arquivo js/dados-mapa.js pronto para publicar no GitHub
+    document.getElementById('btn-baixar-dados-mapa').addEventListener('click', () => {
+      const todosPinos = obterTodosMarcadoresMapa();
+      const conteudoArquivo = `// =========================================================================
+// BASE OFICIAL DE MARCADORES DO ATLAS DE DAGMAR
+// =========================================================================
+const marcadoresIniciaisMapa = ${JSON.stringify(todosPinos, null, 2)};
+
+function obterTodosMarcadoresMapa() {
+  const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
+  return [...marcadoresIniciaisMapa, ...salvosLocais];
+}
+`;
+      const blob = new Blob([conteudoArquivo], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = 'dados-mapa.js';
+      
+      document.body.appendChild(a);
+      a.click();
+
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
+    });
+
+    document.getElementById('btn-limpar-pinos-locais').addEventListener('click', () => {
+      const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
+      if (salvosLocais.length === 0) {
+        alert("Não há pinos temporários salvos localmente.");
+        return;
+      }
+      if (confirm(`Deseja remover os ${salvosLocais.length} pinos locais do navegador? (Faça o download de dados-mapa.js antes se quiser mantê-los no site oficial)`)) {
+        localStorage.removeItem("dagmar_marcadores_mapa");
+        montarMapaDaRegiao(regiaoAtualNoMapa, true);
+      }
+    });
+
+    // =========================================================================
+    // 5. RÉGUA DE DISTÂNCIA DE VIAGEM + CAPTURA DE COORDENADAS
+    // =========================================================================
+    let modoReguaAtivo = false;
+    let pontosRegua = [];
+    let camadaRegua = L.layerGroup().addTo(mapa);
+
+    const btnAlternarRegua = document.getElementById('btn-alternar-regua');
+    const btnLimparRegua = document.getElementById('btn-limpar-regua');
+    const statusFerramenta = document.getElementById('status-ferramenta-mapa');
+    const textoCoord = document.getElementById('coord-clicada');
+
+    function limparTracadoRegua() {
+      pontosRegua = [];
+      camadaRegua.clearLayers();
+      btnLimparRegua.classList.add('escondido');
+      if (modoReguaAtivo) {
+        textoCoord.innerText = "Régua ativa: clique nos pontos da rota";
+      }
+    }
+
+    btnAlternarRegua.addEventListener('click', () => {
+      modoReguaAtivo = !modoReguaAtivo;
+      btnAlternarRegua.classList.toggle('ativo', modoReguaAtivo);
+
+      if (modoReguaAtivo) {
+        btnAlternarRegua.innerText = "📏 Régua Ativa (Clique no mapa)";
+        statusFerramenta.innerHTML = "Clique em <strong>dois ou mais pontos</strong> para traçar a rota de viagem.";
+        textoCoord.innerText = "Aguardando 1º ponto...";
+      } else {
+        btnAlternarRegua.innerText = "📏 Medir Distância";
+        statusFerramenta.innerHTML = "Clique no mapa para obter a coordenada <strong>[Y, X]</strong>.";
+        limparTracadoRegua();
+        textoCoord.innerText = "Coordenada: clique no mapa";
+      }
+    });
+
+    btnLimparRegua.addEventListener('click', limparTracadoRegua);
+
+    mapa.on('click', (evento) => {
+      const y = Math.round(evento.latlng.lat);
+      const x = Math.round(evento.latlng.lng);
+
+      // Se o Modo Cartógrafo estiver ativo (e a régua desligada), abre o formulário de pino
+      if (modoCartografoAtivo && !modoReguaAtivo) {
+        abrirModalNovoPino(y, x);
+        return;
+      }
+
+      if (!modoReguaAtivo) {
+        textoCoord.innerText = `Coordenada clicada: [${y}, ${x}]`;
+        return;
+      }
+
+      pontosRegua.push([y, x]);
+      btnLimparRegua.classList.remove('escondido');
+
+      if (pontosRegua.length >= 2) {
+        camadaRegua.clearLayers();
+        pontosRegua.forEach(pt => {
+          L.circleMarker(pt, {
+            radius: 6,
+            color: '#7c2d12',
+            fillColor: '#f59e0b',
+            fillOpacity: 1
+          }).addTo(camadaRegua);
+        });
+
+        L.polyline(pontosRegua, {
+          color: '#7c2d12',
+          weight: 3,
+          dashArray: '8, 8'
+        }).addTo(camadaRegua);
+
+        let pixelsTotais = 0;
+        for (let i = 1; i < pontosRegua.length; i++) {
+          const dy = pontosRegua[i][0] - pontosRegua[i - 1][0];
+          const dx = pontosRegua[i][1] - pontosRegua[i - 1][1];
+          pixelsTotais += Math.sqrt(dx * dx + dy * dy);
+        }
+
+        const milhas = Math.round(pixelsTotais * MILHAS_POR_PIXEL);
+        const diasViagem = (milhas / MILHAS_POR_DIA_MARCHA).toFixed(1);
+        textoCoord.innerText = `Distância: ~${milhas} milhas (${diasViagem} dias de marcha)`;
+      } else {
+        L.circleMarker([y, x], {
+          radius: 6,
+          color: '#7c2d12',
+          fillColor: '#f59e0b',
+          fillOpacity: 1
+        }).addTo(camadaRegua);
+        textoCoord.innerText = `Ponto inicial [${y}, ${x}] marcado. Clique no destino...`;
+      }
+    });
+
+    // =========================================================================
+    // 6. BOTÕES DAS 19 REGIÕES, DEEP LINKING (?regiao=) E FILTRO DOS CARDS
+    // =========================================================================
+    const containerBotoes = document.getElementById('botoes-regiao');
+    const listaGeo = document.getElementById('lista-geografia');
+    const subtituloLocais = document.getElementById('subtitulo-locais');
+
+    const opcoesBotoes = ['todas', ...REGIOES_DAGMAR];
+    containerBotoes.innerHTML = opcoesBotoes.map((reg) => `
+      <button class="btn-filtro" data-regiao="${reg}">
+        ${reg === 'todas' ? 'Todas as Regiões' : reg}
+      </button>
+    `).join('');
+
+    function carregarGeografia(regiaoSelecionada = 'todas') {
+      limparTracadoRegua();
+      montarMapaDaRegiao(regiaoSelecionada);
+
+      containerBotoes.querySelectorAll('.btn-filtro').forEach(btn => {
+        btn.classList.toggle('ativo', btn.dataset.regiao === regiaoSelecionada);
+      });
+
+      const novaUrl = regiaoSelecionada === 'todas'
+        ? 'geografia.html'
+        : `geografia.html?regiao=${encodeURIComponent(regiaoSelecionada)}`;
+      window.history.replaceState({}, '', novaUrl);
+
+      let artigosGeo = obterTodosArtigos().filter(art => art.categoria === 'geografia');
+
+      if (regiaoSelecionada !== 'todas') {
+        artigosGeo = artigosGeo.filter(art => art.subregiao === regiaoSelecionada);
+        subtituloLocais.innerText = `Locais e Descrições: ${regiaoSelecionada}`;
+      } else {
+        subtituloLocais.innerText = `Todos os Registros Geográficos`;
+      }
+
+      if (artigosGeo.length === 0) {
+        listaGeo.innerHTML = `<p>Nenhum registro encontrado para <strong>${regiaoSelecionada}</strong> ainda.</p>`;
+        return;
+      }
+
+      listaGeo.innerHTML = artigosGeo.map(art => `
+        <article class="card-pergaminho">
+          <div>
+            <span class="tag-categoria">${art.subregiao}</span>
+            <h3>
+              <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
+            </h3>
+            <p>${art.resumo}</p>
+          </div>
+          <div class="meta-artigo">
+            <a href="artigo.html?id=${art.id}" class="titulo-link">Ler completo →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    containerBotoes.querySelectorAll('.btn-filtro').forEach(btn => {
+      btn.addEventListener('click', () => {
+        carregarGeografia(btn.dataset.regiao);
+      });
+    });
+
+    const paramsUrl = new URLSearchParams(window.location.search);
+    const regiaoInicial = paramsUrl.get('regiao');
+    const regiaoValida = regiaoInicial && opcoesBotoes.includes(regiaoInicial) ? regiaoInicial : 'todas';
+
+    carregarGeografia(regiaoValida);
+
+    // =========================================================================
+    // 7. MODO APRESENTAÇÃO (TELA CHEIA NO ATLAS)
+    // =========================================================================
+    const containerMapa = document.querySelector('.container-mapa-interativo');
+    const btnTelaCheia = document.getElementById('btn-tela-cheia-mapa');
+
+    function alternarTelaCheiaMapa(forcarEstado = null) {
+      const ativar = forcarEstado !== null
+        ? forcarEstado
+        : !containerMapa.classList.contains('mapa-tela-cheia');
+
+      containerMapa.classList.toggle('mapa-tela-cheia', ativar);
+      btnTelaCheia.classList.toggle('ativo', ativar);
+      btnTelaCheia.innerText = ativar ? '✕ Sair da Tela Cheia' : '⛶ Tela Cheia';
+      document.body.style.overflow = ativar ? 'hidden' : '';
+
+      // Recalcula as dimensões internas do Leaflet após expandir/recolher
+      setTimeout(() => {
+        mapa.invalidateSize();
+      }, 150);
+    }
+
+    btnTelaCheia.addEventListener('click', () => alternarTelaCheiaMapa());
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && containerMapa.classList.contains('mapa-tela-cheia')) {
+        alternarTelaCheiaMapa(false);
+      }
+    });
+  </script>
+</body>
+</html>

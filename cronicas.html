@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crônicas de Campanha | Dagmar</title>
+  <!-- Metadados de Compartilhamento (WhatsApp, Discord e Redes Sociais) -->
+  <meta name="description" content="Atlas interativo, história, facções e crônicas de campanha do universo de Dagmar.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crônicas de Dagmar | Compêndio do Cenário">
+  <meta property="og:description" content="Explore os mapas interativos, reinos antigos e registros das campanhas de Dagmar.">
+  <!-- Coloque uma imagem leve (até 2 MB) como capa de compartilhamento -->
+  <meta property="og:image" content="img/capa-dagmar.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header id="header-principal" class="cabecalho-site"></header>
+
+  <main>
+    <section class="banner-interno">
+      <div class="container">
+        <h1>Crônicas & Diário de Mesa</h1>
+        <p>Registros das sessões, campanhas em andamento e feitos dos aventureiros em Dagmar.</p>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <!-- Filtros gerados automaticamente pelas Campanhas cadastradas -->
+        <div id="filtros-campanha" class="filtros-regiao"></div>
+
+        <div id="lista-cronicas" class="grid-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer-principal" class="rodape-site"></footer>
+
+  <script src="js/dados-geografia.js"></script>
+  <script src="js/dados-lore.js"></script>
+  <script src="js/dados-cronicas.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const listaCronicas = document.getElementById('lista-cronicas');
+    const containerFiltros = document.getElementById('filtros-campanha');
+    const listaCronicasFiltradas = obterTodosArtigos().filter(art => art.categoria === 'cronicas');
+
+    // Extrai automaticamente todas as campanhas únicas
+    const campanhasUnicas = ['todas', ...new Set(listaCronicasFiltradas.map(art => art.campanha || 'Geral'))];
+
+    containerFiltros.innerHTML = campanhasUnicas.map((camp, index) => `
+      <button class="btn-filtro ${index === 0 ? 'ativo' : ''}" data-campanha="${camp}">
+        ${camp === 'todas' ? 'Todas as Campanhas' : camp}
+      </button>
+    `).join('');
+
+    function renderizarCronicas(campanhaSelecionada = 'todas') {
+      const filtradas = campanhaSelecionada === 'todas'
+        ? listaCronicasFiltradas
+        : listaCronicasFiltradas.filter(art => (art.campanha || 'Geral') === campanhaSelecionada);
+
+      listaCronicas.innerHTML = filtradas.map(art => `
+        <article class="card-pergaminho">
+          <div>
+            <div class="badges-cronica">
+              <span class="badge-info badge-sessao">${art.sessao || 'Registro'}</span>
+              <span class="badge-info">${art.campanha || 'Dagmar'}</span>
+              <span class="badge-info">${art.subregiao}</span>
+            </div>
+            
+            <h3>
+              <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
+            </h3>
+            
+            <p>${art.resumo}</p>
+          </div>
+          
+          <div class="meta-artigo">
+            <a href="artigo.html?id=${art.id}" class="titulo-link">Ler registro completo →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    containerFiltros.querySelectorAll('.btn-filtro').forEach(btn => {
+      btn.addEventListener('click', () => {
+        containerFiltros.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
+        btn.classList.add('ativo');
+        renderizarCronicas(btn.dataset.campanha);
+      });
+    });
+
+    renderizarCronicas();
+  </script>
+</body>
+</html>

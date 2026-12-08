@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lore & História | Dagmar</title>
+  <!-- Metadados de Compartilhamento (WhatsApp, Discord e Redes Sociais) -->
+  <meta name="description" content="Atlas interativo, história, facções e crônicas de campanha do universo de Dagmar.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Crônicas de Dagmar | Compêndio do Cenário">
+  <meta property="og:description" content="Explore os mapas interativos, reinos antigos e registros das campanhas de Dagmar.">
+  <meta property="og:image" content="img/capa-dagmar.jpg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header id="header-principal" class="cabecalho-site"></header>
+
+  <main>
+    <section class="banner-interno">
+      <div class="container">
+        <h1>Lore & História</h1>
+        <p>Eras antigas, facções, panteões, lendas e os povos que habitam Dagmar.</p>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <!-- Barra Superior: Filtros + Alternador de Visualização (Cards / Linha do Tempo) -->
+        <div class="barra-controles-lore">
+          <div id="filtros-lore" class="filtros-regiao" style="margin-bottom: 0;"></div>
+
+          <div class="alternador-visualizacao-lore">
+            <button type="button" id="btn-view-cards" class="btn-view-lore ativo">🗂️ Grade de Cards</button>
+            <button type="button" id="btn-view-timeline" class="btn-view-lore">⏳ Linha do Tempo</button>
+          </div>
+        </div>
+
+        <div id="lista-lore" class="grid-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="footer-principal" class="rodape-site"></footer>
+
+  <script src="js/dados-geografia.js"></script>
+  <script src="js/dados-lore.js"></script>
+  <script src="js/dados-cronicas.js"></script>
+  <script src="js/dados.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+    const listaLore = document.getElementById('lista-lore');
+    const containerFiltros = document.getElementById('filtros-lore');
+    const btnViewCards = document.getElementById('btn-view-cards');
+    const btnViewTimeline = document.getElementById('btn-view-timeline');
+
+    const listaLoreFiltrada = obterTodosArtigos().filter(art => art.categoria === 'lore');
+
+    let temaAtual = 'todos';
+    let modoVisualizacao = 'cards'; // 'cards' ou 'timeline'
+
+    // Extrai automaticamente todas as sub-regiões/temas únicos existentes em Lore
+    const temasUnicos = ['todos', ...new Set(listaLoreFiltrada.map(art => art.subregiao))];
+
+    containerFiltros.innerHTML = temasUnicos.map((tema, index) => `
+      <button class="btn-filtro ${index === 0 ? 'ativo' : ''}" data-tema="${tema}">
+        ${tema === 'todos' ? 'Todos os Registros' : tema}
+      </button>
+    `).join('');
+
+    // Extrai valor numérico de ano/era (se existir no campo data) para ordenar a Linha do Tempo
+    function extrairOrdemCronologica(dataStr) {
+      if (!dataStr) return 999999;
+      const match = String(dataStr).match(/-?\d+/);
+      return match ? Number(match[0]) : 999999;
+    }
+
+    function renderizarLore() {
+      let filtrados = temaAtual === 'todos'
+        ? [...listaLoreFiltrada]
+        : listaLoreFiltrada.filter(art => art.subregiao === temaAtual);
+
+      if (modoVisualizacao === 'timeline') {
+        filtrados.sort((a, b) => extrairOrdemCronologica(a.data) - extrairOrdemCronologica(b.data));
+
+        listaLore.className = 'linha-do-tempo-lore';
+        listaLore.innerHTML = filtrados.map(art => `
+          <div class="marco-timeline">
+            <div class="ponto-timeline"></div>
+            <article class="card-pergaminho">
+              <div>
+                <div class="badges-cronica">
+                  <span class="badge-info badge-sessao">⏳ ${art.data || 'Era Desconhecida'}</span>
+                  <span class="badge-info">${art.subregiao}</span>
+                </div>
+                <h3>
+                  <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
+                </h3>
+                <p>${art.resumo}</p>
+              </div>
+              <div class="meta-artigo">
+                <a href="artigo.html?id=${art.id}" class="titulo-link">Ler registro completo →</a>
+              </div>
+            </article>
+          </div>
+        `).join('');
+      } else {
+        listaLore.className = 'grid-cards';
+        listaLore.innerHTML = filtrados.map(art => `
+          <article class="card-pergaminho">
+            <div>
+              <span class="tag-categoria">${art.subregiao}</span>
+              <h3>
+                <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
+              </h3>
+              <p>${art.resumo}</p>
+            </div>
+            <div class="meta-artigo">
+              <a href="artigo.html?id=${art.id}" class="titulo-link">Ler registro completo →</a>
+            </div>
+          </article>
+        `).join('');
+      }
+    }
+
+    containerFiltros.querySelectorAll('.btn-filtro').forEach(btn => {
+      btn.addEventListener('click', () => {
+        containerFiltros.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
+        btn.classList.add('ativo');
+        temaAtual = btn.dataset.tema;
+        renderizarLore();
+      });
+    });
+
+    btnViewCards.addEventListener('click', () => {
+      modoVisualizacao = 'cards';
+      btnViewCards.classList.add('ativo');
+      btnViewTimeline.classList.remove('ativo');
+      renderizarLore();
+    });
+
+    btnViewTimeline.addEventListener('click', () => {
+      modoVisualizacao = 'timeline';
+      btnViewTimeline.classList.add('ativo');
+      btnViewCards.classList.remove('ativo');
+      renderizarLore();
+    });
+
+    renderizarLore();
+  </script>
+</body>
+</html>
