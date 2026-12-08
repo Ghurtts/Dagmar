@@ -14,7 +14,7 @@
     <section class="banner-interno">
       <div class="container">
         <h1>Escrivaninha do Mestre</h1>
-        <p>Área restrita para criação, edição e exportação de registros de Dagmar.</p>
+        <p>Área restrita para criação, edição e publicação oficial no Portal de Dagmar.</p>
       </div>
     </section>
 
@@ -38,8 +38,27 @@
 
         <!-- 2. Área Autenticada -->
         <div id="painel-mestre" class="escondido">
+
+          <!-- Painel de Integração Direta com GitHub -->
+          <div class="box-editor" style="margin-bottom: 24px; border-left: 4px solid var(--carmesim);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="margin: 0; font-size: 1.1rem;">🚀 Publicação Direta no GitHub (Sem VS Code)</h3>
+                <small id="status-token-gh" style="color: var(--tinta-suave);">Configure seu token uma única vez para publicar direto no site oficial.</small>
+              </div>
+              <button type="button" id="btn-toggle-config-gh" class="btn-formato">🔑 Configurar Token</button>
+            </div>
+
+            <div id="box-config-gh" class="escondido" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--borda-pergaminho);">
+              <div class="campo-grimorio" style="margin-bottom: 10px;">
+                <label for="input-github-token">Personal Access Token do GitHub (Ghurtts/Dagmar)</label>
+                <input type="password" id="input-github-token" placeholder="Cole aqui seu github_pat_...">
+              </div>
+              <button type="button" id="btn-salvar-token-gh" class="btn-grimorio" style="padding: 8px 16px; font-size: 0.9rem;">Salvar Chave no Navegador</button>
+            </div>
+          </div>
           
-          <!-- Faixa de Modo Edição (Aparece quando você clica em Editar algum registro) -->
+          <!-- Faixa de Modo Edição -->
           <div id="banner-modo-edicao" class="box-editor aviso-sucesso escondido" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
             <span>✏️ <strong>Editando Registro Existente:</strong> <span id="nome-artigo-editando"></span></span>
             <button type="button" id="btn-cancelar-edicao" class="btn-formato">✕ Cancelar Edição (Criar Novo)</button>
@@ -128,30 +147,30 @@
               <textarea id="conteudo" rows="9" placeholder="Use **negrito**, *itálico*, ## Subtítulo, > Citação ou ---..." required></textarea>
             </div>
 
-            <button type="submit" id="btn-salvar-artigo" class="btn-grimorio">Gerar e Salvar Rascunho</button>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+              <button type="submit" id="btn-salvar-artigo" class="btn-grimorio">💾 Salvar Rascunho Local</button>
+              <button type="button" id="btn-publicar-direto-gh" class="btn-grimorio" style="background: #1f6feb; border-color: #1f6feb;">
+                🚀 Publicar Direto no GitHub
+              </button>
+            </div>
+            <p id="feedback-github" style="margin-top: 12px; font-weight: 600;"></p>
           </form>
 
-          <!-- Caixa de Exportação -->
+          <!-- Caixa de Exportação Manual (Fallback) -->
           <div id="msg-publicado" class="box-editor aviso-sucesso escondido" style="margin-top: 20px;">
-            <p id="texto-status-exportacao">Registro salvo localmente para visualização imediata!</p>
-            <p style="font-size: 0.85rem; margin-top: 6px; font-weight: normal;">
-              Copie o bloco JSON abaixo e cole (ou substitua o objeto com o mesmo <code>id</code>) no arquivo correspondente dentro da pasta <code>js/</code>:
-            </p>
-            <textarea id="codigo-exportado" rows="7" readonly style="width: 100%; margin-top: 10px; font-family: monospace; font-size: 0.85rem; padding: 8px;"></textarea>
+            <p id="texto-status-exportacao">Registro salvo!</p>
+            <textarea id="codigo-exportado" rows="5" readonly style="width: 100%; margin-top: 10px; font-family: monospace; font-size: 0.85rem; padding: 8px;"></textarea>
             <button type="button" id="btn-copiar-json" class="btn-copiar">Copiar Código JSON</button>
           </div>
 
-          <!-- Catálogo Completo para Editar Qualquer Publicação Existente -->
+          <!-- Catálogo Completo para Editar ou Excluir Qualquer Publicação -->
           <div class="box-editor" style="margin-top: 32px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
-              <h2 style="font-size: 1.3rem; margin: 0;">📚 Publicações & Rascunhos (Editar)</h2>
+              <h2 style="font-size: 1.3rem; margin: 0;">📚 Publicações & Rascunhos</h2>
               <button type="button" id="btn-backup-geral" class="btn-copiar" style="margin: 0;">
                 ⬇️ Baixar Backup Completo (.json)
               </button>
             </div>
-            <p style="font-size: 0.9rem; color: var(--tinta-suave); margin-bottom: 14px;">
-              Clique em <strong>Editar</strong> em qualquer artigo oficial ou rascunho para carregar seus dados no formulário acima.
-            </p>
             <div class="campo-grimorio" style="margin-bottom: 16px;">
               <input type="text" id="filtro-catalogo-editor" placeholder="Filtrar publicações por título, categoria ou região...">
             </div>
@@ -172,6 +191,9 @@
   <script src="js/layout.js"></script>
   <script>
     const SENHA_CORRETA = "dagmar2026";
+    const GITHUB_OWNER = "Ghurtts";
+    const GITHUB_REPO = "Dagmar";
+    const GITHUB_BRANCH = "main";
 
     const telaLogin = document.getElementById('tela-login');
     const formLogin = document.getElementById('form-login');
@@ -185,15 +207,43 @@
     const listaRascunhos = document.getElementById('lista-rascunhos');
     const textareaConteudo = document.getElementById('conteudo');
     const filtroCatalogo = document.getElementById('filtro-catalogo-editor');
+    const feedbackGithub = document.getElementById('feedback-github');
 
     const bannerModoEdicao = document.getElementById('banner-modo-edicao');
     const nomeArtigoEditando = document.getElementById('nome-artigo-editando');
     const inputEditandoId = document.getElementById('editando-id');
     const btnSalvarArtigo = document.getElementById('btn-salvar-artigo');
 
-    // Garante que o banner de edição comece oculto mesmo com display flex
     bannerModoEdicao.style.display = 'none';
 
+    // --- Configuração do Token GitHub ---
+    const statusTokenGh = document.getElementById('status-token-gh');
+    const boxConfigGh = document.getElementById('box-config-gh');
+    const inputGithubToken = document.getElementById('input-github-token');
+
+    function atualizarStatusToken() {
+      const token = localStorage.getItem('dagmar_gh_token');
+      if (token) {
+        statusTokenGh.innerHTML = `<span style="color: #2ea043; font-weight: bold;">● Conectado ao repositório ${GITHUB_OWNER}/${GITHUB_REPO}</span>`;
+        inputGithubToken.value = token;
+      } else {
+        statusTokenGh.innerText = "Nenhum token configurado ainda.";
+      }
+    }
+
+    document.getElementById('btn-toggle-config-gh').addEventListener('click', () => {
+      boxConfigGh.classList.toggle('escondido');
+    });
+
+    document.getElementById('btn-salvar-token-gh').addEventListener('click', () => {
+      const val = inputGithubToken.value.trim();
+      if (!val) return;
+      localStorage.setItem('dagmar_gh_token', val);
+      atualizarStatusToken();
+      boxConfigGh.classList.add('escondido');
+    });
+
+    // --- Funções Auxiliares ---
     function aplicarFormato(prefixo, sufixo) {
       const inicio = textareaConteudo.selectionStart;
       const fim = textareaConteudo.selectionEnd;
@@ -211,9 +261,9 @@
     function desbloquearEditor() {
       telaLogin.classList.add('escondido');
       painelMestre.classList.remove('escondido');
+      atualizarStatusToken();
       renderizarCatalogoCompleto();
 
-      // Se veio pelo botão "Editar" de dentro de um artigo (?editarId=...)
       const params = new URLSearchParams(window.location.search);
       const editarIdParam = params.get('editarId');
       if (editarIdParam) {
@@ -227,9 +277,7 @@
 
     formLogin.addEventListener('submit', (e) => {
       e.preventDefault();
-      const senhaDigitada = document.getElementById('senha-mestre').value;
-
-      if (senhaDigitada === SENHA_CORRETA) {
+      if (document.getElementById('senha-mestre').value === SENHA_CORRETA) {
         sessionStorage.setItem('dagmar_mestre_ok', 'true');
         desbloquearEditor();
       } else {
@@ -237,10 +285,24 @@
       }
     });
 
-    // Carrega qualquer artigo (oficial ou local) nos campos do formulário
+    function lerDadosFormulario() {
+      const idExistente = inputEditandoId.value ? Number(inputEditandoId.value) : null;
+      return {
+        id: idExistente || Date.now(),
+        titulo: document.getElementById('titulo').value.trim(),
+        categoria: document.getElementById('categoria').value,
+        subregiao: document.getElementById('subregiao').value,
+        campanha: document.getElementById('campanha').value.trim() || 'Geral',
+        sessao: document.getElementById('sessao').value.trim() || 'Registro',
+        imagem: document.getElementById('imagem').value.trim(),
+        resumo: document.getElementById('resumo').value.trim(),
+        textoCompleto: textareaConteudo.value,
+        data: document.getElementById('data-registro').value.trim()
+      };
+    }
+
     function carregarArtigoParaEdicao(id) {
-      const todos = obterTodosArtigos();
-      const alvo = todos.find(a => a.id === id);
+      const alvo = obterTodosArtigos().find(a => a.id === id);
       if (!alvo) return;
 
       inputEditandoId.value = alvo.id;
@@ -257,7 +319,7 @@
       nomeArtigoEditando.innerText = `${alvo.titulo} (ID: ${alvo.id})`;
       bannerModoEdicao.style.display = 'flex';
       bannerModoEdicao.classList.remove('escondido');
-      btnSalvarArtigo.innerText = "💾 Salvar Alterações";
+      btnSalvarArtigo.innerText = "💾 Salvar Rascunho Local";
 
       formArtigo.scrollIntoView({ behavior: 'smooth' });
     }
@@ -267,30 +329,16 @@
       formArtigo.reset();
       bannerModoEdicao.style.display = 'none';
       bannerModoEdicao.classList.add('escondido');
-      btnSalvarArtigo.innerText = "Gerar e Salvar Rascunho";
+      btnSalvarArtigo.innerText = "💾 Salvar Rascunho Local";
       window.history.replaceState({}, '', 'editor.html');
     }
 
     document.getElementById('btn-cancelar-edicao').addEventListener('click', cancelarEdicao);
 
-    // Salva novo artigo OU sobrescreve artigo existente mantendo o mesmo ID
+    // --- Salvar Apenas Localmente ---
     formArtigo.addEventListener('submit', (evento) => {
       evento.preventDefault();
-
-      const idExistente = inputEditandoId.value ? Number(inputEditandoId.value) : null;
-
-      const artigoSalvo = {
-        id: idExistente || Date.now(),
-        titulo: document.getElementById('titulo').value,
-        categoria: document.getElementById('categoria').value,
-        subregiao: document.getElementById('subregiao').value,
-        campanha: document.getElementById('campanha').value || 'Geral',
-        sessao: document.getElementById('sessao').value || 'Registro',
-        imagem: document.getElementById('imagem').value.trim(),
-        resumo: document.getElementById('resumo').value,
-        textoCompleto: textareaConteudo.value,
-        data: document.getElementById('data-registro').value
-      };
+      const artigoSalvo = lerDadosFormulario();
 
       const artigosLocais = JSON.parse(localStorage.getItem('dagmar_artigos')) || [];
       const indiceLocal = artigosLocais.findIndex(a => a.id === artigoSalvo.id);
@@ -302,55 +350,130 @@
       }
 
       localStorage.setItem('dagmar_artigos', JSON.stringify(artigosLocais));
-
-      document.getElementById('texto-status-exportacao').innerText = idExistente
-        ? "Alterações salvas! O card e a página do artigo já refletem a nova versão."
-        : "Rascunho salvo localmente para visualização imediata!";
-
-      exibirCodigoExportacao(artigoSalvo);
+      codigoExportado.value = JSON.stringify(artigoSalvo, null, 2) + ",";
+      msgPublicado.classList.remove('escondido');
       cancelarEdicao();
       renderizarCatalogoCompleto();
     });
 
-    function exibirCodigoExportacao(artigoObj) {
-      codigoExportado.value = JSON.stringify(artigoObj, null, 2) + ",";
-      btnCopiarJson.innerText = "Copiar Código JSON";
-      msgPublicado.classList.remove('escondido');
+    // --- PUBLICAÇÃO DIRETA VIA API DO GITHUB ---
+    async function enviarArquivoParaGithub(caminhoArquivo, conteudoTexto, mensagemCommit) {
+      const token = localStorage.getItem('dagmar_gh_token');
+      if (!token) {
+        boxConfigGh.classList.remove('escondido');
+        throw new Error("Configure seu Personal Access Token do GitHub acima primeiro!");
+      }
+
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${caminhoArquivo}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      // 1. Busca o SHA atual do arquivo no repositório
+      const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
+      let shaAtual = undefined;
+      if (getResp.ok) {
+        const fileData = await getResp.json();
+        shaAtual = fileData.sha;
+      }
+
+      // 2. Codifica UTF-8 corretamente em Base64 (suporta acentos e emojis)
+      const bytes = new TextEncoder().encode(conteudoTexto);
+      let binString = "";
+      bytes.forEach((b) => binString += String.fromCharCode(b));
+      const contentBase64 = btoa(binString);
+
+      // 3. Envia o commit para o GitHub
+      const putResp = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: mensagemCommit,
+          content: contentBase64,
+          sha: shaAtual,
+          branch: GITHUB_BRANCH
+        })
+      });
+
+      if (!putResp.ok) {
+        const err = await putResp.json();
+        throw new Error(err.message || "Falha ao atualizar arquivo no GitHub.");
+      }
+      return await putResp.json();
     }
+
+    document.getElementById('btn-publicar-direto-gh').addEventListener('click', async () => {
+      if (!formArtigo.reportValidity()) return;
+
+      const artigo = lerDadosFormulario();
+      const mapaCategorias = {
+        cronicas: { arquivo: "js/dados-cronicas.js", variavel: "artigosCronicas" },
+        geografia: { arquivo: "js/dados-geografia.js", variavel: "artigosGeografia" },
+        lore: { arquivo: "js/dados-lore.js", variavel: "artigosLore" }
+      };
+
+      const destino = mapaCategorias[artigo.categoria];
+      feedbackGithub.style.color = "var(--tinta-principal)";
+      feedbackGithub.innerText = `⏳ Publicando "${artigo.titulo}" em ${destino.arquivo}...`;
+
+      try {
+        // Junta todos os artigos dessa categoria (oficiais + edições locais)
+        const todosDaCategoria = obterTodosArtigos().filter(a => a.categoria === artigo.categoria);
+        const idx = todosDaCategoria.findIndex(a => a.id === artigo.id);
+
+        if (idx >= 0) {
+          todosDaCategoria[idx] = artigo;
+        } else {
+          todosDaCategoria.unshift(artigo);
+        }
+
+        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(todosDaCategoria, null, 2)};\n`;
+
+        await enviarArquivoParaGithub(
+          destino.arquivo,
+          novoConteudoJs,
+          `Atualiza ${artigo.categoria}: ${artigo.titulo}`
+        );
+
+        // Remove dos rascunhos locais pois já virou oficial no GitHub
+        const locais = (JSON.parse(localStorage.getItem('dagmar_artigos')) || []).filter(a => a.id !== artigo.id);
+        localStorage.setItem('dagmar_artigos', JSON.stringify(locais));
+
+        feedbackGithub.style.color = "#2ea043";
+        feedbackGithub.innerText = `✅ Publicado oficialmente no GitHub! O site público atualiza em ~45 segundos.`;
+
+        cancelarEdicao();
+        renderizarCatalogoCompleto();
+      } catch (erro) {
+        feedbackGithub.style.color = "var(--carmesim)";
+        feedbackGithub.innerText = `❌ Erro: ${erro.message}`;
+      }
+    });
 
     btnCopiarJson.addEventListener('click', async () => {
       await navigator.clipboard.writeText(codigoExportado.value);
-      btnCopiarJson.innerText = "Copiado para a área de transferência!";
+      btnCopiarJson.innerText = "Copiado!";
     });
 
     btnBackupGeral.addEventListener('click', () => {
       const backupCompleto = {
         exportadoEm: new Date().toISOString(),
-        artigosTotais: typeof obterTodosArtigos === 'function' ? obterTodosArtigos() : [],
+        artigosTotais: obterTodosArtigos(),
         rascunhosLocais: JSON.parse(localStorage.getItem('dagmar_artigos')) || [],
         pinosMapaLocais: JSON.parse(localStorage.getItem('dagmar_marcadores_mapa')) || []
       };
-
-      const conteudo = JSON.stringify(backupCompleto, null, 2);
-      const blob = new Blob([conteudo], { type: 'application/json;charset=utf-8' });
+      const blob = new Blob([JSON.stringify(backupCompleto, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-
-      const dataHoje = new Date().toISOString().slice(0, 10);
       const a = document.createElement('a');
-      a.style.display = 'none';
       a.href = url;
-      a.download = `backup-dagmar-${dataHoje}.json`;
-
+      a.download = `backup-dagmar-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
-
-      setTimeout(() => {
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      }, 1000);
+      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
     });
 
-    // Lista TODOS os artigos (oficiais e locais) com botão Editar
     function renderizarCatalogoCompleto() {
       const termo = (filtroCatalogo.value || '').trim().toLowerCase();
       const todos = obterTodosArtigos();
@@ -364,16 +487,11 @@
           )
         : todos;
 
-      if (filtrados.length === 0) {
-        listaRascunhos.innerHTML = `<p style="color: var(--tinta-suave); font-style: italic;">Nenhum registro encontrado para esse filtro.</p>`;
-        return;
-      }
-
       listaRascunhos.innerHTML = filtrados.map((art) => {
         const ehLocal = locaisIds.has(art.id);
         const seloOrigem = ehLocal
-          ? `<span style="color: var(--carmesim); font-weight: bold;">• Editado/Local</span>`
-          : `<span style="color: var(--tinta-suave);">• Oficial (.js)</span>`;
+          ? `<span style="color: var(--carmesim); font-weight: bold;">• Local / Pendente</span>`
+          : `<span style="color: #2ea043;">• Oficial no Site</span>`;
 
         return `
           <div class="item-rascunho">
@@ -387,7 +505,7 @@
               <button type="button" class="btn-formato" onclick="carregarArtigoParaEdicao(${art.id})">✏️ Editar</button>
               <button type="button" class="btn-formato" onclick="exportarRascunho(${art.id})">Ver JSON</button>
               ${ehLocal
-                ? `<button type="button" class="btn-excluir" onclick="excluirRascunho(${art.id})">Reverter / Excluir</button>`
+                ? `<button type="button" class="btn-excluir" onclick="excluirRascunho(${art.id})">Descartar</button>`
                 : ''}
             </div>
           </div>
@@ -400,15 +518,15 @@
     function exportarRascunho(id) {
       const alvo = obterTodosArtigos().find(a => a.id === id);
       if (alvo) {
-        exibirCodigoExportacao(alvo);
+        codigoExportado.value = JSON.stringify(alvo, null, 2) + ",";
+        msgPublicado.classList.remove('escondido');
         msgPublicado.scrollIntoView({ behavior: 'smooth' });
       }
     }
 
     function excluirRascunho(id) {
-      const salvos = JSON.parse(localStorage.getItem('dagmar_artigos')) || [];
-      const filtrados = salvos.filter(a => a.id !== id);
-      localStorage.setItem('dagmar_artigos', JSON.stringify(filtrados));
+      const salvos = (JSON.parse(localStorage.getItem('dagmar_artigos')) || []).filter(a => a.id !== id);
+      localStorage.setItem('dagmar_artigos', JSON.stringify(salvos));
       renderizarCatalogoCompleto();
     }
   </script>

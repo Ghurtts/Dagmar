@@ -93,8 +93,14 @@
 
           <!-- Faixa exibida apenas quando o Modo Cartógrafo está desbloqueado -->
           <div id="painel-cartografo" class="painel-cartografo-ativo escondido">
-            <span>🖋️ <strong>Modo Cartógrafo Ativo:</strong> Clique em qualquer ponto do mapa para cravar um novo pino.</span>
+            <div>
+              <span>🖋️ <strong>Modo Cartógrafo Ativo:</strong> Clique em qualquer ponto do mapa para cravar um novo pino.</span>
+              <div id="status-pinos-gh" style="margin-top: 4px; font-weight: 600;"></div>
+            </div>
             <div class="grupo-controle-atlas">
+              <button type="button" id="btn-publicar-pinos-gh" class="btn-regua-atlas" style="background: #1f6feb; color: #fff; border-color: #1f6feb;">
+                🚀 Publicar no GitHub
+              </button>
               <button type="button" id="btn-baixar-dados-mapa" class="btn-regua-atlas" style="border-color: var(--carmesim);">
                 ⬇️ Baixar dados-mapa.js
               </button>
@@ -187,7 +193,11 @@
     const LARGURA_PADRAO = 8000;
     const ALTURA_PADRAO = 12000;
     const IMAGEM_MAPA_GERAL = "img/mapa-dagmar.webp";
-    const SENHA_CARTOGRAFO = "dagmar123"; // Mesma senha da Escrivaninha
+    const SENHA_CARTOGRAFO = "dagmar2026"; // Unificada com a Escrivaninha
+
+    const GITHUB_OWNER = "Ghurtts";
+    const GITHUB_REPO = "Dagmar";
+    const GITHUB_BRANCH = "main";
 
     const MILHAS_POR_PIXEL = 0.25;
     const MILHAS_POR_DIA_MARCHA = 24;
@@ -274,7 +284,6 @@
       };
       gruposAtuais = Object.values(grupos);
 
-      // Filtra marcadores da base oficial + salvos localmente para a região selecionada
       const todosPinos = obterTodosMarcadoresMapa().filter(
         pino => (pino.regiaoMapa || 'todas') === regiaoChave
       );
@@ -342,7 +351,7 @@
     legenda.addTo(mapa);
 
     // =========================================================================
-    // 4. MODO CARTÓGRAFO VISUAL (CRIAR PINOS SEM VS CODE + EXPORTAR JS)
+    // 4. MODO CARTÓGRAFO VISUAL (CRIAR PINOS + PUBLICAÇÃO DIRETA NO GITHUB)
     // =========================================================================
     let modoCartografoAtivo = false;
     let coordsPendentes = null;
@@ -352,7 +361,6 @@
     const modalNovoPino = document.getElementById('modal-novo-pino');
     const formNovoPino = document.getElementById('form-novo-pino');
 
-    // Preenche opções de mapa e artigos dentro do modal
     const selectRegiaoModal = document.getElementById('pino-regiao-mapa');
     selectRegiaoModal.innerHTML = `<option value="todas">Continente de Dagmar (Mapa Geral)</option>` +
       REGIOES_DAGMAR.map(r => `<option value="${r}">${r}</option>`).join('');
@@ -373,7 +381,6 @@
           }
           sessionStorage.setItem('dagmar_mestre_ok', 'true');
         }
-        // Desativa régua se estiver ligada
         if (modoReguaAtivo) btnAlternarRegua.click();
 
         modoCartografoAtivo = true;
@@ -391,7 +398,6 @@
     function abrirModalNovoPino(y, x) {
       coordsPendentes = [y, x];
       document.getElementById('modal-pino-coords-texto').innerText = `Coordenadas selecionadas: [${y}, ${x}]`;
-      selectRegiaoModal.value = regiaoAtualNoMapa;
       formNovoPino.reset();
       selectRegiaoModal.value = regiaoAtualNoMapa;
       modalNovoPino.classList.remove('escondido');
@@ -425,10 +431,9 @@
       montarMapaDaRegiao(regiaoAtualNoMapa, true);
     });
 
-    // Gera e baixa o arquivo js/dados-mapa.js pronto para publicar no GitHub
-    document.getElementById('btn-baixar-dados-mapa').addEventListener('click', () => {
+    function gerarConteudoDadosMapaJs() {
       const todosPinos = obterTodosMarcadoresMapa();
-      const conteudoArquivo = `// =========================================================================
+      return `// =========================================================================
 // BASE OFICIAL DE MARCADORES DO ATLAS DE DAGMAR
 // =========================================================================
 const marcadoresIniciaisMapa = ${JSON.stringify(todosPinos, null, 2)};
@@ -438,6 +443,66 @@ function obterTodosMarcadoresMapa() {
   return [...marcadoresIniciaisMapa, ...salvosLocais];
 }
 `;
+    }
+
+    // Publicação direta de todos os pinos em js/dados-mapa.js via API do GitHub
+    document.getElementById('btn-publicar-pinos-gh').addEventListener('click', async () => {
+      const statusEl = document.getElementById('status-pinos-gh');
+      const token = localStorage.getItem('dagmar_gh_token');
+
+      if (!token) {
+        statusEl.style.color = "var(--carmesim)";
+        statusEl.innerText = "❌ Configure seu Token do GitHub primeiro na Escrivaninha (editor.html)!";
+        return;
+      }
+
+      statusEl.style.color = "var(--tinta-principal)";
+      statusEl.innerText = "⏳ Enviando marcadores do mapa para js/dados-mapa.js...";
+
+      try {
+        const conteudoArquivo = gerarConteudoDadosMapaJs();
+        const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/js/dados-mapa.js`;
+        const headers = {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+
+        const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
+        const fileData = getResp.ok ? await getResp.json() : {};
+
+        const bytes = new TextEncoder().encode(conteudoArquivo);
+        let binString = "";
+        bytes.forEach((b) => binString += String.fromCharCode(b));
+
+        const putResp = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify({
+            message: "Atualiza marcadores do mapa de Dagmar",
+            content: btoa(binString),
+            sha: fileData.sha,
+            branch: GITHUB_BRANCH
+          })
+        });
+
+        if (!putResp.ok) {
+          const err = await putResp.json();
+          throw new Error(err.message || "Falha ao enviar pinos para o GitHub.");
+        }
+
+        localStorage.removeItem("dagmar_marcadores_mapa");
+        statusEl.style.color = "#2ea043";
+        statusEl.innerText = "✅ Todos os pinos foram publicados oficialmente no GitHub! O mapa atualiza em ~45 segundos.";
+      } catch (err) {
+        statusEl.style.color = "var(--carmesim)";
+        statusEl.innerText = `❌ Erro: ${err.message}`;
+      }
+    });
+
+    // Gera e baixa o arquivo js/dados-mapa.js (Backup manual)
+    document.getElementById('btn-baixar-dados-mapa').addEventListener('click', () => {
+      const conteudoArquivo = gerarConteudoDadosMapaJs();
       const blob = new Blob([conteudoArquivo], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -460,7 +525,7 @@ function obterTodosMarcadoresMapa() {
         alert("Não há pinos temporários salvos localmente.");
         return;
       }
-      if (confirm(`Deseja remover os ${salvosLocais.length} pinos locais do navegador? (Faça o download de dados-mapa.js antes se quiser mantê-los no site oficial)`)) {
+      if (confirm(`Deseja remover os ${salvosLocais.length} pinos locais do navegador? (Publique no GitHub antes se quiser mantê-los no site oficial)`)) {
         localStorage.removeItem("dagmar_marcadores_mapa");
         montarMapaDaRegiao(regiaoAtualNoMapa, true);
       }
@@ -509,7 +574,6 @@ function obterTodosMarcadoresMapa() {
       const y = Math.round(evento.latlng.lat);
       const x = Math.round(evento.latlng.lng);
 
-      // Se o Modo Cartógrafo estiver ativo (e a régua desligada), abre o formulário de pino
       if (modoCartografoAtivo && !modoReguaAtivo) {
         abrirModalNovoPino(y, x);
         return;
@@ -646,7 +710,6 @@ function obterTodosMarcadoresMapa() {
       btnTelaCheia.innerText = ativar ? '✕ Sair da Tela Cheia' : '⛶ Tela Cheia';
       document.body.style.overflow = ativar ? 'hidden' : '';
 
-      // Recalcula as dimensões internas do Leaflet após expandir/recolher
       setTimeout(() => {
         mapa.invalidateSize();
       }, 150);
