@@ -542,6 +542,7 @@ function obterTodosMarcadoresMapa() {
     const btnLimparRegua = document.getElementById('btn-limpar-regua');
     const statusFerramenta = document.getElementById('status-ferramenta-mapa');
     const textoCoord = document.getElementById('coord-clicada');
+    const divMapa = document.getElementById('mapa-interativo');
 
     function limparTracadoRegua() {
       pontosRegua = [];
@@ -557,10 +558,19 @@ function obterTodosMarcadoresMapa() {
       btnAlternarRegua.classList.toggle('ativo', modoReguaAtivo);
 
       if (modoReguaAtivo) {
+        if (modoCartografoAtivo) {
+          modoCartografoAtivo = false;
+          btnModoCartografo.classList.remove('ativo');
+          btnModoCartografo.innerText = "🗝️ Modo Cartógrafo";
+          painelCartografo.classList.add('escondido');
+        }
+
+        divMapa.style.cursor = "crosshair";
         btnAlternarRegua.innerText = "📏 Régua Ativa (Clique no mapa)";
-        statusFerramenta.innerHTML = "Clique em <strong>dois ou mais pontos</strong> para traçar a rota de viagem.";
+        statusFerramenta.innerHTML = "Clique nos pontos da rota para medir (arraste o mapa normalmente para mover a visão).";
         textoCoord.innerText = "Aguardando 1º ponto...";
       } else {
+        divMapa.style.cursor = "";
         btnAlternarRegua.innerText = "📏 Medir Distância";
         statusFerramenta.innerHTML = "Clique no mapa para obter a coordenada <strong>[Y, X]</strong>.";
         limparTracadoRegua();
@@ -570,34 +580,40 @@ function obterTodosMarcadoresMapa() {
 
     btnLimparRegua.addEventListener('click', limparTracadoRegua);
 
-    mapa.on('click', (evento) => {
-      const y = Math.round(evento.latlng.lat);
-      const x = Math.round(evento.latlng.lng);
+    let posMouseDown = null;
+    divMapa.addEventListener('mousedown', (e) => {
+      if (e.button === 0) posMouseDown = { x: e.clientX, y: e.clientY };
+    });
 
-      if (modoCartografoAtivo && !modoReguaAtivo) {
-        abrirModalNovoPino(y, x);
-        return;
-      }
+    divMapa.addEventListener('mouseup', (e) => {
+      if (!modoReguaAtivo || e.button !== 0 || !posMouseDown) return;
 
-      if (!modoReguaAtivo) {
-        textoCoord.innerText = `Coordenada clicada: [${y}, ${x}]`;
-        return;
-      }
+      const distArrasto = Math.hypot(e.clientX - posMouseDown.x, e.clientY - posMouseDown.y);
+      posMouseDown = null;
+
+      if (distArrasto > 8) return;
+
+      const rect = divMapa.getBoundingClientRect();
+      const pontoContainer = L.point(e.clientX - rect.left, e.clientY - rect.top);
+      const latlng = mapa.containerPointToLatLng(pontoContainer);
+
+      const y = Math.round(latlng.lat);
+      const x = Math.round(latlng.lng);
 
       pontosRegua.push([y, x]);
       btnLimparRegua.classList.remove('escondido');
+      camadaRegua.clearLayers();
+
+      pontosRegua.forEach((pt, idx) => {
+        L.circleMarker(pt, {
+          radius: idx === 0 ? 7 : 6,
+          color: '#7c2d12',
+          fillColor: idx === 0 ? '#22c55e' : '#f59e0b',
+          fillOpacity: 1
+        }).addTo(camadaRegua);
+      });
 
       if (pontosRegua.length >= 2) {
-        camadaRegua.clearLayers();
-        pontosRegua.forEach(pt => {
-          L.circleMarker(pt, {
-            radius: 6,
-            color: '#7c2d12',
-            fillColor: '#f59e0b',
-            fillOpacity: 1
-          }).addTo(camadaRegua);
-        });
-
         L.polyline(pontosRegua, {
           color: '#7c2d12',
           weight: 3,
@@ -613,16 +629,24 @@ function obterTodosMarcadoresMapa() {
 
         const milhas = Math.round(pixelsTotais * MILHAS_POR_PIXEL);
         const diasViagem = (milhas / MILHAS_POR_DIA_MARCHA).toFixed(1);
-        textoCoord.innerText = `Distância: ~${milhas} milhas (${diasViagem} dias de marcha)`;
+        textoCoord.innerText = `Distância (${pontosRegua.length} pts): ~${milhas} milhas (${diasViagem} dias de marcha)`;
       } else {
-        L.circleMarker([y, x], {
-          radius: 6,
-          color: '#7c2d12',
-          fillColor: '#f59e0b',
-          fillOpacity: 1
-        }).addTo(camadaRegua);
-        textoCoord.innerText = `Ponto inicial [${y}, ${x}] marcado. Clique no destino...`;
+        textoCoord.innerText = `Ponto inicial [${y}, ${x}] marcado. Clique no próximo ponto...`;
       }
+    });
+
+    mapa.on('click', (evento) => {
+      if (modoReguaAtivo) return;
+
+      const y = Math.round(evento.latlng.lat);
+      const x = Math.round(evento.latlng.lng);
+
+      if (modoCartografoAtivo) {
+        abrirModalNovoPino(y, x);
+        return;
+      }
+
+      textoCoord.innerText = `Coordenada clicada: [${y}, ${x}]`;
     });
 
     // =========================================================================
