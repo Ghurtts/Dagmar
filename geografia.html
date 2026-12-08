@@ -48,6 +48,12 @@
     .painel-cartografo-ativo.escondido {
       display: none;
     }
+    /* Força o cursor de mira quando a régua estiver ativa, sobrepondo a mãozinha do Leaflet */
+    #mapa-interativo.modo-regua-cursor,
+    #mapa-interativo.modo-regua-cursor .leaflet-grab,
+    #mapa-interativo.modo-regua-cursor .leaflet-dragging .leaflet-grab {
+      cursor: crosshair !important;
+    }
   </style>
 </head>
 <body>
@@ -553,50 +559,7 @@ function obterTodosMarcadoresMapa() {
       }
     }
 
-    btnAlternarRegua.addEventListener('click', () => {
-      modoReguaAtivo = !modoReguaAtivo;
-      btnAlternarRegua.classList.toggle('ativo', modoReguaAtivo);
-
-      if (modoReguaAtivo) {
-        if (modoCartografoAtivo) {
-          modoCartografoAtivo = false;
-          btnModoCartografo.classList.remove('ativo');
-          btnModoCartografo.innerText = "🗝️ Modo Cartógrafo";
-          painelCartografo.classList.add('escondido');
-        }
-
-        divMapa.style.cursor = "crosshair";
-        btnAlternarRegua.innerText = "📏 Régua Ativa (Clique no mapa)";
-        statusFerramenta.innerHTML = "Clique nos pontos da rota para medir (arraste o mapa normalmente para mover a visão).";
-        textoCoord.innerText = "Aguardando 1º ponto...";
-      } else {
-        divMapa.style.cursor = "";
-        btnAlternarRegua.innerText = "📏 Medir Distância";
-        statusFerramenta.innerHTML = "Clique no mapa para obter a coordenada <strong>[Y, X]</strong>.";
-        limparTracadoRegua();
-        textoCoord.innerText = "Coordenada: clique no mapa";
-      }
-    });
-
-    btnLimparRegua.addEventListener('click', limparTracadoRegua);
-
-    let posMouseDown = null;
-    divMapa.addEventListener('mousedown', (e) => {
-      if (e.button === 0) posMouseDown = { x: e.clientX, y: e.clientY };
-    });
-
-    divMapa.addEventListener('mouseup', (e) => {
-      if (!modoReguaAtivo || e.button !== 0 || !posMouseDown) return;
-
-      const distArrasto = Math.hypot(e.clientX - posMouseDown.x, e.clientY - posMouseDown.y);
-      posMouseDown = null;
-
-      if (distArrasto > 8) return;
-
-      const rect = divMapa.getBoundingClientRect();
-      const pontoContainer = L.point(e.clientX - rect.left, e.clientY - rect.top);
-      const latlng = mapa.containerPointToLatLng(pontoContainer);
-
+    function registrarPontoRegua(latlng) {
       const y = Math.round(latlng.lat);
       const x = Math.round(latlng.lng);
 
@@ -633,6 +596,48 @@ function obterTodosMarcadoresMapa() {
       } else {
         textoCoord.innerText = `Ponto inicial [${y}, ${x}] marcado. Clique no próximo ponto...`;
       }
+    }
+
+    btnAlternarRegua.addEventListener('click', () => {
+      modoReguaAtivo = !modoReguaAtivo;
+      btnAlternarRegua.classList.toggle('ativo', modoReguaAtivo);
+      divMapa.classList.toggle('modo-regua-cursor', modoReguaAtivo);
+
+      if (modoReguaAtivo) {
+        if (modoCartografoAtivo) {
+          modoCartografoAtivo = false;
+          btnModoCartografo.classList.remove('ativo');
+          btnModoCartografo.innerText = "🗝️ Modo Cartógrafo";
+          painelCartografo.classList.add('escondido');
+        }
+
+        // Desativa o arrasto do Leaflet para que o clique nunca vire "mãozinha"
+        mapa.dragging.disable();
+        btnAlternarRegua.innerText = "📏 Régua Ativa (Clique no mapa)";
+        statusFerramenta.innerHTML = "Clique nos pontos da rota para medir (use a rodinha do mouse para zoom ou desative a régua para arrastar).";
+        textoCoord.innerText = "Aguardando 1º ponto...";
+      } else {
+        mapa.dragging.enable();
+        btnAlternarRegua.innerText = "📏 Medir Distância";
+        statusFerramenta.innerHTML = "Clique no mapa para obter a coordenada <strong>[Y, X]</strong>.";
+        limparTracadoRegua();
+        textoCoord.innerText = "Coordenada: clique no mapa";
+      }
+    });
+
+    btnLimparRegua.addEventListener('click', limparTracadoRegua);
+
+    // Captura imediata ao pressionar o botão esquerdo do mouse/toque quando a régua está ligada
+    divMapa.addEventListener('pointerdown', (e) => {
+      if (!modoReguaAtivo || e.button !== 0) return;
+
+      // Ignora cliques nos botões de zoom (+/-) ou legenda do Leaflet
+      if (e.target.closest('.leaflet-control')) return;
+
+      const rect = divMapa.getBoundingClientRect();
+      const pontoContainer = L.point(e.clientX - rect.left, e.clientY - rect.top);
+      const latlng = mapa.containerPointToLatLng(pontoContainer);
+      registrarPontoRegua(latlng);
     });
 
     mapa.on('click', (evento) => {
