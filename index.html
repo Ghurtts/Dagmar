@@ -65,8 +65,10 @@
     const btnVoltar = document.getElementById('btn-voltar');
     const btnAvancar = document.getElementById('btn-avancar');
 
-    // 1. Pega os 10 artigos mais recentes
-    const ultimosDez = obterTodosArtigos().slice(0, 10);
+    // 1. Ordena do último publicado para o mais antigo (independentemente da categoria) e pega os 10 últimos
+    const ultimosDez = obterTodosArtigos()
+      .sort((a, b) => Number(b.id) - Number(a.id))
+      .slice(0, 10);
     let indiceAtual = 0;
 
     // 2. Desenha os cards e as bolinhas correspondentes
