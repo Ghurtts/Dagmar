@@ -70,20 +70,26 @@
     let indiceAtual = 0;
 
     // 2. Desenha os cards e as bolinhas correspondentes
-    trilho.innerHTML = ultimosDez.map((artigo) => `
-      <article class="card-pergaminho">
-        <div>
-          <span class="tag-categoria">${artigo.categoria} • ${artigo.subregiao}</span>
-          <h3>
-            <a href="artigo.html?id=${artigo.id}" class="titulo-link">${artigo.titulo}</a>
-          </h3>
-          <p>${artigo.resumo}</p>
-        </div>
-        <div class="meta-artigo">
-          <a href="artigo.html?id=${artigo.id}" class="titulo-link">Ler completo →</a>
-        </div>
-      </article>
-    `).join('');
+    trilho.innerHTML = ultimosDez.map((artigo) => {
+      const destaqueCard = artigo.categoria === 'cronicas'
+        ? (artigo.campanha || 'Geral')
+        : artigo.subregiao;
+
+      return `
+        <article class="card-pergaminho">
+          <div>
+            <span class="tag-categoria">${artigo.categoria} • ${destaqueCard}</span>
+            <h3>
+              <a href="artigo.html?id=${artigo.id}" class="titulo-link">${artigo.titulo}</a>
+            </h3>
+            <p>${artigo.resumo}</p>
+          </div>
+          <div class="meta-artigo">
+            <a href="artigo.html?id=${artigo.id}" class="titulo-link">Ler completo →</a>
+          </div>
+        </article>
+      `;
+    }).join('');
 
     containerBolinhas.innerHTML = ultimosDez.map((_, index) => `
       <button class="bolinha" data-index="${index}" aria-label="Ir para o item ${index + 1}"></button>
@@ -138,7 +144,7 @@
       });
     });
 
-    // 6. Giro automático a cada 4 segundos (4000ms)
+    // 6. Giro automático
     let timer = setInterval(() => {
       irParaSlide(indiceAtual + 1);
     }, 2000);
