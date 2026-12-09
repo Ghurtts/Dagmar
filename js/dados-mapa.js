@@ -61,6 +61,18 @@ const marcadoresIniciaisMapa = [
     ],
     "descricao": "Capital da província de Ustrya",
     "artigoId": null
+  },
+  {
+    "id": 1796848969076,
+    "regiaoMapa": "todas",
+    "nome": "Cidade de Allura",
+    "tipo": "cidade",
+    "coords": [
+      8406,
+      4603
+    ],
+    "descricao": "Capital da província de Ustrya",
+    "artigoId": null
   }
 ];
 
