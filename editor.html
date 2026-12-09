@@ -57,6 +57,92 @@
               <button type="button" id="btn-salvar-token-gh" class="btn-grimorio" style="padding: 8px 16px; font-size: 0.9rem;">Salvar Chave no Navegador</button>
             </div>
           </div>
+
+          <!-- Painel Atualizador Rápido do Mundo (Data, Estação, Lynlyf, Yggfret e Clima) -->
+          <div class="box-editor" style="margin-bottom: 24px; border-left: 4px solid var(--ouro-velho, #c49a52);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="margin: 0; font-size: 1.15rem;">⏳ Estado do Mundo, Estação & As Duas Luas</h3>
+                <small style="color: var(--tinta-suave);">Atualize a faixa do topo do site (calendário, Lynlyf, Yggfret e clima) direto no GitHub.</small>
+              </div>
+              <button type="button" id="btn-toggle-mundo" class="btn-formato">🌓 Expandir / Recolher</button>
+            </div>
+
+            <div id="box-estado-mundo" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--borda-pergaminho);">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
+                <div class="campo-grimorio" style="margin-bottom: 0;">
+                  <label for="mundo-dia">Dia</label>
+                  <input type="text" id="mundo-dia" placeholder="Ex: 14">
+                </div>
+                <div class="campo-grimorio" style="margin-bottom: 0;">
+                  <label for="mundo-mes">Mês</label>
+                  <input type="text" id="mundo-mes" placeholder="Ex: Colheita">
+                </div>
+                <div class="campo-grimorio" style="margin-bottom: 0;">
+                  <label for="mundo-ano">Ano</label>
+                  <input type="text" id="mundo-ano" placeholder="Ex: 13">
+                </div>
+                <div class="campo-grimorio" style="margin-bottom: 0;">
+                  <label for="mundo-era">Era</label>
+                  <input type="text" id="mundo-era" placeholder="Ex: Quarta Era">
+                </div>
+                <div class="campo-grimorio" style="margin-bottom: 0;">
+                  <label for="mundo-estacao">Estação</label>
+                  <select id="mundo-estacao">
+                    <option value="Primavera">🌸 Primavera</option>
+                    <option value="Verão">☀️ Verão</option>
+                    <option value="Outono">🍂 Outono</option>
+                    <option value="Inverno">❄️ Inverno</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px;">
+                <div class="campo-grimorio" style="margin-bottom: 0;">
+                  <label for="mundo-lua-lynlyf">🌙 Lua Lynlyf</label>
+                  <select id="mundo-lua-lynlyf">
+                    <option value="🌑 Nova">🌑 Nova</option>
+                    <option value="🌒 Crescente">🌒 Crescente</option>
+                    <option value="🌓 Quarto Crescente">🌓 Quarto Crescente</option>
+                    <option value="🌔 Gibosa Crescente">🌔 Gibosa Crescente</option>
+                    <option value="🌕 Cheia">🌕 Cheia</option>
+                    <option value="🌖 Gibosa Minguante">🌖 Gibosa Minguante</option>
+                    <option value="🌗 Quarto Minguante">🌗 Quarto Minguante</option>
+                    <option value="🌘 Minguante">🌘 Minguante</option>
+                  </select>
+                </div>
+
+                <div class="campo-grimorio" style="margin-bottom: 0;">
+                  <label for="mundo-lua-yggfret">🌙 Lua Yggfret</label>
+                  <select id="mundo-lua-yggfret">
+                    <option value="🌑 Nova">🌑 Nova</option>
+                    <option value="🌒 Crescente">🌒 Crescente</option>
+                    <option value="🌓 Quarto Crescente">🌓 Quarto Crescente</option>
+                    <option value="🌔 Gibosa Crescente">🌔 Gibosa Crescente</option>
+                    <option value="🌕 Cheia">🌕 Cheia</option>
+                    <option value="🌖 Gibosa Minguante">🌖 Gibosa Minguante</option>
+                    <option value="🌗 Quarto Minguante">🌗 Quarto Minguante</option>
+                    <option value="🌘 Minguante">🌘 Minguante</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="campo-grimorio" style="margin-top: 12px; margin-bottom: 14px;">
+                <label for="mundo-clima">Clima & Atmosfera Atual</label>
+                <input type="text" id="mundo-clima" placeholder="Ex: 🌧️ Garoa fria e névoa baixa em Nodrenya">
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+                <button type="button" id="btn-publicar-mundo-gh" class="btn-grimorio" style="background: #1f6feb; border-color: #1f6feb; padding: 10px 20px;">
+                  🌍 Atualizar Mundo no GitHub
+                </button>
+                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; cursor: pointer;">
+                  <input type="checkbox" id="mundo-ativo" checked> Exibir faixa no topo do site
+                </label>
+              </div>
+              <p id="feedback-mundo-gh" style="margin-top: 10px; font-weight: 600;"></p>
+            </div>
+          </div>
           
           <!-- Faixa de Modo Edição -->
           <div id="banner-modo-edicao" class="box-editor aviso-sucesso escondido" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -262,6 +348,99 @@
       boxConfigGh.classList.add('escondido');
     });
 
+    // --- Atualizador Rápido do Estado do Mundo (Data, Estação, Lynlyf, Yggfret e Clima) ---
+    const boxEstadoMundo = document.getElementById('box-estado-mundo');
+    const feedbackMundoGh = document.getElementById('feedback-mundo-gh');
+
+    document.getElementById('btn-toggle-mundo').addEventListener('click', () => {
+      boxEstadoMundo.classList.toggle('escondido');
+    });
+
+    function preencherCamposEstadoMundo() {
+      if (typeof ESTADO_CAMPANHA_DAGMAR === 'undefined') return;
+      const est = ESTADO_CAMPANHA_DAGMAR;
+
+      document.getElementById('mundo-ativo').checked = est.ativo !== false;
+      document.getElementById('mundo-dia').value = est.dia || '';
+      document.getElementById('mundo-mes').value = est.mes || '';
+      document.getElementById('mundo-ano').value = est.ano || '';
+      document.getElementById('mundo-era').value = est.era || '';
+      if (est.estacao) document.getElementById('mundo-estacao').value = est.estacao;
+      if (est.luaLynlyf) document.getElementById('mundo-lua-lynlyf').value = est.luaLynlyf;
+      if (est.luaYggfret) document.getElementById('mundo-lua-yggfret').value = est.luaYggfret;
+      document.getElementById('mundo-clima').value = est.climaAtual || '';
+    }
+
+    document.getElementById('btn-publicar-mundo-gh').addEventListener('click', async () => {
+      const novoEstado = {
+        ativo: document.getElementById('mundo-ativo').checked,
+        dia: document.getElementById('mundo-dia').value.trim(),
+        mes: document.getElementById('mundo-mes').value.trim(),
+        ano: document.getElementById('mundo-ano').value.trim(),
+        era: document.getElementById('mundo-era').value.trim(),
+        estacao: document.getElementById('mundo-estacao').value,
+        luaLynlyf: document.getElementById('mundo-lua-lynlyf').value,
+        luaYggfret: document.getElementById('mundo-lua-yggfret').value,
+        climaAtual: document.getElementById('mundo-clima').value.trim()
+      };
+
+      const regioesLista = typeof REGIOES_DAGMAR !== 'undefined'
+        ? REGIOES_DAGMAR
+        : [
+            "Rotheim", "Acar", "Estren", "Broenia", "Eshen",
+            "Asharya", "Rokesh", "Nodrenya", "Venygrad", "Ugradh",
+            "Ethugar", "Adrary", "Tadror", "Ustrya", "Mvelym",
+            "Edrya", "Ilha de Shairion", "Ilha de Camnorr", "Ilha de Arvellian"
+          ];
+
+      const conteudoDadosJs = `// =========================================================================
+// LISTA OFICIAL DAS 19 REGIÕES DE DAGMAR
+// =========================================================================
+const REGIOES_DAGMAR = ${JSON.stringify(regioesLista, null, 2)};
+
+// =========================================================================
+// ESTADO ATUAL DO MUNDO DE DAGMAR (Atualizado via Escrivaninha)
+// =========================================================================
+const ESTADO_CAMPANHA_DAGMAR = ${JSON.stringify(novoEstado, null, 2)};
+
+// =========================================================================
+// CONSOLIDADOR GLOBAL DE TODOS OS ARTIGOS (Oficiais + Editados/Locais)
+// =========================================================================
+const artigosIniciais = [
+  ...(typeof artigosGeografia !== "undefined" ? artigosGeografia : []),
+  ...(typeof artigosLore !== "undefined" ? artigosLore : []),
+  ...(typeof artigosCronicas !== "undefined" ? artigosCronicas : [])
+];
+
+function obterTodosArtigos() {
+  const salvosLocais = JSON.parse(localStorage.getItem("dagmar_artigos")) || [];
+  const idsEditados = new Set(salvosLocais.map(art => art.id));
+  const oficiaisSemDuplicar = artigosIniciais.filter(art => !idsEditados.has(art.id));
+  return [...salvosLocais, ...oficiaisSemDuplicar];
+}
+`;
+
+      feedbackMundoGh.style.color = "var(--tinta-principal)";
+      feedbackMundoGh.innerText = "⏳ Atualizando calendário, luas e clima em js/dados.js...";
+
+      try {
+        await enviarArquivoParaGithub(
+          "js/dados.js",
+          conteudoDadosJs,
+          `Atualiza estado do mundo: ${novoEstado.dia} de ${novoEstado.mes}, Ano ${novoEstado.ano}`
+        );
+
+        Object.assign(ESTADO_CAMPANHA_DAGMAR, novoEstado);
+        carregarLayout();
+
+        feedbackMundoGh.style.color = "#2ea043";
+        feedbackMundoGh.innerText = "✅ Estado do mundo publicado no GitHub! A faixa superior já foi atualizada.";
+      } catch (erro) {
+        feedbackMundoGh.style.color = "var(--carmesim)";
+        feedbackMundoGh.innerText = `❌ Erro: ${erro.message}`;
+      }
+    });
+
     // --- Preview, Compressão e Upload Direto de Imagem para img/ ---
     function atualizarPreviewImagem(src) {
       const urlLimpa = (src || '').trim();
@@ -296,7 +475,6 @@
       return `${limpo}-${Date.now()}.webp`;
     }
 
-    // Redimensiona (máx 1600px de largura) e converte para WebP leve no navegador
     function comprimirParaWebP(arquivo, larguraMax = 1600, qualidade = 0.85) {
       return new Promise((resolve, reject) => {
         const leitor = new FileReader();
@@ -369,7 +547,7 @@
 
       if (!putResp.ok) {
         const err = await putResp.json();
-        throw new Error(err.message || "Falha ao enviar imagem para o GitHub.");
+        throw new Error(err.message || "Falha ao enviar arquivo para o GitHub.");
       }
       return await putResp.json();
     }
@@ -390,7 +568,7 @@
 
       try {
         const { dataUrl, base64Puro, tamanhoFinalKB } = await comprimirParaWebP(arquivo);
-        atualizarPreviewImagem(dataUrl); // Mostra preview imediato antes mesmo do deploy do Pages
+        atualizarPreviewImagem(dataUrl);
 
         const nomeFinal = sanitizarNomeArquivo(arquivo.name);
         const caminhoDestino = `img/${nomeFinal}`;
@@ -435,6 +613,7 @@
       telaLogin.classList.add('escondido');
       painelMestre.classList.remove('escondido');
       atualizarStatusToken();
+      preencherCamposEstadoMundo();
       renderizarCatalogoCompleto();
 
       const params = new URLSearchParams(window.location.search);
@@ -558,7 +737,6 @@
       feedbackGithub.innerText = `⏳ Publicando "${artigo.titulo}" em ${destino.arquivo}...`;
 
       try {
-        // Junta todos os artigos dessa categoria (oficiais + edições locais)
         const todosDaCategoria = obterTodosArtigos().filter(a => a.categoria === artigo.categoria);
         const idx = todosDaCategoria.findIndex(a => a.id === artigo.id);
 
@@ -568,8 +746,7 @@
           todosDaCategoria.unshift(artigo);
         }
 
-        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(todosDaCategoria, null, 2)};
-`;
+        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(todosDaCategoria, null, 2)};\n`;
 
         await enviarArquivoParaGithub(
           destino.arquivo,
@@ -577,7 +754,6 @@
           `Atualiza ${artigo.categoria}: ${artigo.titulo}`
         );
 
-        // Remove dos rascunhos locais pois já virou oficial no GitHub
         const locais = (JSON.parse(localStorage.getItem('dagmar_artigos')) || []).filter(a => a.id !== artigo.id);
         localStorage.setItem('dagmar_artigos', JSON.stringify(locais));
 
@@ -698,8 +874,7 @@
         const restantesCategoria = obterTodosArtigos()
           .filter(a => a.categoria === alvo.categoria && a.id !== id);
 
-        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(restantesCategoria, null, 2)};
-`;
+        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(restantesCategoria, null, 2)};\n`;
 
         await enviarArquivoParaGithub(
           destino.arquivo,
@@ -707,11 +882,9 @@
           `Remove ${alvo.categoria}: ${alvo.titulo}`
         );
 
-        // Remove também de eventuais edições locais pendentes
         const locaisAtualizados = locais.filter(a => a.id !== id);
         localStorage.setItem('dagmar_artigos', JSON.stringify(locaisAtualizados));
 
-        // Atualiza a lista em memória para refletir na tela imediatamente
         const idxInicial = artigosIniciais.findIndex(a => a.id === id);
         if (idxInicial >= 0) artigosIniciais.splice(idxInicial, 1);
 
