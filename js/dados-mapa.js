@@ -3,40 +3,64 @@
 // =========================================================================
 const marcadoresIniciaisMapa = [
   {
-    id: 1,
-    regiaoMapa: "todas",
-    nome: "Nodrenya",
-    tipo: "regiao",
-    coords: [1100, 650],
-    descricao: "Fronteira norte vigiada pelas antigas torres.",
-    artigoId: 1
+    "id": 1,
+    "regiaoMapa": "todas",
+    "nome": "Nodrenya",
+    "tipo": "regiao",
+    "coords": [
+      1100,
+      650
+    ],
+    "descricao": "Fronteira norte vigiada pelas antigas torres.",
+    "artigoId": 1
   },
   {
-    id: 2,
-    regiaoMapa: "todas",
-    nome: "Ustrya",
-    tipo: "cidade",
-    coords: [700, 1050],
-    descricao: "Cidades muradas e rotas mercantes centrais.",
-    artigoId: 2
+    "id": 2,
+    "regiaoMapa": "todas",
+    "nome": "Ustrya",
+    "tipo": "cidade",
+    "coords": [
+      700,
+      1050
+    ],
+    "descricao": "Cidades muradas e rotas mercantes centrais.",
+    "artigoId": 2
   },
   {
-    id: 3,
-    regiaoMapa: "todas",
-    nome: "Ethugar",
-    tipo: "ruina",
-    coords: [420, 1450],
-    descricao: "Terras marcadas pela queda da Primeira Aliança.",
-    artigoId: 3
+    "id": 3,
+    "regiaoMapa": "todas",
+    "nome": "Ethugar",
+    "tipo": "ruina",
+    "coords": [
+      420,
+      1450
+    ],
+    "descricao": "Terras marcadas pela queda da Primeira Aliança.",
+    "artigoId": 3
   },
   {
-    id: 4,
-    regiaoMapa: "todas",
-    nome: "Torre Atalaia",
-    tipo: "fortaleza",
-    coords: [1220, 740],
-    descricao: "Posto avançado onde ocorreu o cerco na Sessão 01.",
-    artigoId: 4
+    "id": 4,
+    "regiaoMapa": "todas",
+    "nome": "Torre Atalaia",
+    "tipo": "fortaleza",
+    "coords": [
+      1220,
+      740
+    ],
+    "descricao": "Posto avançado onde ocorreu o cerco na Sessão 01.",
+    "artigoId": 4
+  },
+  {
+    "id": 1796848647431,
+    "regiaoMapa": "Ustrya",
+    "nome": "Cidade de Allura",
+    "tipo": "cidade",
+    "coords": [
+      8408,
+      4609
+    ],
+    "descricao": "Capital da província de Ustrya",
+    "artigoId": null
   }
 ];
 
