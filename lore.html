@@ -68,11 +68,23 @@
       </button>
     `).join('');
 
-    // Extrai valor numérico de ano/era (se existir no campo data) para ordenar a Linha do Tempo
+    // Ordena corretamente considerando: Era do Caos (< 0), 1ª Era (10000+), 2ª Era (20000+), etc.
     function extrairOrdemCronologica(dataStr) {
       if (!dataStr) return 999999;
-      const match = String(dataStr).match(/-?\d+/);
-      return match ? Number(match[0]) : 999999;
+      const texto = String(dataStr);
+
+      // Identifica se o texto menciona "1ª Era", "2ª Era", "3ª Era", "4ª Era"
+      const matchEra = texto.match(/(\d+)[ªa]\s*Era/i);
+      const numeroEra = matchEra ? Number(matchEra[1]) : 0;
+
+      // Identifica "Ano X" (inclusive negativo) ou o primeiro número disponível
+      const matchAno = texto.match(/Ano\s*(-?\d+)/i) || texto.match(/-?\d+/);
+      const numeroAno = matchAno ? Number(matchAno[1] ?? matchAno[0]) : 0;
+
+      // Se for antes da 1ª Era (Era do Caos), mantém valor negativo ou próximo de zero
+      if (numeroEra === 0) return numeroAno;
+
+      return (numeroEra * 10000) + numeroAno;
     }
 
     function renderizarLore() {
