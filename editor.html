@@ -504,9 +504,9 @@
             <div class="acoes-rascunho">
               <button type="button" class="btn-formato" onclick="carregarArtigoParaEdicao(${art.id})">✏️ Editar</button>
               <button type="button" class="btn-formato" onclick="exportarRascunho(${art.id})">Ver JSON</button>
-              ${ehLocal
-                ? `<button type="button" class="btn-excluir" onclick="excluirRascunho(${art.id})">Descartar</button>`
-                : ''}
+              <button type="button" class="btn-excluir" onclick="excluirPublicacao(${art.id})">
+                ${ehLocal ? '🗑️ Descartar' : '🗑️ Excluir'}
+              </button>
             </div>
           </div>
         `;
@@ -524,10 +524,63 @@
       }
     }
 
-    function excluirRascunho(id) {
-      const salvos = (JSON.parse(localStorage.getItem('dagmar_artigos')) || []).filter(a => a.id !== id);
-      localStorage.setItem('dagmar_artigos', JSON.stringify(salvos));
-      renderizarCatalogoCompleto();
+    async function excluirPublicacao(id) {
+      const alvo = obterTodosArtigos().find(a => a.id === id);
+      if (!alvo) return;
+
+      const locais = JSON.parse(localStorage.getItem('dagmar_artigos')) || [];
+      const ehApenasLocal = locais.some(a => a.id === id) && !artigosIniciais.some(a => a.id === id);
+
+      if (ehApenasLocal) {
+        if (!confirm(`Descartar o rascunho local "${alvo.titulo}"?`)) return;
+        const restantes = locais.filter(a => a.id !== id);
+        localStorage.setItem('dagmar_artigos', JSON.stringify(restantes));
+        renderizarCatalogoCompleto();
+        return;
+      }
+
+      if (!confirm(`Tem certeza que deseja EXCLUIR "${alvo.titulo}" do site oficial? Esta ação atualizará o GitHub.`)) {
+        return;
+      }
+
+      const mapaCategorias = {
+        cronicas: { arquivo: "js/dados-cronicas.js", variavel: "artigosCronicas" },
+        geografia: { arquivo: "js/dados-geografia.js", variavel: "artigosGeografia" },
+        lore: { arquivo: "js/dados-lore.js", variavel: "artigosLore" }
+      };
+
+      const destino = mapaCategorias[alvo.categoria];
+      feedbackGithub.style.color = "var(--tinta-principal)";
+      feedbackGithub.innerText = `⏳ Excluindo "${alvo.titulo}" de ${destino.arquivo}...`;
+      feedbackGithub.scrollIntoView({ behavior: 'smooth' });
+
+      try {
+        const restantesCategoria = obterTodosArtigos()
+          .filter(a => a.categoria === alvo.categoria && a.id !== id);
+
+        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(restantesCategoria, null, 2)};\n`;
+
+        await enviarArquivoParaGithub(
+          destino.arquivo,
+          novoConteudoJs,
+          `Remove ${alvo.categoria}: ${alvo.titulo}`
+        );
+
+        // Remove também de eventuais edições locais pendentes
+        const locaisAtualizados = locais.filter(a => a.id !== id);
+        localStorage.setItem('dagmar_artigos', JSON.stringify(locaisAtualizados));
+
+        // Atualiza a lista em memória para refletir na tela imediatamente
+        const idxInicial = artigosIniciais.findIndex(a => a.id === id);
+        if (idxInicial >= 0) artigosIniciais.splice(idxInicial, 1);
+
+        feedbackGithub.style.color = "#2ea043";
+        feedbackGithub.innerText = `✅ "${alvo.titulo}" foi excluído do GitHub! O site público atualiza em ~45 segundos.`;
+        renderizarCatalogoCompleto();
+      } catch (erro) {
+        feedbackGithub.style.color = "var(--carmesim)";
+        feedbackGithub.innerText = `❌ Erro ao excluir: ${erro.message}`;
+      }
     }
   </script>
 </body>
