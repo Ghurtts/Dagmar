@@ -71,7 +71,7 @@
       .slice(0, 10);
 
     const totalReais = ultimosDez.length;
-    const qtdClones = Math.min(3, totalReais); // Clones nas pontas para preencher as laterais no loop contínuo
+    const qtdClones = Math.min(4, totalReais); // 4 clones nas pontas garantem preenchimento total em telas largas
 
     function criarCardHTML(artigo, indiceReal) {
       const destaqueCard = artigo.categoria === 'cronicas'
@@ -116,8 +116,9 @@
 
     const cards = Array.from(trilho.children);
     const bolinhas = Array.from(containerBolinhas.children);
-    let indiceTrilho = qtdClones; // Começa no 1º card real (índice 0 real)
+    let indiceTrilho = qtdClones;
     let emTransicao = false;
+    let timeoutSalto = null;
 
     function calcularDeslocamento(idx) {
       const cardAlvo = cards[idx];
@@ -138,37 +139,45 @@
       });
     }
 
-    // 3. Posiciona instantaneamente (sem animação) — usado na inicialização, resize e reposicionamento invisível
+    // 3. Salto instantâneo e 100% invisível (congela trilho E scale/opacity dos cards durante o frame)
     function posicionarSemAnimacao(idx) {
       indiceTrilho = idx;
       trilho.style.transition = 'none';
+      cards.forEach(c => { c.style.transition = 'none'; });
+
       atualizarDestaques(indiceTrilho);
       trilho.style.transform = `translateX(${calcularDeslocamento(indiceTrilho)}px)`;
-      void trilho.offsetWidth; // Força reflow para aplicar antes de reativar a transição
-      trilho.style.transition = '';
+
+      // Força o navegador a aplicar o novo estado instantaneamente antes de devolver as animações
+      void trilho.offsetHeight;
+
+      requestAnimationFrame(() => {
+        trilho.style.transition = '';
+        cards.forEach(c => { c.style.transition = ''; });
+      });
     }
 
     // 4. Desliza suavemente até o próximo card
     function irParaSlide(novoIndiceTrilho) {
       if (totalReais === 0 || emTransicao) return;
       emTransicao = true;
+      clearTimeout(timeoutSalto);
+
       indiceTrilho = novoIndiceTrilho;
       trilho.style.transition = '';
       atualizarDestaques(indiceTrilho);
       trilho.style.transform = `translateX(${calcularDeslocamento(indiceTrilho)}px)`;
+
+      // Sincronizado exatamente com os 600ms da transição do .carrossel-trilho
+      timeoutSalto = setTimeout(() => {
+        emTransicao = false;
+        if (indiceTrilho >= qtdClones + totalReais) {
+          posicionarSemAnimacao(indiceTrilho - totalReais);
+        } else if (indiceTrilho < qtdClones) {
+          posicionarSemAnimacao(indiceTrilho + totalReais);
+        }
+      }, 610);
     }
-
-    // Quando termina de deslizar para um clone, salta invisivelmente para o card real equivalente
-    trilho.addEventListener('transitionend', (e) => {
-      if (e.target !== trilho || e.propertyName !== 'transform') return;
-      emTransicao = false;
-
-      if (indiceTrilho >= qtdClones + totalReais) {
-        posicionarSemAnimacao(indiceTrilho - totalReais);
-      } else if (indiceTrilho < qtdClones) {
-        posicionarSemAnimacao(indiceTrilho + totalReais);
-      }
-    });
 
     // 5. Eventos das Setas
     btnAvancar.addEventListener('click', () => {
@@ -185,6 +194,7 @@
     bolinhas.forEach((bolinha) => {
       bolinha.addEventListener('click', () => {
         const indexRealClicado = Number(bolinha.dataset.index);
+        clearTimeout(timeoutSalto);
         emTransicao = false;
         irParaSlide(qtdClones + indexRealClicado);
         reiniciarTimer();
@@ -194,13 +204,13 @@
     // 7. Giro automático contínuo
     let timer = setInterval(() => {
       irParaSlide(indiceTrilho + 1);
-    }, 2500);
+    }, 2800);
 
     function reiniciarTimer() {
       clearInterval(timer);
       timer = setInterval(() => {
         irParaSlide(indiceTrilho + 1);
-      }, 2500);
+      }, 2800);
     }
 
     // 8. Pausa quando o mouse está em cima da área do carrossel
@@ -209,6 +219,7 @@
 
     // Recalcula o centro caso o usuário redimensione a janela do navegador
     window.addEventListener('resize', () => {
+      clearTimeout(timeoutSalto);
       emTransicao = false;
       posicionarSemAnimacao(indiceTrilho);
     });
