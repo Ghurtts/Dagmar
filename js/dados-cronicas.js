@@ -52,7 +52,7 @@ const artigosCronicas = [
     "titulo": "II - O Trabalho",
     "categoria": "cronicas",
     "subregiao": "Dagmar (Geral)",
-    "campanha": "Darmar's Wildlands",
+    "campanha": "Dagmar's Wildlands",
     "sessao": "Sessão 01",
     "imagem": "",
     "resumo": "Na Casa Ducal de Ranom, o administrador Lawrence oferece aos quatro mercenários um contrato desesperado da Coroa: reerguer o abandonado Forte Atalaia e pacificar as selvagens Terras-Sem-Nome. Enquanto Ozzy, Gronak e Maki selam o pacto por terras e títulos, Khina aceita a jornada apenas para rastrear a cabala vampírica Antares — mas, na calada da noite, segredos começam a voar rumo ao norte.",
