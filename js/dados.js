@@ -2,25 +2,40 @@
 // LISTA OFICIAL DAS 19 REGIÕES DE DAGMAR
 // =========================================================================
 const REGIOES_DAGMAR = [
-  "Rotheim", "Acar", "Estren", "Broenia", "Eshen",
-  "Asharya", "Rokesh", "Nodrenya", "Venygrad", "Ugradh",
-  "Ethugar", "Adrary", "Tadror", "Ustrya", "Mvelym",
-  "Edrya", "Ilha de Shairion", "Ilha de Camnorr", "Ilha de Arvellian"
+  "Rotheim",
+  "Acar",
+  "Estren",
+  "Broenia",
+  "Eshen",
+  "Asharya",
+  "Rokesh",
+  "Nodrenya",
+  "Venygrad",
+  "Ugradh",
+  "Ethugar",
+  "Adrary",
+  "Tadror",
+  "Ustrya",
+  "Mvelym",
+  "Edrya",
+  "Ilha de Shairion",
+  "Ilha de Camnorr",
+  "Ilha de Arvellian"
 ];
 
 // =========================================================================
 // ESTADO ATUAL DO MUNDO DE DAGMAR (Atualizado via Escrivaninha)
 // =========================================================================
 const ESTADO_CAMPANHA_DAGMAR = {
-  ativo: true,
-  dia: "14",
-  mes: "Colheita",
-  ano: "13",
-  era: "Quarta Era",
-  estacao: "Outono",
-  luaLynlyf: "🌒 Crescente",
-  luaYggfret: "🌖 Minguante",
-  climaAtual: "🌧️ Garoa fria e névoa baixa em Nodrenya"
+  "ativo": true,
+  "dia": "14",
+  "mes": "Colheita",
+  "ano": "13",
+  "era": "Quarta Era",
+  "estacao": "Outono",
+  "luaLynlyf": "🌒 Crescente",
+  "luaYggfret": "🌔 Gibosa Crescente",
+  "climaAtual": "🌧️ Garoa fria e névoa baixa em Nodrenya"
 };
 
 // =========================================================================
