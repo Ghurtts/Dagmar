@@ -1,14 +1,17 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@600;800&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&display=swap');
 
 :root {
-  --pergaminho-fundo: #f4ecd8;
-  --pergaminho-card: #fbf6ea;
-  --pergaminho-escuro: #e6d7b9;
-  --tinta-principal: #2c1e16;
-  --tinta-suave: #5c4636;
-  --carmesim: #7c2d12;        /* Detalhes de selo de cera / destaque */
-  --ouro-velho: #9a6b26;
-  --borda-sepia: #c8b28e;
+  /* Paleta Principal: Névoa, Cinzas & Aço (Inspiração Mistborn / Gótico Vitoriano) */
+  --pergaminho-fundo: #181a1f;
+  --pergaminho-card: #22262e;
+  --pergaminho-escuro: #121418;
+  --tinta-principal: #e5e1d8;
+  --tinta-suave: #a39e93;
+  --carmesim: #c2592b;        /* Cobre oxidado / Brasa sob as cinzas */
+  --carmesim-hover: #e0723c;
+  --ouro-velho: #c49a52;      /* Latão / Bronze antigo */
+  --borda-sepia: #3c424f;     /* Aço escovado */
+  --tamanho-fonte-leitura: 1.12rem;
 }
 
 * {
@@ -17,21 +20,63 @@
   box-sizing: border-box;
 }
 
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+img, svg, iframe {
+  max-width: 100%;
+}
+
 body {
   background-color: var(--pergaminho-fundo);
-  /* Textura sutil de papel envelhecido usando gradiente radial */
-  background-image: radial-gradient(circle at center, #f8f1e0 0%, #e8dcc2 100%);
+  /* Atmosfera de névoa fria e cinzas sobre pedra escura */
+  background-image:
+    radial-gradient(ellipse at top, rgba(82, 92, 112, 0.22) 0%, transparent 60%),
+    radial-gradient(circle at bottom, #0f1115 0%, #181a1f 100%);
   color: var(--tinta-principal);
-  font-family: 'Lora', Georgia, serif;
-  line-height: 1.7;
+  font-family: 'Crimson Pro', Georgia, serif;
+  line-height: 1.75;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
 
-h1, h2, h3, .logo {
-  font-family: 'Cinzel', Georgia, serif;
+/* Textura granulada sutil de fuligem e papel antigo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9990;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='granulacao'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23granulacao)'/%3E%3C/svg%3E");
+}
+
+/* Tipografia Gótica Vitoriana & Elegante */
+.logo {
+  font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 900;
+  text-decoration: none;
+  letter-spacing: 0.08em;
+  color: var(--ouro-velho);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+}
+
+h1 {
+  font-family: 'Cinzel Decorative', 'Cinzel', Georgia, serif;
   color: var(--tinta-principal);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+h2, h3 {
+  font-family: 'IM Fell English SC', 'Cinzel', Georgia, serif;
+  color: var(--tinta-principal);
+  letter-spacing: 0.04em;
 }
 
 .container {
@@ -41,109 +86,173 @@ h1, h2, h3, .logo {
   padding: 0 24px;
 }
 
-/* Cabeçalho Institucional e Menu */
-.cabecalho-site {
-  background-color: var(--pergaminho-escuro);
-  border-bottom: 2px solid var(--borda-sepia);
-  box-shadow: 0 2px 10px rgba(44, 30, 22, 0.08);
+/* =========================================================================
+   CABEÇALHO INSTITUCIONAL & FAIXA DE STATUS
+   ========================================================================= */
+.faixa-status-campanha {
+  background-color: #0e1014;
+  border-bottom: 1px solid var(--borda-sepia);
+  padding: 6px 0;
+  font-size: 0.84rem;
+  color: var(--tinta-suave);
+  text-align: center;
 }
 
-.nav-conteudo {
+.faixa-status-campanha .conteudo-status {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  padding: 18px 0;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 10px 18px;
 }
 
-.logo {
-  font-size: 1.6rem;
-  font-weight: 800;
-  text-decoration: none;
+.faixa-status-campanha strong {
+  color: var(--ouro-velho);
+  font-family: 'IM Fell English SC', serif;
   letter-spacing: 0.06em;
-  color: var(--carmesim);
+  font-size: 0.92rem;
 }
 
-.menu-lista {
+.cabecalho-site {
+  background: linear-gradient(180deg, #121419 0%, #1b1e26 100%);
+  border-bottom: 2px solid var(--borda-sepia);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.55);
+}
+
+.cabecalho-site .nav-conteudo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 0;
+  gap: 14px;
+}
+
+.cabecalho-site .nav-area-colapsavel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  width: 100%;
+}
+
+.cabecalho-site .menu-lista {
   list-style: none;
   display: flex;
-  gap: 24px;
+  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
+  gap: 24px;
 }
 
 .menu-lista a {
   text-decoration: none;
   color: var(--tinta-principal);
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
   padding-bottom: 4px;
   border-bottom: 2px solid transparent;
-  transition: all 0.2s;
+  transition: all 0.25s ease;
 }
 
 .menu-lista a:hover,
 .menu-lista a.ativo {
-  color: var(--carmesim);
+  color: var(--ouro-velho);
   border-bottom-color: var(--carmesim);
+  text-shadow: 0 0 8px rgba(196, 154, 82, 0.35);
 }
 
 .link-editor {
   background-color: var(--carmesim);
-  color: #fbf6ea !important;
+  color: #f5f2eb !important;
   padding: 6px 14px !important;
-  border-radius: 4px;
+  border-radius: 3px;
   border-bottom: none !important;
 }
 
-/* Banner Principal da Home */
+/* =========================================================================
+   BANNER PRINCIPAL DA HOME & BANNERS INTERNOS
+   ========================================================================= */
 .hero-grimorio {
   text-align: center;
-  padding: 64px 20px;
+  padding: 72px 20px;
   border-bottom: 1px solid var(--borda-sepia);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(194, 89, 43, 0.12) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(18, 20, 24, 0.7) 0%, rgba(24, 26, 31, 0.95) 100%);
+  position: relative;
 }
 
 .subtitulo-topo {
   text-transform: uppercase;
-  letter-spacing: 0.15em;
-  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  font-size: 0.82rem;
   color: var(--ouro-velho);
+  font-family: 'Cinzel', serif;
   font-weight: 600;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .hero-grimorio h1 {
-  font-size: 2.8rem;
+  font-size: 3rem;
   margin-bottom: 16px;
 }
 
 .hero-grimorio p {
   max-width: 680px;
-  margin: 0 auto 28px;
+  margin: 0 auto 30px;
   color: var(--tinta-suave);
-  font-size: 1.1rem;
+  font-size: 1.15rem;
 }
 
 .btn-grimorio {
   display: inline-block;
-  background-color: var(--tinta-principal);
-  color: var(--pergaminho-card);
+  background: linear-gradient(180deg, #2d333f 0%, #1d2129 100%);
+  color: var(--ouro-velho);
   text-decoration: none;
-  padding: 12px 26px;
-  border-radius: 4px;
-  font-family: 'Cinzel', serif;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  border: 1px solid var(--tinta-principal);
-  transition: all 0.2s;
+  padding: 12px 28px;
+  border-radius: 3px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--ouro-velho);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: all 0.25s ease;
 }
 
 .btn-grimorio:hover {
-  background-color: var(--carmesim);
-  border-color: var(--carmesim);
+  background: linear-gradient(180deg, var(--carmesim) 0%, #963f1a 100%);
+  color: #f7f4ed;
+  border-color: var(--carmesim-hover);
+  box-shadow: 0 6px 18px rgba(194, 89, 43, 0.35);
 }
 
-/* Seções e Cards de Conteúdo */
+.banner-interno {
+  background: linear-gradient(180deg, #13161b 0%, #1c2027 100%);
+  border-bottom: 1px solid var(--borda-sepia);
+  padding: 44px 0;
+  text-align: center;
+}
+
+.banner-interno h1 {
+  font-size: 2.3rem;
+  margin-bottom: 8px;
+}
+
+.banner-interno p {
+  color: var(--tinta-suave);
+  max-width: 640px;
+  margin: 0 auto;
+  font-size: 1.08rem;
+}
+
+/* =========================================================================
+   SEÇÕES & CARDS EM FERRO FORJADO / ARDÓSIA
+   ========================================================================= */
 .secao {
   padding: 48px 0;
 }
@@ -158,7 +267,8 @@ h1, h2, h3, .logo {
 }
 
 .cabecalho-secao h2 {
-  font-size: 1.5rem;
+  font-size: 1.6rem;
+  color: var(--ouro-velho);
 }
 
 .grid-cards {
@@ -168,41 +278,49 @@ h1, h2, h3, .logo {
 }
 
 .card-pergaminho {
-  background-color: var(--pergaminho-card);
+  background: linear-gradient(180deg, #252a34 0%, #1e222a 100%);
   border: 1px solid var(--borda-sepia);
+  border-top: 2px solid #525a6b;
   padding: 24px;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(44, 30, 22, 0.06);
+  border-radius: 4px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-pergaminho:hover {
+  border-color: var(--ouro-velho);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6);
 }
 
 .tag-categoria {
   display: inline-block;
-  font-size: 0.75rem;
+  font-size: 0.78rem;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--carmesim);
+  letter-spacing: 0.1em;
+  color: var(--carmesim-hover);
+  font-family: 'Cinzel', serif;
   font-weight: 600;
   margin-bottom: 8px;
 }
 
 .card-pergaminho h3 {
-  font-size: 1.2rem;
+  font-size: 1.3rem;
   margin-bottom: 10px;
 }
 
 .card-pergaminho p {
   color: var(--tinta-suave);
-  font-size: 0.95rem;
+  font-size: 1rem;
   margin-bottom: 16px;
 }
 
 .meta-artigo {
-  font-size: 0.8rem;
+  font-size: 0.88rem;
   color: var(--ouro-velho);
-  border-top: 1px dashed var(--borda-sepia);
+  border-top: 1px solid rgba(60, 66, 79, 0.8);
   padding-top: 10px;
 }
 
@@ -213,30 +331,13 @@ h1, h2, h3, .logo {
   border-top: 2px solid var(--borda-sepia);
   text-align: center;
   padding: 24px;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--tinta-suave);
 }
 
-/* Estilos Específicos das Páginas Internas, Mapas e Editor */
-.banner-interno {
-  background-color: var(--pergaminho-escuro);
-  border-bottom: 1px solid var(--borda-sepia);
-  padding: 40px 0;
-  text-align: center;
-}
-
-.banner-interno h1 {
-  font-size: 2.2rem;
-  margin-bottom: 8px;
-}
-
-.banner-interno p {
-  color: var(--tinta-suave);
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-/* Barra de Filtros / Sub-regiões */
+/* =========================================================================
+   FILTROS, BOTÕES METÁLICOS & BADGES
+   ========================================================================= */
 .filtros-regiao {
   display: flex;
   justify-content: center;
@@ -250,104 +351,22 @@ h1, h2, h3, .logo {
   color: var(--tinta-principal);
   border: 1px solid var(--borda-sepia);
   padding: 8px 18px;
-  border-radius: 4px;
-  font-family: 'Cinzel', serif;
-  font-weight: 600;
+  border-radius: 3px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
 .btn-filtro:hover,
 .btn-filtro.ativo {
   background-color: var(--carmesim);
-  color: #fbf6ea;
-  border-color: var(--carmesim);
+  color: #f7f4ed;
+  border-color: var(--ouro-velho);
+  box-shadow: 0 3px 12px rgba(194, 89, 43, 0.35);
 }
 
-/* Moldura do Mapa */
-.moldura-mapa {
-  background-color: var(--pergaminho-card);
-  border: 2px solid var(--borda-sepia);
-  padding: 16px;
-  border-radius: 6px;
-  margin-bottom: 40px;
-  box-shadow: 0 6px 18px rgba(44, 30, 22, 0.1);
-}
-
-.moldura-mapa img {
-  width: 100%;
-  max-height: 480px;
-  object-fit: cover;
-  border: 1px solid var(--borda-sepia);
-  display: block;
-}
-
-.legenda-mapa {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 12px;
-  font-size: 0.9rem;
-  color: var(--tinta-suave);
-}
-
-/* Formulário do Editor de Artigos */
-.box-editor {
-  background-color: var(--pergaminho-card);
-  border: 1px solid var(--borda-sepia);
-  padding: 32px;
-  border-radius: 6px;
-  max-width: 720px;
-  margin: 0 auto;
-}
-
-.campo-grimorio {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 20px;
-}
-
-.campo-grimorio label {
-  font-family: 'Cinzel', serif;
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.campo-grimorio input,
-.campo-grimorio select,
-.campo-grimorio textarea {
-  background-color: var(--pergaminho-fundo);
-  border: 1px solid var(--borda-sepia);
-  color: var(--tinta-principal);
-  padding: 12px;
-  border-radius: 4px;
-  font-family: 'Lora', serif;
-  font-size: 1rem;
-  outline: none;
-}
-
-.campo-grimorio input:focus,
-.campo-grimorio select:focus,
-.campo-grimorio textarea:focus {
-  border-color: var(--carmesim);
-}
-
-.aviso-sucesso {
-  margin-top: 16px;
-  padding: 12px;
-  background-color: #e6f4ea;
-  border: 1px solid #1e7e34;
-  color: #155724;
-  border-radius: 4px;
-  font-weight: 600;
-}
-
-.escondido {
-  display: none;
-}
-
-/* Etiquetas de Campanha e Sessão nos Cards */
 .badges-cronica {
   display: flex;
   flex-wrap: wrap;
@@ -356,22 +375,21 @@ h1, h2, h3, .logo {
 }
 
 .badge-info {
-  font-size: 0.75rem;
-  background-color: var(--pergaminho-escuro);
+  font-size: 0.78rem;
+  background-color: #16191f;
   color: var(--tinta-principal);
   border: 1px solid var(--borda-sepia);
-  padding: 2px 8px;
-  border-radius: 4px;
+  padding: 2px 9px;
+  border-radius: 3px;
   font-weight: 600;
 }
 
 .badge-sessao {
   background-color: var(--carmesim);
-  color: #fbf6ea;
-  border-color: var(--carmesim);
+  color: #f7f4ed;
+  border-color: var(--carmesim-hover);
 }
 
-/* Link no Título do Card */
 .titulo-link {
   text-decoration: none;
   color: var(--tinta-principal);
@@ -379,611 +397,143 @@ h1, h2, h3, .logo {
 }
 
 .titulo-link:hover {
-  color: var(--carmesim);
+  color: var(--ouro-velho);
   text-decoration: underline;
 }
 
-/* Página de Leitura Completa do Artigo */
+/* =========================================================================
+   LEITURA DO ARTIGO, CAPITULAR GÓTICA & WIKI-LINKS
+   ========================================================================= */
 .pergaminho-leitura {
-  background-color: var(--pergaminho-card);
+  background: linear-gradient(180deg, #232730 0%, #1c2027 100%);
   border: 1px solid var(--borda-sepia);
+  border-top: 3px solid var(--ouro-velho);
   padding: 48px;
-  border-radius: 6px;
+  border-radius: 4px;
   max-width: 820px;
   margin: 0 auto;
-  box-shadow: 0 6px 20px rgba(44, 30, 22, 0.08);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
 }
 
 .voltar-link {
   display: inline-block;
   margin-bottom: 24px;
-  color: var(--carmesim);
+  color: var(--ouro-velho);
   text-decoration: none;
-  font-weight: 600;
-  font-family: 'Cinzel', serif;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1rem;
+  letter-spacing: 0.04em;
 }
 
 .voltar-link:hover {
+  color: var(--carmesim-hover);
   text-decoration: underline;
 }
 
 .pergaminho-leitura h1 {
-  font-size: 2.2rem;
+  font-size: 2.3rem;
   line-height: 1.25;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .imagem-artigo {
   width: 100%;
   max-height: 420px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 3px;
   border: 1px solid var(--borda-sepia);
   margin: 24px 0;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.corpo-texto,
+.corpo-texto p,
+.corpo-texto blockquote,
+.corpo-texto li {
+  font-size: var(--tamanho-fonte-leitura) !important;
 }
 
 .corpo-texto p {
-  font-size: 1.08rem;
   line-height: 1.85;
   margin-bottom: 20px;
   color: var(--tinta-principal);
 }
 
-/* Carrossel com Destaque Central, Setas e Bolinhas */
-.carrossel-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-}
-
-.carrossel-viewport {
-  overflow: hidden;
-  width: 100%;
-  padding: 24px 0; /* Espaço vertical para o card central crescer sem cortar a sombra */
-}
-
-.carrossel-trilho {
-  display: flex;
-  gap: 24px;
-  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1); /* Deslize suave e elegante */
-}
-
-/* Estado padrão dos cards laterais (levemente menores e suaves) */
-.carrossel-trilho .card-pergaminho {
-  flex: 0 0 320px;
-  opacity: 0.55;
-  transform: scale(0.92);
-  transition: all 0.5s ease;
-}
-
-/* Estado do Card em Destaque no Centro */
-.carrossel-trilho .card-pergaminho.ativo {
-  opacity: 1;
-  transform: scale(1.04);
-  border-color: var(--carmesim);
-  box-shadow: 0 10px 26px rgba(124, 45, 18, 0.22);
-  z-index: 2;
-}
-
-/* Setas Laterais */
-.btn-carrossel {
-  background-color: var(--pergaminho-escuro);
-  color: var(--tinta-principal);
-  border: 1px solid var(--borda-sepia);
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  font-weight: bold;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 5;
-}
-
-.btn-carrossel:hover {
-  background-color: var(--carmesim);
-  color: #fbf6ea;
-  border-color: var(--carmesim);
-}
-
-/* Bolinhas de Navegação (Indicadores) */
-.carrossel-bolinhas {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 8px;
-}
-
-.bolinha {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background-color: var(--pergaminho-escuro);
-  border: 1px solid var(--borda-sepia);
-  cursor: pointer;
-  transition: all 0.3s ease;
-}
-
-.bolinha:hover {
-  border-color: var(--carmesim);
-}
-
-.bolinha.ativa {
-  background-color: var(--carmesim);
-  border-color: var(--carmesim);
-  transform: scale(1.25);
-}
-
-@media (max-width: 600px) {
-  .carrossel-trilho .card-pergaminho {
-    flex: 0 0 260px;
-  }
-}
-
-/* Mapa Interativo Estilo Forgotten Realms (Leaflet) */
-.container-mapa-interativo {
-  background-color: var(--pergaminho-card);
-  border: 2px solid var(--borda-sepia);
-  padding: 12px;
-  border-radius: 6px;
-  margin-bottom: 36px;
-  box-shadow: 0 6px 18px rgba(44, 30, 22, 0.12);
-}
-
-#mapa-interativo {
-  width: 100%;
-  height: 540px;
-  background-color: #dfd1b5;
-  border: 1px solid var(--borda-sepia);
-  border-radius: 4px;
-  z-index: 1;
-}
-
-.barra-coordenadas {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 10px;
-  font-size: 0.85rem;
-  color: var(--tinta-suave);
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-/* Estilizando o balão (popup) do Leaflet para parecer pergaminho */
-.leaflet-popup-content-wrapper {
-  background-color: var(--pergaminho-card) !important;
-  color: var(--tinta-principal) !important;
-  border: 1px solid var(--borda-sepia) !important;
-  border-radius: 6px !important;
-  font-family: 'Lora', Georgia, serif !important;
-}
-
-.leaflet-popup-tip {
-  background-color: var(--pergaminho-card) !important;
-}
-
-.popup-dagmar h4 {
-  font-family: 'Cinzel', serif;
-  color: var(--carmesim);
-  margin-bottom: 6px;
-  font-size: 1rem;
-}
-
-.popup-dagmar p {
-  margin: 0 0 10px 0 !important;
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-/* Barra de Busca Global no Cabeçalho */
-.busca-global-wrapper {
-  position: relative;
-  min-width: 240px;
-}
-
-.input-busca-global {
-  width: 100%;
-  background-color: var(--pergaminho-card);
-  border: 1px solid var(--borda-sepia);
-  color: var(--tinta-principal);
-  padding: 7px 14px;
-  border-radius: 20px;
-  font-family: 'Lora', serif;
-  font-size: 0.9rem;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.input-busca-global:focus {
-  border-color: var(--carmesim);
-}
-
-/* Dropdown de Resultados Instantâneos */
-.resultados-busca-dropdown {
-  position: absolute;
-  top: 115%;
-  right: 0;
-  width: 340px;
-  max-height: 380px;
-  overflow-y: auto;
-  background-color: var(--pergaminho-card);
-  border: 1px solid var(--borda-sepia);
-  border-radius: 6px;
-  box-shadow: 0 10px 25px rgba(44, 30, 22, 0.2);
-  z-index: 999;
-}
-
-.item-busca {
-  display: block;
-  padding: 12px 16px;
-  text-decoration: none;
-  color: var(--tinta-principal);
-  border-bottom: 1px dashed var(--borda-sepia);
-  transition: background-color 0.15s;
-}
-
-.item-busca:last-child {
-  border-bottom: none;
-}
-
-.item-busca:hover {
-  background-color: var(--pergaminho-escuro);
-}
-
-.item-busca strong {
-  display: block;
-  font-family: 'Cinzel', serif;
-  font-size: 0.95rem;
-  color: var(--carmesim);
-}
-
-.item-busca span {
-  font-size: 0.78rem;
-  color: var(--tinta-suave);
-}
-
-/* Seção de Artigos Relacionados no Rodapé da Leitura */
-.secao-relacionados {
-  max-width: 820px;
-  margin: 40px auto 0;
-  padding-top: 28px;
-  border-top: 2px solid var(--borda-sepia);
-}
-
-.secao-relacionados h2 {
-  font-size: 1.35rem;
-  margin-bottom: 20px;
-}
-
-@media (max-width: 768px) {
-  .busca-global-wrapper {
-    width: 100%;
-  }
-  .resultados-busca-dropdown {
-    width: 100%;
-  }
-}
-
-/* Formatação Rica dentro da Leitura do Artigo */
 .corpo-texto h2 {
-  font-family: 'Cinzel', serif;
-  color: var(--carmesim);
-  font-size: 1.45rem;
-  margin: 32px 0 12px;
+  font-family: 'IM Fell English SC', serif;
+  color: var(--ouro-velho);
+  font-size: 1.55rem;
+  margin: 34px 0 14px;
   padding-bottom: 6px;
-  border-bottom: 1px dashed var(--borda-sepia);
+  border-bottom: 1px solid var(--borda-sepia);
 }
 
 .corpo-texto blockquote {
-  background-color: var(--pergaminho-fundo);
-  border-left: 4px solid var(--carmesim);
+  background-color: #161920;
+  border-left: 3px solid var(--carmesim);
+  border-top: 1px solid rgba(60, 66, 79, 0.5);
+  border-right: 1px solid rgba(60, 66, 79, 0.5);
+  border-bottom: 1px solid rgba(60, 66, 79, 0.5);
   padding: 14px 18px;
-  margin: 20px 0;
+  margin: 22px 0;
   font-style: italic;
-  color: var(--tinta-suave);
+  color: #cbc5b9;
   border-radius: 0 4px 4px 0;
 }
 
-/* Barra de Formatação Rápida no Editor */
-.barra-formatacao {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 6px;
+/* Capitular Gótica no 1º Parágrafo */
+.corpo-texto > p:first-of-type::first-letter {
+  font-family: 'Cinzel Decorative', Georgia, serif;
+  font-size: 3.5rem;
+  font-weight: 700;
+  line-height: 0.85;
+  float: left;
+  margin: 4px 14px 2px 0;
+  padding: 6px 10px;
+  color: var(--ouro-velho);
+  background-color: #14171d;
+  border: 1px solid var(--ouro-velho);
+  border-radius: 3px;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.5);
 }
 
-.btn-formato {
-  background-color: var(--pergaminho-escuro);
-  border: 1px solid var(--borda-sepia);
-  color: var(--tinta-principal);
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.btn-formato:hover {
-  background-color: var(--carmesim);
-  color: #fbf6ea;
-  border-color: var(--carmesim);
-}
-
-/* Gerenciador de Rascunhos no Editor */
-.item-rascunho {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  background-color: var(--pergaminho-fundo);
-  border: 1px solid var(--borda-sepia);
-  border-radius: 4px;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-}
-
-.acoes-rascunho {
-  display: flex;
-  gap: 8px;
-}
-
-.btn-excluir {
-  background-color: #991b1b;
-  color: #fff;
+/* Divisor Ornamental Alomântico / Rúnico */
+.divisor-grimorio {
   border: none;
-  padding: 6px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.85rem;
-}
-
-.btn-copiar {
-  background-color: var(--tinta-principal);
-  color: var(--pergaminho-card);
-  border: none;
-  padding: 8px 16px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-family: 'Cinzel', serif;
-  font-weight: 600;
-  margin-top: 10px;
-}
-
-.btn-copiar:hover {
-  background-color: var(--carmesim);
-}
-
-/* Botão Hambúrguer Mobile (Escondido no Desktop) */
-.btn-menu-mobile {
-  display: none;
-  background-color: var(--pergaminho-card);
-  border: 1px solid var(--borda-sepia);
-  color: var(--tinta-principal);
-  font-size: 1.4rem;
-  padding: 4px 12px;
-  border-radius: 4px;
-  cursor: pointer;
-  line-height: 1.2;
-}
-
-.btn-menu-mobile:hover {
-  border-color: var(--carmesim);
-  color: var(--carmesim);
-}
-
-.nav-area-colapsavel {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-/* Responsividade Mobile (Celulares e Tablets) */
-@media (max-width: 820px) {
-  .btn-menu-mobile {
-    display: block;
-  }
-
-  .nav-area-colapsavel {
-    display: none; /* Esconde o menu e a busca até clicar no botão ☰ */
-    width: 100%;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 16px;
-    padding-top: 16px;
-    margin-top: 12px;
-    border-top: 1px dashed var(--borda-sepia);
-  }
-
-  .nav-area-colapsavel.aberto {
-    display: flex;
-  }
-
-  .menu-lista {
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .menu-lista a {
-    display: block;
-    padding: 6px 0;
-  }
-
-  .busca-global-wrapper {
-    width: 100%;
-  }
-
-  .resultados-busca-dropdown {
-    width: 100%;
-    position: static;
-    margin-top: 8px;
-  }
-
-  .pergaminho-leitura {
-    padding: 24px 18px;
-  }
-}
-
-/* Marcadores Personalizados no Mapa (L.divIcon) */
-.pino-dagmar {
+  text-align: center;
+  margin: 34px 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  border: 2px solid #fbf6ea;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
-  transition: transform 0.2s ease;
-}
-
-.pino-dagmar:hover {
-  transform: rotate(-45deg) scale(1.18);
-  z-index: 1000 !important;
-}
-
-/* Desfaz a rotação de -45deg apenas no ícone interno */
-.pino-dagmar span {
-  transform: rotate(45deg);
-  font-size: 15px;
-  line-height: 1;
-}
-
-.pino-cidade { background-color: #9a6b26; color: #fbf6ea; }     /* Ouro Velho */
-.pino-fortaleza { background-color: #7c2d12; color: #fbf6ea; }  /* Carmesim */
-.pino-ruina { background-color: #2c1e16; color: #e6d7b9; }      /* Tinta Sépia Escura */
-.pino-regiao { background-color: #3f6212; color: #fbf6ea; }     /* Verde Musgo Antigo */
-
-/* Legenda no Canto do Mapa Leaflet */
-.legenda-leaflet {
-  background-color: var(--pergaminho-card);
-  border: 1px solid var(--borda-sepia);
-  padding: 10px 14px;
-  border-radius: 6px;
-  box-shadow: 0 4px 12px rgba(44, 30, 22, 0.18);
-  font-family: 'Lora', serif;
-  font-size: 0.82rem;
-  color: var(--tinta-principal);
-  line-height: 1.6;
-}
-
-.legenda-leaflet h4 {
+  gap: 14px;
+  color: var(--ouro-velho);
   font-family: 'Cinzel', serif;
-  font-size: 0.85rem;
-  color: var(--carmesim);
-  margin-bottom: 6px;
-  border-bottom: 1px dashed var(--borda-sepia);
-  padding-bottom: 3px;
+  font-size: 1.15rem;
+  letter-spacing: 4px;
+  user-select: none;
 }
 
-.item-legenda {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.divisor-grimorio::before,
+.divisor-grimorio::after {
+  content: "";
+  flex: 1;
+  max-width: 150px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ouro-velho), transparent);
 }
 
-.bolinha-legenda {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  display: inline-block;
-  border: 1px solid rgba(0, 0, 0, 0.25);
-}
-
-/* Estilizando o Seletor de Camadas (Layers) do Leaflet */
-.leaflet-control-layers {
-  background-color: var(--pergaminho-card) !important;
-  border: 1px solid var(--borda-sepia) !important;
-  color: var(--tinta-principal) !important;
-  font-family: 'Lora', serif !important;
-  border-radius: 6px !important;
-}
-
-/* =========================================================================
-   MODO NOTURNO (COURO ESCURO & TINTA DOURADA)
-   ========================================================================= */
-body.tema-escuro {
-  --pergaminho-fundo: #171310;
-  --pergaminho-escuro: #211b16;
-  --pergaminho-card: #28211b;
-  --tinta-principal: #e8dcc5;
-  --tinta-suave: #b3a48b;
-  --carmesim: #d97736;        /* Âmbar/Ouro queimado para contraste perfeito no escuro */
-  --carmesim-hover: #f59e0b;
-  --borda-sepia: #44372b;
-  background-image: radial-gradient(circle at center, #1e1914 0%, #120e0b 100%);
-}
-
-body.tema-escuro .cabecalho-site {
-  background-color: #1f1914;
-  border-bottom-color: var(--borda-sepia);
-}
-
-body.tema-escuro .banner-interno {
-  background: linear-gradient(180deg, #241d17 0%, #171310 100%);
-}
-
-body.tema-escuro .card-pergaminho,
-body.tema-escuro .pergaminho-leitura,
-body.tema-escuro .box-editor {
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-}
-
-body.tema-escuro .input-busca-global,
-body.tema-escuro .campo-grimorio input,
-body.tema-escuro .campo-grimorio select,
-body.tema-escuro .campo-grimorio textarea {
-  background-color: #1a1511;
-  color: var(--tinta-principal);
-  border-color: var(--borda-sepia);
-}
-
-/* Botão de Alternar Tema (Sol / Lua) no Cabeçalho */
-.btn-tema {
-  background-color: var(--pergaminho-card);
-  border: 1px solid var(--borda-sepia);
-  color: var(--tinta-principal);
-  padding: 6px 11px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  line-height: 1;
-  transition: all 0.2s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.btn-tema:hover {
-  border-color: var(--carmesim);
-  color: var(--carmesim);
-}
-
-/* =========================================================================
-   FASE 3: LEITOR LITERÁRIO, SUMÁRIO, CONTROLE DE FONTE E WIKI-LINKS
-   ========================================================================= */
-
-/* Barra de Progresso de Leitura no Topo da Tela */
+/* Barra de Leitura, Sumário & Wiki-Links */
 .barra-progresso-leitura {
   position: fixed;
   top: 0;
   left: 0;
   width: 0%;
-  height: 4px;
-  background-color: var(--carmesim);
+  height: 3px;
+  background: linear-gradient(90deg, var(--carmesim), var(--ouro-velho));
   z-index: 9999;
   transition: width 0.1s ease-out;
 }
 
-/* Barra de Ferramentas do Artigo (Tempo de Leitura + Zoom da Fonte) */
 .barra-ferramentas-leitura {
   display: flex;
   justify-content: space-between;
@@ -992,10 +542,10 @@ body.tema-escuro .campo-grimorio textarea {
   gap: 12px;
   padding: 10px 14px;
   margin: 16px 0 24px;
-  background-color: var(--pergaminho-fundo);
+  background-color: #161920;
   border: 1px solid var(--borda-sepia);
-  border-radius: 6px;
-  font-size: 0.88rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
   color: var(--tinta-suave);
 }
 
@@ -1010,32 +560,32 @@ body.tema-escuro .campo-grimorio textarea {
   border: 1px solid var(--borda-sepia);
   color: var(--tinta-principal);
   padding: 4px 10px;
-  border-radius: 4px;
-  font-family: 'Cinzel', serif;
-  font-weight: 700;
+  border-radius: 3px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.9rem;
   cursor: pointer;
   transition: all 0.15s;
 }
 
-.btn-fonte:hover {
-  border-color: var(--carmesim);
-  color: var(--carmesim);
+.btn-fonte:hover,
+.btn-fonte.ativo {
+  border-color: var(--ouro-velho);
+  background-color: var(--carmesim);
+  color: #f7f4ed;
 }
 
-/* Sumário Automático (Índice de Capítulos) */
 .caixa-sumario {
-  background-color: var(--pergaminho-fundo);
+  background-color: #161920;
   border: 1px solid var(--borda-sepia);
-  border-left: 4px solid var(--carmesim);
+  border-left: 3px solid var(--ouro-velho);
   padding: 16px 20px;
   margin-bottom: 28px;
-  border-radius: 0 6px 6px 0;
+  border-radius: 0 4px 4px 0;
 }
 
 .caixa-sumario h3 {
-  font-family: 'Cinzel', serif;
-  font-size: 1rem;
-  color: var(--carmesim);
+  font-size: 1.08rem;
+  color: var(--ouro-velho);
   margin-bottom: 10px;
 }
 
@@ -1049,27 +599,26 @@ body.tema-escuro .campo-grimorio textarea {
 .lista-sumario a {
   color: var(--tinta-principal);
   text-decoration: none;
-  font-size: 0.92rem;
+  font-size: 0.96rem;
   transition: color 0.15s;
 }
 
 .lista-sumario a:hover {
-  color: var(--carmesim);
+  color: var(--ouro-velho);
   text-decoration: underline;
 }
 
-/* Wiki-Links Internos [[Artigo]] e Tooltip Flutuante */
 .wiki-link {
-  color: var(--carmesim);
+  color: var(--ouro-velho);
   font-weight: 600;
   text-decoration: none;
-  border-bottom: 1px dashed var(--carmesim);
+  border-bottom: 1px dashed var(--ouro-velho);
   cursor: pointer;
   transition: background-color 0.15s;
 }
 
 .wiki-link:hover {
-  background-color: rgba(124, 45, 18, 0.1);
+  background-color: rgba(196, 154, 82, 0.14);
 }
 
 .wiki-link-quebrado {
@@ -1081,40 +630,77 @@ body.tema-escuro .campo-grimorio textarea {
 .tooltip-wiki {
   position: fixed;
   max-width: 320px;
-  background-color: var(--pergaminho-card);
-  border: 1px solid var(--carmesim);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  background-color: #181b22;
+  border: 1px solid var(--ouro-velho);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
   padding: 12px 14px;
-  border-radius: 6px;
+  border-radius: 4px;
   z-index: 9500;
   pointer-events: none;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   line-height: 1.45;
   color: var(--tinta-principal);
 }
 
 .tooltip-wiki strong {
   display: block;
-  font-family: 'Cinzel', serif;
-  color: var(--carmesim);
+  font-family: 'IM Fell English SC', serif;
+  color: var(--ouro-velho);
   margin-bottom: 4px;
-  font-size: 0.92rem;
+  font-size: 1rem;
 }
 
-/* Botão Flutuante Voltar ao Topo */
+.caixa-backlinks {
+  margin-top: 36px;
+  padding-top: 22px;
+  border-top: 1px solid var(--borda-sepia);
+}
+
+.caixa-backlinks h3 {
+  font-size: 1.1rem;
+  color: var(--ouro-velho);
+  margin-bottom: 12px;
+}
+
+.lista-backlinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pill-backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background-color: #161920;
+  border: 1px solid var(--borda-sepia);
+  border-radius: 3px;
+  color: var(--tinta-principal);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.pill-backlink:hover {
+  border-color: var(--ouro-velho);
+  color: var(--ouro-velho);
+  transform: translateY(-1px);
+}
+
 .btn-voltar-topo {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  background-color: var(--carmesim);
-  color: #fbf6ea;
-  border: none;
+  background-color: #1e222b;
+  color: var(--ouro-velho);
+  border: 1px solid var(--ouro-velho);
   width: 42px;
   height: 42px;
-  border-radius: 50%;
+  border-radius: 4px;
   font-size: 1.2rem;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   opacity: 0;
   visibility: hidden;
   transition: all 0.25s ease;
@@ -1127,25 +713,113 @@ body.tema-escuro .campo-grimorio textarea {
 }
 
 .btn-voltar-topo:hover {
-  background-color: var(--carmesim-hover);
+  background-color: var(--carmesim);
+  color: #f7f4ed;
   transform: translateY(-3px);
 }
 
-/* Garante que o zoom da fonte A- / A+ afete todos os parágrafos do artigo */
-:root {
-  --tamanho-fonte-leitura: 1.08rem;
+/* =========================================================================
+   CARROSSEL DA HOME
+   ========================================================================= */
+.carrossel-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
 }
 
-.corpo-texto,
-.corpo-texto p,
-.corpo-texto blockquote,
-.corpo-texto li {
-  font-size: var(--tamanho-fonte-leitura) !important;
+.carrossel-viewport {
+  overflow: hidden;
+  width: 100%;
+  padding: 24px 0;
+}
+
+.carrossel-trilho {
+  display: flex;
+  gap: 24px;
+  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.carrossel-trilho .card-pergaminho {
+  flex: 0 0 320px;
+  opacity: 0.5;
+  transform: scale(0.92);
+  transition: all 0.5s ease;
+}
+
+.carrossel-trilho .card-pergaminho.ativo {
+  opacity: 1;
+  transform: scale(1.04);
+  border-color: var(--ouro-velho);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65), 0 0 16px rgba(196, 154, 82, 0.15);
+  z-index: 2;
+}
+
+.btn-carrossel {
+  background-color: var(--pergaminho-card);
+  color: var(--ouro-velho);
+  border: 1px solid var(--borda-sepia);
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  font-size: 1.2rem;
+  font-weight: bold;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+}
+
+.btn-carrossel:hover {
+  background-color: var(--carmesim);
+  color: #f7f4ed;
+  border-color: var(--ouro-velho);
+}
+
+.carrossel-bolinhas {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.bolinha {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  background-color: var(--pergaminho-card);
+  border: 1px solid var(--borda-sepia);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.bolinha:hover {
+  border-color: var(--ouro-velho);
+}
+
+.bolinha.ativa {
+  background-color: var(--carmesim);
+  border-color: var(--ouro-velho);
+  transform: rotate(45deg) scale(1.25);
 }
 
 /* =========================================================================
-   FASE 4: FERRAMENTAS PROFISSIONAIS DO ATLAS (BUSCA DE PINOS & RÉGUA)
+   ATLAS INTERATIVO (LEAFLET) & FERRAMENTAS CARTOGRÁFICAS
    ========================================================================= */
+.container-mapa-interativo {
+  background-color: var(--pergaminho-card);
+  border: 2px solid var(--borda-sepia);
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 36px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
 .barra-ferramentas-atlas {
   display: flex;
   justify-content: space-between;
@@ -1153,7 +827,7 @@ body.tema-escuro .campo-grimorio textarea {
   flex-wrap: wrap;
   gap: 12px;
   padding: 12px 16px;
-  background-color: var(--pergaminho-card);
+  background-color: #161920;
   border-bottom: 1px solid var(--borda-sepia);
 }
 
@@ -1167,157 +841,154 @@ body.tema-escuro .campo-grimorio textarea {
 .select-pino-atlas {
   padding: 7px 12px;
   border: 1px solid var(--borda-sepia);
-  border-radius: 4px;
+  border-radius: 3px;
   background-color: var(--pergaminho-fundo);
   color: var(--tinta-principal);
   font-family: inherit;
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   min-width: 220px;
 }
 
 .btn-regua-atlas {
-  background-color: var(--pergaminho-fundo);
+  background-color: var(--pergaminho-card);
   border: 1px solid var(--borda-sepia);
   color: var(--tinta-principal);
   padding: 7px 14px;
-  border-radius: 4px;
-  font-weight: 600;
-  font-size: 0.88rem;
+  border-radius: 3px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.92rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .btn-regua-atlas:hover {
-  border-color: var(--carmesim);
-  color: var(--carmesim);
+  border-color: var(--ouro-velho);
+  color: var(--ouro-velho);
 }
 
 .btn-regua-atlas.ativo {
   background-color: var(--carmesim);
-  color: #fbf6ea;
-  border-color: var(--carmesim);
+  color: #f7f4ed;
+  border-color: var(--ouro-velho);
 }
 
-/* =========================================================================
-   ATMOSFERA DE GRIMÓRIO: TEXTURA SVG, CAPITULAR (DROP CAP) E DIVISORES
-   ========================================================================= */
-
-/* 1. Textura Sutil de Papel Envelhecido / Couro (SVG Procedural Leve) */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9990;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='granulacao'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23granulacao)'/%3E%3C/svg%3E");
-}
-
-body.tema-escuro::before {
-  opacity: 0.065;
-  mix-blend-mode: overlay;
-}
-
-/* 2. Capitular (Drop Cap) no Primeiro Parágrafo de Cada Conto */
-.corpo-texto > p:first-of-type::first-letter {
-  font-family: 'Cinzel', Georgia, serif;
-  font-size: 3.6rem;
-  font-weight: 700;
-  line-height: 0.82;
-  float: left;
-  margin: 4px 12px 2px 0;
-  padding: 4px 8px;
-  color: var(--carmesim);
-  background-color: var(--pergaminho-fundo);
+#mapa-interativo {
+  width: 100%;
+  height: 540px;
+  background-color: #121419;
   border: 1px solid var(--borda-sepia);
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 var(--borda-sepia);
+  border-radius: 3px;
+  z-index: 1;
 }
 
-body.tema-escuro .corpo-texto > p:first-of-type::first-letter {
-  background-color: #1c1612;
-  box-shadow: 2px 2px 0 #3a2e24;
-}
-
-/* 3. Divisor Ornamental entre Seções (--- no texto) */
-.divisor-grimorio {
-  border: none;
-  text-align: center;
-  margin: 34px 0;
-  height: auto;
-  position: relative;
+.barra-coordenadas {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
-  color: var(--carmesim);
-  font-family: 'Cinzel', serif;
-  font-size: 1.15rem;
-  letter-spacing: 4px;
-  user-select: none;
-}
-
-.divisor-grimorio::before,
-.divisor-grimorio::after {
-  content: "";
-  flex: 1;
-  max-width: 140px;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--borda-sepia), transparent);
-}
-
-/* =========================================================================
-   IMERSÃO DE MESA: WIDGET DE CALENDÁRIO/CLIMA, MODO FOCO E TELA CHEIA
-   ========================================================================= */
-
-/* 1. Faixa Discreta de Data, Lua e Clima no Cabeçalho Global */
-.faixa-status-campanha {
-  background-color: var(--pergaminho-escuro);
-  border-bottom: 1px solid var(--borda-sepia);
-  padding: 6px 0;
-  font-size: 0.82rem;
+  margin-top: 10px;
+  font-size: 0.88rem;
   color: var(--tinta-suave);
-  text-align: center;
-}
-
-.faixa-status-campanha .conteudo-status {
-  display: flex;
-  justify-content: center;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 10px 18px;
+  gap: 8px;
 }
 
-.faixa-status-campanha strong {
-  color: var(--carmesim);
-  font-family: 'Cinzel', serif;
-  letter-spacing: 0.5px;
+.leaflet-popup-content-wrapper {
+  background-color: #1d2129 !important;
+  color: var(--tinta-principal) !important;
+  border: 1px solid var(--ouro-velho) !important;
+  border-radius: 4px !important;
+  font-family: 'Crimson Pro', Georgia, serif !important;
 }
 
-/* 2. Modo Foco (Leitura Pura sem Cabeçalho/Rodapé no artigo.html) */
-body.modo-foco .cabecalho-site,
-body.modo-foco .rodape-site,
-body.modo-foco #area-relacionados {
-  display: none !important;
+.leaflet-popup-tip {
+  background-color: #1d2129 !important;
 }
 
-body.modo-foco .secao {
-  padding-top: 28px;
-  padding-bottom: 48px;
+.popup-dagmar h4 {
+  font-family: 'IM Fell English SC', serif;
+  color: var(--ouro-velho);
+  margin-bottom: 6px;
+  font-size: 1.08rem;
 }
 
-body.modo-foco .pergaminho-leitura {
-  max-width: 780px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+.popup-dagmar p {
+  margin: 0 0 10px 0 !important;
+  font-size: 0.92rem;
+  line-height: 1.4;
 }
 
-.btn-fonte.ativo {
-  background-color: var(--carmesim);
-  color: #fbf6ea;
-  border-color: var(--carmesim);
+.pino-dagmar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid #e5e1d8;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7);
+  transition: transform 0.2s ease;
 }
 
-/* 3. Modo Apresentação (Tela Cheia) no Atlas Interativo */
+.pino-dagmar:hover {
+  transform: rotate(-45deg) scale(1.18);
+  z-index: 1000 !important;
+}
+
+.pino-dagmar span {
+  transform: rotate(45deg);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.pino-cidade { background-color: #a67c37; color: #f7f4ed; }
+.pino-fortaleza { background-color: #a8431c; color: #f7f4ed; }
+.pino-ruina { background-color: #2c323d; color: #e5e1d8; }
+.pino-regiao { background-color: #3a523b; color: #f7f4ed; }
+
+.legenda-leaflet {
+  background-color: rgba(24, 27, 34, 0.94);
+  border: 1px solid var(--borda-sepia);
+  padding: 10px 14px;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.88rem;
+  color: var(--tinta-principal);
+  line-height: 1.6;
+}
+
+.legenda-leaflet h4 {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.95rem;
+  color: var(--ouro-velho);
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--borda-sepia);
+  padding-bottom: 3px;
+}
+
+.item-legenda {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bolinha-legenda {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.leaflet-control-layers {
+  background-color: #1d2129 !important;
+  border: 1px solid var(--borda-sepia) !important;
+  color: var(--tinta-principal) !important;
+  font-family: 'Crimson Pro', serif !important;
+  border-radius: 4px !important;
+}
+
 .container-mapa-interativo.mapa-tela-cheia {
   position: fixed;
   inset: 0;
@@ -1339,52 +1010,227 @@ body.modo-foco .pergaminho-leitura {
 }
 
 /* =========================================================================
-   CENTRALIZAÇÃO DO CABEÇALHO GLOBAL (LOGO, MENU, BUSCA E BOTÃO DE TEMA)
+   BUSCA GLOBAL, BOTÃO DE TEMA & EDITOR (ESCRIVANINHA)
    ========================================================================= */
-.cabecalho-site .nav-conteudo {
+.busca-global-wrapper {
+  position: relative;
+  min-width: 240px;
+}
+
+.input-busca-global {
+  width: 100%;
+  background-color: #13161c;
+  border: 1px solid var(--borda-sepia);
+  color: var(--tinta-principal);
+  padding: 7px 14px;
+  border-radius: 3px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.input-busca-global:focus {
+  border-color: var(--ouro-velho);
+}
+
+.resultados-busca-dropdown {
+  position: absolute;
+  top: 115%;
+  right: 0;
+  width: 340px;
+  max-height: 380px;
+  overflow-y: auto;
+  background-color: #1c2028;
+  border: 1px solid var(--ouro-velho);
+  border-radius: 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+  z-index: 999;
+}
+
+.item-busca {
+  display: block;
+  padding: 12px 16px;
+  text-decoration: none;
+  color: var(--tinta-principal);
+  border-bottom: 1px solid var(--borda-sepia);
+  transition: background-color 0.15s;
+}
+
+.item-busca:last-child {
+  border-bottom: none;
+}
+
+.item-busca:hover {
+  background-color: #282d38;
+}
+
+.item-busca strong {
+  display: block;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1rem;
+  color: var(--ouro-velho);
+}
+
+.item-busca span {
+  font-size: 0.82rem;
+  color: var(--tinta-suave);
+}
+
+.btn-tema {
+  background-color: var(--pergaminho-card);
+  border: 1px solid var(--borda-sepia);
+  color: var(--tinta-principal);
+  padding: 6px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-tema:hover {
+  border-color: var(--ouro-velho);
+  color: var(--ouro-velho);
+}
+
+.box-editor {
+  background-color: var(--pergaminho-card);
+  border: 1px solid var(--borda-sepia);
+  padding: 32px;
+  border-radius: 4px;
+  max-width: 720px;
+  margin: 0 auto;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+
+.campo-grimorio {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 14px;
+  gap: 6px;
+  margin-bottom: 20px;
 }
 
-.cabecalho-site .nav-area-colapsavel {
+.campo-grimorio label {
+  font-family: 'IM Fell English SC', serif;
+  color: var(--ouro-velho);
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+
+.campo-grimorio input,
+.campo-grimorio select,
+.campo-grimorio textarea {
+  background-color: #14171d;
+  border: 1px solid var(--borda-sepia);
+  color: var(--tinta-principal);
+  padding: 12px;
+  border-radius: 3px;
+  font-family: 'Crimson Pro', serif;
+  font-size: 1.02rem;
+  outline: none;
+}
+
+.campo-grimorio input:focus,
+.campo-grimorio select:focus,
+.campo-grimorio textarea:focus {
+  border-color: var(--ouro-velho);
+}
+
+.aviso-sucesso {
+  margin-top: 16px;
+  padding: 12px;
+  background-color: rgba(46, 160, 67, 0.14);
+  border: 1px solid #2ea043;
+  color: #7ee787;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.escondido {
+  display: none !important;
+}
+
+.barra-formatacao {
   display: flex;
-  align-items: center;
-  justify-content: center;
   flex-wrap: wrap;
-  gap: 18px;
-  width: 100%;
+  gap: 8px;
+  margin-bottom: 6px;
 }
 
-.cabecalho-site .menu-lista {
+.btn-formato {
+  background-color: #161920;
+  border: 1px solid var(--borda-sepia);
+  color: var(--tinta-principal);
+  padding: 5px 11px;
+  border-radius: 3px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-formato:hover {
+  background-color: var(--carmesim);
+  color: #f7f4ed;
+  border-color: var(--ouro-velho);
+}
+
+.item-rascunho {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  justify-content: center;
+  gap: 12px;
+  padding: 12px;
+  background-color: #161920;
+  border: 1px solid var(--borda-sepia);
+  border-radius: 4px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
-  gap: 20px;
 }
 
-/* Mantém o comportamento correto no celular (abaixo de 768px) */
-@media (max-width: 768px) {
-  .cabecalho-site .nav-conteudo {
-    flex-direction: row;
-    justify-content: space-between;
-    text-align: left;
-  }
+.acoes-rascunho {
+  display: flex;
+  gap: 8px;
+}
 
-  .cabecalho-site .nav-area-colapsavel {
-    flex-direction: column;
-  }
+.btn-excluir {
+  background-color: #8b1e1e;
+  color: #f7f4ed;
+  border: 1px solid #b92b2b;
+  padding: 6px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.btn-excluir:hover {
+  background-color: #b92b2b;
+}
+
+.btn-copiar {
+  background-color: #161920;
+  color: var(--ouro-velho);
+  border: 1px solid var(--ouro-velho);
+  padding: 8px 16px;
+  border-radius: 3px;
+  cursor: pointer;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.95rem;
+  margin-top: 10px;
+}
+
+.btn-copiar:hover {
+  background-color: var(--carmesim);
+  color: #f7f4ed;
 }
 
 /* =========================================================================
-   PARTE 3: BACKLINKS AUTOMÁTICOS E LINHA DO TEMPO VISUAL DE LORE
+   LINHA DO TEMPO DE LORE
    ========================================================================= */
-
-/* 1. Barra de Controles e Alternador de Visualização em lore.html */
 .barra-controles-lore {
   display: flex;
   justify-content: space-between;
@@ -1397,9 +1243,9 @@ body.modo-foco .pergaminho-leitura {
 .alternador-visualizacao-lore {
   display: flex;
   gap: 6px;
-  background-color: var(--pergaminho-escuro);
+  background-color: #13161c;
   padding: 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid var(--borda-sepia);
 }
 
@@ -1408,10 +1254,9 @@ body.modo-foco .pergaminho-leitura {
   border: none;
   color: var(--tinta-suave);
   padding: 7px 14px;
-  border-radius: 4px;
-  font-family: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
+  border-radius: 3px;
+  font-family: 'IM Fell English SC', serif;
+  font-size: 0.92rem;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1422,10 +1267,9 @@ body.modo-foco .pergaminho-leitura {
 
 .btn-view-lore.ativo {
   background-color: var(--carmesim);
-  color: #fbf6ea;
+  color: #f7f4ed;
 }
 
-/* 2. Linha do Tempo Vertical (Lore & História) */
 .linha-do-tempo-lore {
   position: relative;
   max-width: 820px;
@@ -1442,9 +1286,8 @@ body.modo-foco .pergaminho-leitura {
   left: 11px;
   top: 8px;
   bottom: 8px;
-  width: 3px;
-  background: linear-gradient(180deg, var(--carmesim), var(--borda-sepia));
-  border-radius: 2px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--ouro-velho), var(--borda-sepia));
 }
 
 .marco-timeline {
@@ -1455,73 +1298,116 @@ body.modo-foco .pergaminho-leitura {
   position: absolute;
   left: -30px;
   top: 22px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
+  width: 14px;
+  height: 14px;
+  transform: rotate(45deg);
   background-color: var(--carmesim);
-  border: 3px solid var(--pergaminho-fundo);
-  box-shadow: 0 0 0 2px var(--carmesim);
-}
-
-/* 3. Caixa de Backlinks ("Mencionado em...") no artigo.html */
-.caixa-backlinks {
-  margin-top: 36px;
-  padding-top: 22px;
-  border-top: 1px solid var(--borda-sepia);
-}
-
-.caixa-backlinks h3 {
-  font-family: 'Cinzel', serif;
-  font-size: 1.05rem;
-  color: var(--carmesim);
-  margin-bottom: 12px;
-}
-
-.lista-backlinks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.pill-backlink {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  background-color: var(--pergaminho-fundo);
-  border: 1px solid var(--borda-sepia);
-  border-radius: 4px;
-  color: var(--tinta-principal);
-  text-decoration: none;
-  font-size: 0.88rem;
-  transition: all 0.2s ease;
-}
-
-.pill-backlink:hover {
-  border-color: var(--carmesim);
-  color: var(--carmesim);
-  transform: translateY(-1px);
+  border: 2px solid var(--ouro-velho);
+  box-shadow: 0 0 0 3px var(--pergaminho-fundo);
 }
 
 /* =========================================================================
-   CORREÇÕES DE RESPONSIVIDADE MOBILE (CELULARES E TABLETS)
+   TEMA ALTERNATIVO (ARQUIVO DE TERRIS / PERGAMINHO ACINZENTADO)
+   Ativado pelo botão de tema no cabeçalho
    ========================================================================= */
-html, body {
-  max-width: 100%;
-  overflow-x: hidden;
+body.tema-escuro {
+  --pergaminho-fundo: #dcd6c8;
+  --pergaminho-card: #e8e3d7;
+  --pergaminho-escuro: #cbc3b2;
+  --tinta-principal: #1e2026;
+  --tinta-suave: #4a4d57;
+  --carmesim: #963c18;
+  --carmesim-hover: #b84d22;
+  --ouro-velho: #7a5821;
+  --borda-sepia: #a89f8d;
+  background-image: radial-gradient(circle at center, #e4dfd2 0%, #cfc8b8 100%);
 }
 
-img, svg, iframe {
-  max-width: 100%;
+body.tema-escuro h1,
+body.tema-escuro .logo {
+  text-shadow: none;
 }
 
-/* 1. Telas até 820px (Tablets e Celulares Grandes) */
+body.tema-escuro .cabecalho-site {
+  background: linear-gradient(180deg, #cfc7b6 0%, #dcd5c5 100%);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+}
+
+body.tema-escuro .faixa-status-campanha {
+  background-color: #c4bcab;
+}
+
+body.tema-escuro .hero-grimorio,
+body.tema-escuro .banner-interno {
+  background: linear-gradient(180deg, #d3ccb9 0%, #dcd6c8 100%);
+}
+
+body.tema-escuro .card-pergaminho,
+body.tema-escuro .pergaminho-leitura,
+body.tema-escuro .box-editor {
+  background: linear-gradient(180deg, #ece7dc 0%, #e3ddd0 100%);
+  box-shadow: 0 6px 18px rgba(30, 32, 38, 0.12);
+}
+
+body.tema-escuro .barra-ferramentas-leitura,
+body.tema-escuro .caixa-sumario,
+body.tema-escuro .corpo-texto blockquote,
+body.tema-escuro .pill-backlink,
+body.tema-escuro .barra-ferramentas-atlas,
+body.tema-escuro .item-rascunho,
+body.tema-escuro .btn-formato,
+body.tema-escuro .alternador-visualizacao-lore,
+body.tema-escuro .input-busca-global,
+body.tema-escuro .campo-grimorio input,
+body.tema-escuro .campo-grimorio select,
+body.tema-escuro .campo-grimorio textarea {
+  background-color: #d6cfc0;
+  color: var(--tinta-principal);
+}
+
+body.tema-escuro .corpo-texto blockquote {
+  color: var(--tinta-suave);
+}
+
+body.tema-escuro .corpo-texto > p:first-of-type::first-letter {
+  background-color: #d6cfc0;
+  box-shadow: 2px 2px 0 #a89f8d;
+}
+
+body.tema-escuro .badge-info {
+  background-color: #cfc7b6;
+  color: var(--tinta-principal);
+}
+
+body.tema-escuro .badge-sessao {
+  background-color: var(--carmesim);
+  color: #f7f4ed;
+}
+
+/* =========================================================================
+   RESPONSIVIDADE MOBILE (CELULARES E TABLETS)
+   ========================================================================= */
+.btn-menu-mobile {
+  display: none;
+  background-color: var(--pergaminho-card);
+  border: 1px solid var(--borda-sepia);
+  color: var(--ouro-velho);
+  font-size: 1.4rem;
+  padding: 4px 12px;
+  border-radius: 3px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
 @media (max-width: 820px) {
   .container {
     padding: 0 16px;
   }
 
-  /* Conflito resolvido: garante que o menu colapsável fique escondido até clicar no botão ☰ */
+  .btn-menu-mobile {
+    display: block;
+  }
+
   .cabecalho-site .nav-conteudo {
     flex-direction: row;
     justify-content: space-between;
@@ -1561,25 +1447,26 @@ img, svg, iframe {
     width: 100%;
   }
 
-  .menu-lista li {
-    width: 100%;
-  }
-
+  .menu-lista li,
   .menu-lista a {
     display: block;
     width: 100%;
-    padding: 8px 4px;
     text-align: left;
   }
 
-  .link-editor {
-    text-align: center;
-    padding: 10px 14px !important;
+  .menu-lista a {
+    padding: 8px 4px;
   }
 
   .busca-global-wrapper {
     min-width: 0;
     width: 100%;
+  }
+
+  .resultados-busca-dropdown {
+    width: 100%;
+    position: static;
+    margin-top: 8px;
   }
 
   .btn-tema {
@@ -1588,28 +1475,13 @@ img, svg, iframe {
     padding: 10px 14px;
   }
 
-  /* Faixa superior de data/clima */
-  .faixa-status-campanha {
-    padding: 6px 12px;
-    font-size: 0.76rem;
-  }
-
-  .faixa-status-campanha .conteudo-status {
-    gap: 4px 12px;
-  }
-
-  /* Banners e Seções */
   .hero-grimorio {
-    padding: 40px 16px;
+    padding: 42px 16px;
   }
 
   .hero-grimorio h1 {
     font-size: 1.9rem;
     line-height: 1.2;
-  }
-
-  .hero-grimorio p {
-    font-size: 1rem;
   }
 
   .banner-interno {
@@ -1618,7 +1490,6 @@ img, svg, iframe {
 
   .banner-interno h1 {
     font-size: 1.65rem;
-    line-height: 1.25;
   }
 
   .secao {
@@ -1631,11 +1502,6 @@ img, svg, iframe {
     gap: 6px;
   }
 
-  .cabecalho-secao h2 {
-    font-size: 1.3rem;
-  }
-
-  /* Grid de Cards sem estouro horizontal */
   .grid-cards {
     grid-template-columns: 1fr;
     gap: 16px;
@@ -1645,7 +1511,6 @@ img, svg, iframe {
     padding: 18px;
   }
 
-  /* Atlas Interativo & Ferramentas no Celular */
   .container-mapa-interativo {
     padding: 8px;
     margin-bottom: 24px;
@@ -1674,14 +1539,13 @@ img, svg, iframe {
   .select-pino-atlas {
     min-width: 0;
     width: 100%;
-    font-size: 0.88rem;
   }
 
   .btn-regua-atlas {
     width: 100%;
     text-align: center;
     padding: 9px 10px;
-    font-size: 0.82rem;
+    font-size: 0.84rem;
   }
 
   #mapa-interativo {
@@ -1692,27 +1556,15 @@ img, svg, iframe {
   .barra-coordenadas {
     flex-direction: column;
     align-items: flex-start;
-    font-size: 0.8rem;
+    font-size: 0.82rem;
   }
 
-  /* Controles do Leaflet mais compactos no mobile */
   .legenda-leaflet {
     padding: 6px 10px;
-    font-size: 0.74rem;
-    line-height: 1.4;
+    font-size: 0.76rem;
     max-width: 170px;
   }
 
-  .legenda-leaflet h4 {
-    font-size: 0.78rem;
-  }
-
-  .leaflet-popup-content {
-    margin: 10px 12px !important;
-    max-width: 220px !important;
-  }
-
-  /* Botões das 19 Regiões: carrossel horizontal deslizável no mobile em vez de parede gigante */
   .filtros-regiao {
     flex-wrap: nowrap;
     justify-content: flex-start;
@@ -1726,11 +1578,10 @@ img, svg, iframe {
   .filtros-regiao .btn-filtro {
     flex: 0 0 auto;
     padding: 7px 14px;
-    font-size: 0.84rem;
+    font-size: 0.86rem;
     white-space: nowrap;
   }
 
-  /* Leitura de Artigos */
   .pergaminho-leitura {
     padding: 22px 16px;
   }
@@ -1755,13 +1606,6 @@ img, svg, iframe {
     margin: 2px 10px 2px 0;
   }
 
-  .tooltip-wiki {
-    max-width: calc(100vw - 32px);
-    left: 16px !important;
-    right: 16px !important;
-  }
-
-  /* Carrossel da Home */
   .carrossel-wrapper {
     gap: 6px;
   }
@@ -1777,7 +1621,6 @@ img, svg, iframe {
     max-width: 300px;
   }
 
-  /* Editor / Escrivaninha no Celular */
   .box-editor {
     padding: 18px 14px;
   }
@@ -1796,7 +1639,6 @@ img, svg, iframe {
     flex: 1 1 auto;
   }
 
-  /* Linha do tempo de Lore */
   .barra-controles-lore {
     flex-direction: column;
     align-items: stretch;
@@ -1817,12 +1659,9 @@ img, svg, iframe {
 
   .ponto-timeline {
     left: -22px;
-    width: 14px;
-    height: 14px;
   }
 }
 
-/* 2. Ajustes finos para telas muito estreitas (até 420px) */
 @media (max-width: 420px) {
   .logo {
     font-size: 1.12rem;
