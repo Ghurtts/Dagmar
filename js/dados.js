@@ -9,12 +9,17 @@ const REGIOES_DAGMAR = [
 ];
 
 // =========================================================================
-// ESTADO ATUAL DA CAMPANHA (Atualize antes de cada sessão!)
+// ESTADO ATUAL DO MUNDO DE DAGMAR (Atualizado via Escrivaninha)
 // =========================================================================
 const ESTADO_CAMPANHA_DAGMAR = {
   ativo: true,
-  dataMundo: "14 de Colheita, Ano 412",
-  faseLua: "🌙 Lua Minguante",
+  dia: "14",
+  mes: "Colheita",
+  ano: "13",
+  era: "Quarta Era",
+  estacao: "Outono",
+  luaLynlyf: "🌒 Crescente",
+  luaYggfret: "🌖 Minguante",
   climaAtual: "🌧️ Garoa fria e névoa baixa em Nodrenya"
 };
 

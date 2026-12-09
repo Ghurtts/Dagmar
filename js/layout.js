@@ -47,19 +47,29 @@ function carregarLayout() {
       return `<li><a href="${pagina.arquivo}" class="${classeAtivo}">${pagina.nome}</a></li>`;
     }).join("");
 
-    const faixaCampanhaHTML = (typeof ESTADO_CAMPANHA_DAGMAR !== "undefined" && ESTADO_CAMPANHA_DAGMAR.ativo)
-      ? `
+    let faixaCampanhaHTML = "";
+    if (typeof ESTADO_CAMPANHA_DAGMAR !== "undefined" && ESTADO_CAMPANHA_DAGMAR.ativo) {
+      const est = ESTADO_CAMPANHA_DAGMAR;
+      const textoData = est.dia && est.mes
+        ? `${est.dia} de ${est.mes}, Ano ${est.ano}${est.era ? ` da ${est.era}` : ""}`
+        : (est.dataMundo || "");
+      const textoEstacao = est.estacao ? ` • 🍂 ${est.estacao}` : "";
+      const textoLuas = (est.luaLynlyf || est.luaYggfret)
+        ? `Lynlyf: ${est.luaLynlyf || "—"} | Yggfret: ${est.luaYggfret || "—"}`
+        : (est.faseLua || "");
+
+      faixaCampanhaHTML = `
         <div class="faixa-status-campanha">
           <div class="container conteudo-status">
-            <span>📜 <strong>${ESTADO_CAMPANHA_DAGMAR.dataMundo}</strong></span>
+            <span>📜 <strong>${textoData}</strong>${textoEstacao}</span>
             <span>•</span>
-            <span>${ESTADO_CAMPANHA_DAGMAR.faseLua}</span>
+            <span>${textoLuas}</span>
             <span>•</span>
-            <span>${ESTADO_CAMPANHA_DAGMAR.climaAtual}</span>
+            <span>${est.climaAtual || ""}</span>
           </div>
         </div>
-      `
-      : "";
+      `;
+    }
 
     header.innerHTML = `
       ${faixaCampanhaHTML}
