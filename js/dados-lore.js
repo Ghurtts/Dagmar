@@ -24,18 +24,6 @@ const artigosLore = [
     "data": "Ano 0 — Fim da Era do Caos / Início da 1ª Era"
   },
   {
-    "id": 1796754403273,
-    "titulo": "A Inquisição de Suran",
-    "categoria": "lore",
-    "subregiao": "Dagmar (Geral)",
-    "campanha": "Geral",
-    "sessao": "Registro",
-    "imagem": "",
-    "resumo": "Esse é um teste",
-    "textoCompleto": "Aqui também é um teste",
-    "data": "Ano 13 da 4ª Era"
-  },
-  {
     "id": 3,
     "titulo": "A Queda da Primeira Aliança de Ethugar",
     "categoria": "lore",
