@@ -118,8 +118,18 @@
             </div>
 
             <div class="campo-grimorio">
-              <label for="imagem">Caminho ou Link da Imagem (Opcional)</label>
-              <input type="text" id="imagem" placeholder="Ex: img/batalha.jpg">
+              <label for="imagem">Imagem do Artigo (Upload Direto ou Link)</label>
+              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                <input type="text" id="imagem" placeholder="Ex: img/batalha.webp (ou envie pelo botão ao lado)" style="flex: 1; min-width: 220px;">
+                <input type="file" id="input-arquivo-imagem" accept="image/*" style="display: none;">
+                <button type="button" id="btn-upload-imagem" class="btn-formato" style="padding: 10px 14px; white-space: nowrap;">
+                  📤 Enviar Imagem do PC
+                </button>
+              </div>
+              <small id="feedback-upload-imagem" style="display: block; margin-top: 6px; font-weight: 600;"></small>
+              <div id="box-preview-imagem" class="escondido" style="margin-top: 10px; padding: 8px; border: 1px dashed var(--borda-pergaminho); border-radius: 6px; display: inline-block; max-width: 100%;">
+                <img id="img-preview-editor" src="" alt="Pré-visualização" style="max-height: 180px; max-width: 100%; border-radius: 4px; display: block;">
+              </div>
             </div>
 
             <div class="campo-grimorio">
@@ -214,7 +224,16 @@
     const inputEditandoId = document.getElementById('editando-id');
     const btnSalvarArtigo = document.getElementById('btn-salvar-artigo');
 
+    // Elementos de Upload e Preview de Imagem
+    const inputImagem = document.getElementById('imagem');
+    const inputArquivoImagem = document.getElementById('input-arquivo-imagem');
+    const btnUploadImagem = document.getElementById('btn-upload-imagem');
+    const feedbackUploadImagem = document.getElementById('feedback-upload-imagem');
+    const boxPreviewImagem = document.getElementById('box-preview-imagem');
+    const imgPreviewEditor = document.getElementById('img-preview-editor');
+
     bannerModoEdicao.style.display = 'none';
+    boxPreviewImagem.style.display = 'none';
 
     // --- Configuração do Token GitHub ---
     const statusTokenGh = document.getElementById('status-token-gh');
@@ -241,6 +260,160 @@
       localStorage.setItem('dagmar_gh_token', val);
       atualizarStatusToken();
       boxConfigGh.classList.add('escondido');
+    });
+
+    // --- Preview, Compressão e Upload Direto de Imagem para img/ ---
+    function atualizarPreviewImagem(src) {
+      const urlLimpa = (src || '').trim();
+      if (!urlLimpa) {
+        boxPreviewImagem.style.display = 'none';
+        boxPreviewImagem.classList.add('escondido');
+        imgPreviewEditor.src = '';
+        return;
+      }
+      imgPreviewEditor.src = urlLimpa;
+      boxPreviewImagem.style.display = 'inline-block';
+      boxPreviewImagem.classList.remove('escondido');
+    }
+
+    imgPreviewEditor.addEventListener('error', () => {
+      boxPreviewImagem.style.display = 'none';
+    });
+
+    inputImagem.addEventListener('input', () => {
+      atualizarPreviewImagem(inputImagem.value);
+    });
+
+    function sanitizarNomeArquivo(nomeOriginal) {
+      const semExtensao = nomeOriginal.replace(/\.[^/.]+$/, "");
+      const limpo = semExtensao
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40) || "imagem-dagmar";
+      return `${limpo}-${Date.now()}.webp`;
+    }
+
+    // Redimensiona (máx 1600px de largura) e converte para WebP leve no navegador
+    function comprimirParaWebP(arquivo, larguraMax = 1600, qualidade = 0.85) {
+      return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onerror = () => reject(new Error("Não foi possível ler o arquivo de imagem."));
+        leitor.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Arquivo inválido ou formato não suportado."));
+          img.onload = () => {
+            let largura = img.width;
+            let altura = img.height;
+
+            if (largura > larguraMax) {
+              altura = Math.round((altura * larguraMax) / largura);
+              largura = larguraMax;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = largura;
+            canvas.height = altura;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, largura, altura);
+
+            const dataUrl = canvas.toDataURL('image/webp', qualidade);
+            const base64Puro = dataUrl.split(',')[1];
+            const bytesEstimados = Math.round((base64Puro.length * 3) / 4);
+
+            resolve({
+              dataUrl,
+              base64Puro,
+              tamanhoFinalKB: Math.max(1, Math.round(bytesEstimados / 1024))
+            });
+          };
+          img.src = ev.target.result;
+        };
+        leitor.readAsDataURL(arquivo);
+      });
+    }
+
+    async function enviarBase64ParaGithub(caminhoArquivo, base64Puro, mensagemCommit) {
+      const token = localStorage.getItem('dagmar_gh_token');
+      if (!token) {
+        boxConfigGh.classList.remove('escondido');
+        throw new Error("Configure seu Personal Access Token do GitHub acima primeiro!");
+      }
+
+      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${caminhoArquivo}`;
+      const headers = {
+        "Authorization": `Bearer ${token}`,
+        "Accept": "application/vnd.github+json",
+        "Content-Type": "application/json"
+      };
+
+      const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
+      let shaAtual = undefined;
+      if (getResp.ok) {
+        const fileData = await getResp.json();
+        shaAtual = fileData.sha;
+      }
+
+      const putResp = await fetch(apiUrl, {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: mensagemCommit,
+          content: base64Puro,
+          sha: shaAtual,
+          branch: GITHUB_BRANCH
+        })
+      });
+
+      if (!putResp.ok) {
+        const err = await putResp.json();
+        throw new Error(err.message || "Falha ao enviar imagem para o GitHub.");
+      }
+      return await putResp.json();
+    }
+
+    btnUploadImagem.addEventListener('click', () => {
+      inputArquivoImagem.click();
+    });
+
+    inputArquivoImagem.addEventListener('change', async (e) => {
+      const arquivo = e.target.files[0];
+      if (!arquivo) return;
+
+      const tamanhoOriginalKB = Math.max(1, Math.round(arquivo.size / 1024));
+      btnUploadImagem.disabled = true;
+      btnUploadImagem.innerText = "⏳ Otimizando e enviando...";
+      feedbackUploadImagem.style.color = "var(--tinta-principal)";
+      feedbackUploadImagem.innerText = `Comprimindo "${arquivo.name}" (${tamanhoOriginalKB} KB) para WebP...`;
+
+      try {
+        const { dataUrl, base64Puro, tamanhoFinalKB } = await comprimirParaWebP(arquivo);
+        atualizarPreviewImagem(dataUrl); // Mostra preview imediato antes mesmo do deploy do Pages
+
+        const nomeFinal = sanitizarNomeArquivo(arquivo.name);
+        const caminhoDestino = `img/${nomeFinal}`;
+
+        feedbackUploadImagem.innerText = `Enviando ${caminhoDestino} (${tamanhoOriginalKB} KB → ${tamanhoFinalKB} KB) para o GitHub...`;
+
+        await enviarBase64ParaGithub(
+          caminhoDestino,
+          base64Puro,
+          `Adiciona imagem: ${nomeFinal}`
+        );
+
+        inputImagem.value = caminhoDestino;
+        feedbackUploadImagem.style.color = "#2ea043";
+        feedbackUploadImagem.innerText = `✅ Imagem salva em "${caminhoDestino}" (${tamanhoOriginalKB} KB → ${tamanhoFinalKB} KB)!`;
+      } catch (erro) {
+        feedbackUploadImagem.style.color = "var(--carmesim)";
+        feedbackUploadImagem.innerText = `❌ Erro no upload: ${erro.message}`;
+      } finally {
+        btnUploadImagem.disabled = false;
+        btnUploadImagem.innerText = "📤 Enviar Imagem do PC";
+        inputArquivoImagem.value = '';
+      }
     });
 
     // --- Funções Auxiliares ---
@@ -294,7 +467,7 @@
         subregiao: document.getElementById('subregiao').value,
         campanha: document.getElementById('campanha').value.trim() || 'Geral',
         sessao: document.getElementById('sessao').value.trim() || 'Registro',
-        imagem: document.getElementById('imagem').value.trim(),
+        imagem: inputImagem.value.trim(),
         resumo: document.getElementById('resumo').value.trim(),
         textoCompleto: textareaConteudo.value,
         data: document.getElementById('data-registro').value.trim()
@@ -311,7 +484,9 @@
       document.getElementById('subregiao').value = alvo.subregiao || 'Dagmar (Geral)';
       document.getElementById('campanha').value = alvo.campanha || 'Terras-Sem Nome';
       document.getElementById('sessao').value = alvo.sessao || '';
-      document.getElementById('imagem').value = alvo.imagem || '';
+      inputImagem.value = alvo.imagem || '';
+      atualizarPreviewImagem(alvo.imagem || '');
+      feedbackUploadImagem.innerText = '';
       document.getElementById('data-registro').value = alvo.data || '';
       document.getElementById('resumo').value = alvo.resumo || '';
       textareaConteudo.value = alvo.textoCompleto || alvo.resumo || '';
@@ -327,6 +502,8 @@
     function cancelarEdicao() {
       inputEditandoId.value = '';
       formArtigo.reset();
+      atualizarPreviewImagem('');
+      feedbackUploadImagem.innerText = '';
       bannerModoEdicao.style.display = 'none';
       bannerModoEdicao.classList.add('escondido');
       btnSalvarArtigo.innerText = "💾 Salvar Rascunho Local";
@@ -358,50 +535,12 @@
 
     // --- PUBLICAÇÃO DIRETA VIA API DO GITHUB ---
     async function enviarArquivoParaGithub(caminhoArquivo, conteudoTexto, mensagemCommit) {
-      const token = localStorage.getItem('dagmar_gh_token');
-      if (!token) {
-        boxConfigGh.classList.remove('escondido');
-        throw new Error("Configure seu Personal Access Token do GitHub acima primeiro!");
-      }
-
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${caminhoArquivo}`;
-      const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json"
-      };
-
-      // 1. Busca o SHA atual do arquivo no repositório
-      const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
-      let shaAtual = undefined;
-      if (getResp.ok) {
-        const fileData = await getResp.json();
-        shaAtual = fileData.sha;
-      }
-
-      // 2. Codifica UTF-8 corretamente em Base64 (suporta acentos e emojis)
       const bytes = new TextEncoder().encode(conteudoTexto);
       let binString = "";
       bytes.forEach((b) => binString += String.fromCharCode(b));
       const contentBase64 = btoa(binString);
 
-      // 3. Envia o commit para o GitHub
-      const putResp = await fetch(apiUrl, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
-          message: mensagemCommit,
-          content: contentBase64,
-          sha: shaAtual,
-          branch: GITHUB_BRANCH
-        })
-      });
-
-      if (!putResp.ok) {
-        const err = await putResp.json();
-        throw new Error(err.message || "Falha ao atualizar arquivo no GitHub.");
-      }
-      return await putResp.json();
+      return await enviarBase64ParaGithub(caminhoArquivo, contentBase64, mensagemCommit);
     }
 
     document.getElementById('btn-publicar-direto-gh').addEventListener('click', async () => {
@@ -429,7 +568,8 @@
           todosDaCategoria.unshift(artigo);
         }
 
-        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(todosDaCategoria, null, 2)};\n`;
+        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(todosDaCategoria, null, 2)};
+`;
 
         await enviarArquivoParaGithub(
           destino.arquivo,
@@ -558,7 +698,8 @@
         const restantesCategoria = obterTodosArtigos()
           .filter(a => a.categoria === alvo.categoria && a.id !== id);
 
-        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(restantesCategoria, null, 2)};\n`;
+        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(restantesCategoria, null, 2)};
+`;
 
         await enviarArquivoParaGithub(
           destino.arquivo,
