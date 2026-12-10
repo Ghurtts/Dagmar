@@ -1,0 +1,297 @@
+/* =========================================================================
+   CÓDICE RUBRICADO: base visual do site (ver DESIGN.md)
+   Carregado depois de css/style.css em todas as páginas. As páginas novas
+   usam só estas classes; style.css fica para o que ainda não foi refeito.
+   Classes compartilhadas:
+     .topo .cabeca .logo .busca .corrente .aleatorio   cabeçalho (js/layout.js)
+     .colofao .guardiao                                rodapé (js/layout.js)
+     .filete .filete-fino .vinheta .fecho              ornamentos (img/ornamentos.svg)
+     .texto                                            coluna de leitura (p, h2, h3, listas, citação, tabela)
+     .figura > .quadro + figcaption                    imagem com moldura (js/formatador.js)
+     .ler / .btn / .btn.pub                            botão de códice
+     dialog .dlg-acoes .erro                           diálogo e erro de formulário
+     .campo                                            rótulo + campo de formulário
+     .vazio                                            texto de estado vazio
+     .wiki-link .wiki-link-quebrado .sr
+   ========================================================================= */
+
+/* Só os pesos usados: Gotisch 700 (títulos) e 800 (logo, capitular); Grenze 400, 400 itálico, 600; Alegreya 400, 400 itálico, 700 */
+@import url('https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700;800&family=Grenze:ital,wght@0,400;0,600;1,400&family=Alegreya:ital,wght@0,400;0,700;1,400&display=swap');
+
+:root {
+  --papel: #d6be92;
+  --papel-claro: #ead9b5;
+  --tinta: #2a1d15;
+  --tinta-2: #4b3526;        /* texto secundário, bordas de botão e campo */
+  --titulo: #2a1a10;
+  --rubrica: #6d1a12;
+  --detalhe: #7a5a2e;        /* bronze: só ornamento, nunca texto */
+  --cera: #a5301b;           /* só o selo "novo" */
+  --linha: rgba(91, 67, 48, .45);
+  --e-xs: 6px; --e-sm: 10px; --e-md: 18px; --e-lg: 34px; --e-xl: 56px;
+  --f-gotica: 'Grenze Gotisch', Georgia, serif;
+  --f-rotulo: 'Grenze', Georgia, serif;
+  --f-texto: 'Alegreya', Georgia, serif;
+  --largura: 1180px;
+  --medida: 680px;
+}
+
+/* ---------- Papel, borda queimada e superfícies do navegador ---------- */
+html { overflow-x: clip; }
+body {
+  min-height: 100vh;
+  position: relative;
+  color: var(--tinta);
+  font-family: var(--f-texto);
+  background: var(--papel) url(../img/papel/papel.webp) repeat;
+}
+/* borda gasta presa ao documento: rola com a página e cobre toda a altura dela.
+   border-image corta a imagem em cantos fixos e lados em espelho (borda-lados.webp), que repetem sem emenda, então nunca estica em páginas longas */
+body { margin: 0; }
+body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  opacity: .5;
+  border: solid transparent;
+  border-width: clamp(44px, 9vw, 140px);
+  border-image: url(../img/papel/borda-lados.webp) 160 / clamp(44px, 9vw, 140px) round;
+}
+::selection { background: rgba(109, 26, 18, .25); color: var(--tinta); }
+:focus-visible { outline: 2px solid var(--rubrica); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- Tipografia ---------- */
+h1, h2 { font-family: var(--f-gotica); font-weight: 700; text-wrap: balance; }
+h1 { font-size: 64px; line-height: 1; color: var(--titulo); }
+h2 { font-size: 34px; line-height: 1.1; color: var(--rubrica); }
+h3 { font-family: var(--f-rotulo); font-weight: 600; font-size: 22px; line-height: 1.3; color: var(--titulo); text-wrap: balance; }
+p { text-wrap: pretty; }
+a { color: var(--rubrica); text-underline-offset: 3px; }
+a:hover { color: var(--titulo); }
+
+/* Coluna de leitura: corpo humanista, medida contida. */
+.texto { max-width: var(--medida); font-size: 18.5px; line-height: 1.64; }
+.texto p { margin: 0 0 14px; }
+.texto h2 { margin: 30px 0 10px; }
+.texto h3 { margin: 24px 0 8px; }
+.texto ul, .texto ol { margin: 0 0 14px 24px; }
+.texto li { margin-bottom: 4px; padding-left: 4px; }
+.texto ul li::marker { content: "◆  "; color: var(--detalhe); font-size: 11px; }
+.texto ol li::marker { font-family: var(--f-rotulo); color: var(--tinta-2); }
+.texto strong { font-weight: 700; }
+
+/* Citação: régua dupla em rubrica à esquerda, itálico desbotado */
+blockquote {
+  position: relative;
+  margin: 18px 0;
+  padding: 4px 0 4px 26px;
+  border: 0;
+  background: none;
+  font-style: italic;
+  color: var(--tinta-2);
+}
+blockquote::before {
+  content: "";
+  position: absolute;
+  left: 0; top: 4px; bottom: 4px;
+  width: 5px;
+  border-left: 1px solid var(--rubrica);
+  border-right: 1px solid var(--rubrica);
+}
+
+/* Wiki-link: tinta com sublinhado de bronze; quebrado fica desbotado e pontilhado */
+.wiki-link {
+  color: var(--tinta);
+  font-weight: inherit;
+  border-bottom: 0;
+  text-decoration: underline 1px var(--detalhe);
+  text-underline-offset: 3px;
+}
+.wiki-link:hover { color: var(--rubrica); background: none; text-decoration-color: var(--rubrica); }
+.wiki-link-quebrado {
+  color: var(--tinta-2);
+  border-bottom: 0;
+  text-decoration: underline dotted 1px var(--tinta-2);
+  text-underline-offset: 3px;
+}
+
+/* Tabela simples; o invólucro rola sozinho no celular, a página não */
+.tabela { margin: 22px 0; overflow-x: auto; }
+.tabela table { width: 100%; border-collapse: collapse; font-size: 16.5px; line-height: 1.45; }
+.tabela th {
+  font-family: var(--f-rotulo); font-weight: 600; font-size: 16px; text-align: left; color: var(--titulo);
+  border-top: 1.6px solid var(--tinta-2); border-bottom: 1px solid var(--tinta-2);
+}
+.tabela th, .tabela td { padding: 8px 12px 8px 0; vertical-align: top; }
+.tabela td { border-bottom: 1px solid var(--linha); }
+.tabela tbody tr:last-child td { border-bottom: 1px solid var(--tinta-2); }
+
+/* ---------- Ornamentos (símbolos de img/ornamentos.svg) ---------- */
+/* Filete: régua dupla com o fecho no centro. Divisor único do site; todo "---" vira filete. */
+.filete { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; color: var(--tinta-2); }
+.filete::before, .filete::after { content: ""; height: 5px; border-top: 1.6px solid; border-bottom: 1px solid; }
+.filete svg { width: 58px; height: 22px; color: var(--detalhe); }
+.texto .filete { margin: 30px 0; }
+/* Filete fino: régua com losango na ponta, ao lado de datas e metadados */
+.filete-fino { display: flex; align-items: center; gap: 6px; color: var(--detalhe); }
+.filete-fino::before { content: ""; flex: 1; height: 4px; border-top: 1px solid; border-bottom: 1px solid; opacity: .8; }
+.filete-fino svg { width: 9px; height: 9px; }
+/* Vinheta de fim de seção e fecho de fim de texto */
+.vinheta { display: block; width: 300px; height: 37px; margin: 34px auto 6px; color: var(--detalhe); }
+.fecho { display: block; width: 64px; height: 26px; margin: 22px auto 0; color: var(--rubrica); }
+
+/* ---------- Figura: impressa no papel, filete duplo e losangos nos cantos ---------- */
+.figura { margin: 26px 0 24px; }
+.figura .quadro { position: relative; padding: 8px; border: 1.6px solid var(--tinta-2); outline: 1px solid var(--tinta-2); outline-offset: -6px; }
+.figura img { display: block; width: 100%; height: auto; filter: sepia(.35) saturate(.8) contrast(.95); mix-blend-mode: multiply; }
+.figura .quadro svg { position: absolute; width: 11px; height: 11px; color: var(--detalhe); background: var(--papel); }
+.figura .quadro svg:nth-of-type(1) { left: -6px; top: -6px; }
+.figura .quadro svg:nth-of-type(2) { right: -6px; top: -6px; }
+.figura .quadro svg:nth-of-type(3) { left: -6px; bottom: -6px; }
+.figura .quadro svg:nth-of-type(4) { right: -6px; bottom: -6px; }
+.figura figcaption { font-family: var(--f-rotulo); font-style: italic; font-size: 15px; line-height: 1.4; color: var(--tinta-2); text-align: center; margin-top: 10px; }
+
+/* ---------- Botão de códice: canto vivo, filete duplo, sem sombra ---------- */
+.ler, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px;
+  padding: 10px 22px;
+  font: 600 18px/1.2 var(--f-rotulo);
+  color: var(--titulo);
+  text-decoration: none;
+  background: none;
+  border: 1.6px solid var(--tinta-2);
+  border-radius: 0;
+  outline: 1px solid var(--tinta-2);
+  outline-offset: -5px;
+  cursor: pointer;
+}
+.btn { font-size: 17px; padding: 9px 20px; }
+.ler:hover, .btn:hover { background: rgba(109, 26, 18, .08); color: var(--titulo); }
+.ler:focus-visible, .btn:focus-visible {
+  outline: 2px solid var(--rubrica); outline-offset: 3px;
+  box-shadow: inset 0 0 0 4px rgba(250, 240, 215, .5), inset 0 0 0 5px var(--tinta-2);
+}
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+/* Ação principal: rubrica cheia */
+.btn.pub { background: var(--rubrica); color: #f1e4c6; border-color: var(--rubrica); outline-color: rgba(241, 228, 198, .6); }
+.btn.pub:hover { background: #561410; color: #f1e4c6; }
+
+/* ---------- Diálogo (<dialog> nativo: foco preso, Esc fecha): Escrivaninha e cartógrafo ---------- */
+dialog {
+  width: min(560px, calc(100% - 32px)); max-height: calc(100% - 32px); margin: auto; padding: 26px 28px 22px;
+  color: var(--tinta); background: var(--papel-claro);
+  border: 1.6px solid var(--tinta-2); outline: 1px solid var(--tinta-2); outline-offset: -6px;
+}
+dialog::backdrop { background: rgba(42, 29, 21, .5); }
+dialog h2 { font-size: 30px; margin-bottom: 14px; }
+dialog p { margin-bottom: 12px; font-size: 17px; line-height: 1.5; }
+.dlg-acoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+.erro { font: 600 16px/1.4 var(--f-rotulo); color: var(--rubrica); margin: -6px 0 14px; }
+
+/* ---------- Campos: borda de tinta desbotada sobre o papel; foco engrossa em rubrica ---------- */
+/* Estado vazio (índices, busca, atlas, escrivaninha): tinta desbotada (6,3:1), nunca bronze */
+p.vazio, li.vazio { font: italic 17px/1.5 var(--f-rotulo); color: var(--tinta-2); padding: 14px 0; }
+
+.campo { display: grid; gap: 6px; margin-bottom: 18px; }
+.campo label, .campo .rotulo { font: 400 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+/* :where() zera a especificidade: classes de página e a busca sobrescrevem sem esforço */
+:where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file]), select, textarea) {
+  font-family: var(--f-texto);
+  font-size: 17px;
+  color: var(--tinta);
+  background-color: rgba(250, 240, 215, .3);
+  border: 1px solid var(--tinta-2);
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 44px;
+  padding: 8px 10px;
+}
+input::placeholder, textarea::placeholder { color: var(--tinta-2); opacity: 1; font-style: italic; }
+:where(input, select, textarea):focus { border-color: var(--rubrica); outline: 1px solid var(--rubrica); outline-offset: -2px; }
+input[type=checkbox], input[type=radio] { accent-color: var(--rubrica); }
+:where(button) { font-family: var(--f-rotulo); }
+
+/* ---------- Cabeçalho (js/layout.js) ---------- */
+.topo { width: 100%; max-width: var(--largura); margin: 0 auto; padding: 26px 56px 0; background: none; border: 0; }
+.cabeca { display: flex; align-items: flex-end; gap: 40px; padding-bottom: 10px; }
+.logo { font: 800 52px/.9 var(--f-gotica); letter-spacing: .005em; color: var(--titulo); text-decoration: none; }
+.logo:hover { color: var(--titulo); }
+.cabeca nav { display: flex; gap: 26px; font: 400 19px/1.3 var(--f-rotulo); padding-bottom: 6px; }
+.cabeca nav a { color: var(--tinta); text-decoration: none; padding-bottom: 3px; border-bottom: 2px solid transparent; }
+.cabeca nav a:hover { color: var(--rubrica); }
+.cabeca nav a[aria-current=page] { color: var(--rubrica); border-bottom-color: var(--rubrica); }
+
+/* Busca: uma linha só, Grenze itálico; resultados num painel de pergaminho claro com filete duplo */
+.busca { position: relative; margin: 0 0 6px auto; width: 240px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--tinta-2); padding: 2px 0 4px; }
+.busca:focus-within { border-bottom: 2px solid var(--rubrica); padding-bottom: 3px; }
+.busca > svg { width: 16px; height: 16px; flex: none; stroke: var(--tinta-2); }
+.busca input[type=search] { flex: 1; min-width: 0; min-height: 0; border: 0; outline: 0; background: none; padding: 4px 0; font: italic 16px var(--f-rotulo); color: var(--tinta); }
+.busca input[type=search]:focus { outline: 0; }
+.busca input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.busca-resultados {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 1100;
+  width: min(360px, calc(100vw - 40px));
+  background: var(--papel-claro);
+  border: 1.6px solid var(--tinta-2); outline: 1px solid var(--tinta-2); outline-offset: -5px;
+  padding: 8px;
+}
+.busca-resultados[hidden] { display: none; }
+.busca-resultados a { display: block; padding: 9px 10px; min-height: 44px; text-decoration: none; color: var(--tinta); }
+.busca-resultados a + a { border-top: 1px solid var(--linha); }
+.busca-resultados a:hover, .busca-resultados a:focus-visible { background: rgba(109, 26, 18, .08); }
+.busca-resultados strong { display: block; font: 600 17px/1.3 var(--f-rotulo); color: var(--titulo); }
+.busca-resultados span { font: italic 14.5px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+.busca-vazia { padding: 10px; font: italic 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+
+/* Linha do mundo: data, lua e clima, separados por losangos de bronze */
+.corrente { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; padding: 8px 0; font: 400 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+.corrente > span { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+.corrente .los { width: 8px; height: 8px; color: var(--detalhe); }
+.corrente .lua { width: 18px; height: 18px; margin-right: -12px; color: var(--tinta-2); flex: none; }
+.aleatorio {
+  margin-left: auto; padding: 0; background: none; border: 0; cursor: pointer;
+  font: italic 15px/1.4 var(--f-rotulo); color: var(--tinta-2);
+  text-decoration: underline 1px var(--detalhe); text-underline-offset: 3px;
+}
+.aleatorio:hover { color: var(--rubrica); text-decoration-color: var(--rubrica); }
+
+/* ---------- Rodapé / cólofon (js/layout.js) ---------- */
+.colofao { width: 100%; max-width: var(--largura); margin: 40px auto 40px; padding: 0 56px; text-align: center; font: 400 15px/1.5 var(--f-rotulo); color: var(--tinta-2); background: none; border: 0; }
+.colofao .filete { margin-bottom: 14px; }
+.colofao nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 0 26px; font-size: 17px; margin-bottom: 8px; }
+.colofao nav a { color: var(--tinta); text-decoration: none; padding: 8px 2px; }
+.colofao nav a:hover { color: var(--rubrica); }
+.colofao .guardiao { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 6px 2px; color: var(--tinta-2); text-decoration: none; }
+.colofao .guardiao svg { width: 22px; height: 22px; }
+.colofao .guardiao:hover { color: var(--rubrica); }
+
+/* ---------- Celular: uma coluna, nav sob o logo, alvos de 44px ---------- */
+@media (max-width: 760px) {
+  dialog { padding: 22px 18px 18px; }
+  dialog h2 { font-size: 27px; }
+  .dlg-acoes .btn { flex: 1 1 auto; }
+  h1 { font-size: 42px; }
+  .texto { font-size: 17.5px; }
+  .vinheta { width: 240px; height: 30px; }
+
+  .topo { padding: 18px 20px 0; }
+  .cabeca { flex-wrap: wrap; gap: 0 22px; }
+  .logo { font-size: 40px; line-height: 1.1; width: 100%; }
+  .cabeca nav { flex-wrap: wrap; gap: 0 22px; padding-bottom: 0; }
+  .cabeca nav a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; padding: 0; }
+  .busca { order: 5; width: 100%; margin: 4px 0 0; }
+  .busca input[type=search] { min-height: 44px; }
+  .busca-resultados { left: 0; right: 0; width: auto; }
+  .corrente { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .corrente .los { display: none; }
+  .corrente > span { white-space: normal; }
+  .aleatorio { margin-left: 0; min-height: 44px; }
+
+  .colofao { padding: 0 20px; }
+  .colofao nav { gap: 0 18px; }
+  .colofao nav a, .colofao .guardiao { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+}

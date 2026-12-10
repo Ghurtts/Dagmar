@@ -8,8 +8,8 @@ const marcadoresIniciaisMapa = [
     "nome": "Nodrenya",
     "tipo": "regiao",
     "coords": [
-      1100,
-      650
+      4072,
+      2664
     ],
     "descricao": "Fronteira norte vigiada pelas antigas torres.",
     "artigoId": 1
@@ -18,25 +18,25 @@ const marcadoresIniciaisMapa = [
     "id": 2,
     "regiaoMapa": "todas",
     "nome": "Ustrya",
-    "tipo": "cidade",
+    "tipo": "regiao",
     "coords": [
-      700,
-      1050
+      8608,
+      4224
     ],
     "descricao": "Cidades muradas e rotas mercantes centrais.",
-    "artigoId": 2
+    "artigoId": null
   },
   {
     "id": 3,
     "regiaoMapa": "todas",
     "nome": "Ethugar",
-    "tipo": "ruina",
+    "tipo": "regiao",
     "coords": [
-      420,
-      1450
+      6560,
+      4268
     ],
     "descricao": "Terras marcadas pela queda da Primeira Aliança.",
-    "artigoId": 3
+    "artigoId": null
   },
   {
     "id": 4,
@@ -44,8 +44,8 @@ const marcadoresIniciaisMapa = [
     "nome": "Torre Atalaia",
     "tipo": "fortaleza",
     "coords": [
-      1220,
-      740
+      4983,
+      3012
     ],
     "descricao": "Posto avançado onde ocorreu o cerco na Sessão 01.",
     "artigoId": 4
@@ -78,15 +78,8 @@ const marcadoresIniciaisMapa = [
 
 function obterTodosMarcadoresMapa() {
   const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
-  const excluidos = new Set(JSON.parse(localStorage.getItem("dagmar_marcadores_excluidos")) || []);
-  const mapEditados = new Map(salvosLocais.map(p => [p.id, p]));
-
-  const baseConsolidada = marcadoresIniciaisMapa
-    .filter(p => !excluidos.has(p.id))
-    .map(p => mapEditados.get(p.id) || p);
-
-  const idsBase = new Set(marcadoresIniciaisMapa.map(p => p.id));
-  const novosLocais = salvosLocais.filter(p => !idsBase.has(p.id) && !excluidos.has(p.id));
-
-  return [...baseConsolidada, ...novosLocais];
+  // editados neste navegador substituem o oficial de mesmo id; marcos apagados ficam com removido: true até publicar
+  const porId = new Map(marcadoresIniciaisMapa.map((p) => [p.id, p]));
+  salvosLocais.forEach((p) => porId.set(p.id, p));
+  return [...porId.values()].filter((p) => !p.removido);
 }

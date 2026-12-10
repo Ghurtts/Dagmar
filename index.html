@@ -4,50 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dagmar | Compêndio do Cenário</title>
-  <!-- Metadados de Compartilhamento (WhatsApp, Discord e Redes Sociais) -->
   <meta name="description" content="Atlas interativo, história, facções e crônicas de campanha do universo de Dagmar.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Crônicas de Dagmar | Compêndio do Cenário">
+  <meta property="og:title" content="Dagmar | Compêndio do Cenário">
   <meta property="og:description" content="Explore os mapas interativos, reinos antigos e registros das campanhas de Dagmar.">
-  <!-- Coloque uma imagem leve (até 2 MB) como capa de compartilhamento -->
-  <meta property="og:image" content="img/capa-dagmar.jpg">
+  <meta property="og:url" content="https://ghurtts.github.io/Dagmar/">
+  <meta property="og:image" content="https://ghurtts.github.io/Dagmar/img/og-dagmar.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/codice.css">
+  <link rel="stylesheet" href="css/leitura.css">
 </head>
 <body>
 
   <header id="header-principal" class="cabecalho-site"></header>
 
   <main>
-    <section class="hero-grimorio">
-      <div class="container">
-        <p class="subtitulo-topo">Atlas, História & Crônicas</p>
-        <h1>O Mundo de Dagmar</h1>
-        <p>Explore os continentes, reinos antigos, facções em conflito e os registros das campanhas que moldam estas terras.</p>
-        <a href="geografia.html" class="btn-grimorio">Explorar o Atlas de Dagmar</a>
-      </div>
+    <section class="capa" aria-labelledby="titulo-capa">
+      <div class="moldura" aria-hidden="true"><svg class="c1"><use href="#orn-canto"/></svg><svg class="c2"><use href="#orn-canto"/></svg><svg class="c3"><use href="#orn-canto"/></svg><svg class="c4"><use href="#orn-canto"/></svg><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+      <h1 id="titulo-capa">Crônicas de Dagmar</h1>
+      <p class="sub">Atlas, história e registros das campanhas no mundo de Aegis</p>
+      <a class="comece" id="comece" href="lore.html">Novo na mesa? Comece pela Cronologia das Eras</a>
+      <svg class="vinheta" aria-hidden="true"><use href="#orn-vinheta"/></svg>
+      <div class="ultima" id="ultima" hidden></div>
     </section>
 
-    <section class="secao">
-      <div class="container">
-        <div class="cabecalho-secao">
-          <h2>Últimos Registros no Grimório</h2>
-          <span class="subtitulo-topo" style="margin: 0;">Passe o mouse para pausar</span>
-        </div>
-
-        <div class="carrossel-wrapper" id="area-carrossel">
-          <button id="btn-voltar" class="btn-carrossel" aria-label="Anterior">←</button>
-          
-          <div class="carrossel-viewport" id="viewport">
-            <div id="ultimos-artigos" class="carrossel-trilho"></div>
-          </div>
-          
-          <button id="btn-avancar" class="btn-carrossel" aria-label="Próximo">→</button>
-        </div>
-
-        <!-- Bolinhas geradas dinamicamente pelo JS -->
-        <div id="indicadores-bolinhas" class="carrossel-bolinhas"></div>
-      </div>
-    </section>
+    <div class="dupla">
+      <section aria-labelledby="titulo-recentes">
+        <h2 id="titulo-recentes">Registros recentes</h2>
+        <ol class="indice" id="recentes"></ol>
+        <a class="todos" id="todos" href="busca.html">Ver todos os registros</a>
+        <ul class="secoes" aria-label="Outras seções do arquivo">
+          <li><a href="cronologia.html">Linha do Tempo<small id="n-cronologia"></small></a></li>
+          <li><a href="poderes.html">Poderes de Dagmar<small id="n-poderes"></small></a></li>
+        </ul>
+      </section>
+      <section aria-labelledby="titulo-atlas">
+        <h2 id="titulo-atlas">Atlas</h2>
+        <p class="nota" id="nota-atlas"></p>
+        <ul class="regioes" id="regioes"></ul>
+        <a class="ler" href="geografia.html">Abrir o Atlas</a>
+      </section>
+    </div>
   </main>
 
   <footer id="footer-principal" class="rodape-site"></footer>
@@ -56,178 +56,54 @@
   <script src="js/dados-lore.js"></script>
   <script src="js/dados-cronicas.js"></script>
   <script src="js/dados.js"></script>
+  <script src="js/dados-mundo.js"></script>
+  <script src="js/dados-poderes.js"></script>
+  <script src="js/dados-cronologia.js"></script>
   <script src="js/layout.js"></script>
+  <script src="js/selos.js"></script>
+  <script src="js/indices.js"></script>
   <script>
-    const areaCarrossel = document.getElementById('area-carrossel');
-    const viewport = document.getElementById('viewport');
-    const trilho = document.getElementById('ultimos-artigos');
-    const containerBolinhas = document.getElementById('indicadores-bolinhas');
-    const btnVoltar = document.getElementById('btn-voltar');
-    const btnAvancar = document.getElementById('btn-avancar');
+    const todos = obterTodosArtigos();
 
-    // 1. Ordena do último publicado para o mais antigo (independentemente da categoria) e pega os 10 últimos
-    const ultimosDez = obterTodosArtigos()
-      .sort((a, b) => Number(b.id) - Number(a.id))
-      .slice(0, 10);
+    // "Novo na mesa?": a Cronologia das Eras, se existir; senão o índice de lore
+    const cronologia = todos.find(a => /cronologia/i.test(a.titulo));
+    if (cronologia) document.getElementById('comece').href = `artigo.html?id=${encodeURIComponent(cronologia.id)}`;
 
-    const totalReais = ultimosDez.length;
-    const qtdClones = Math.min(4, totalReais); // 4 clones nas pontas garantem preenchimento total em telas largas
-
-    function criarCardHTML(artigo, indiceReal) {
-      const destaqueCard = artigo.categoria === 'cronicas'
-        ? (artigo.campanha || 'Geral')
-        : artigo.subregiao;
-
-      return `
-        <article class="card-pergaminho" data-real-index="${indiceReal}">
-          <div>
-            <span class="tag-categoria">${artigo.categoria} • ${destaqueCard}</span>
-            <h3>
-              <a href="artigo.html?id=${artigo.id}" class="titulo-link">${artigo.titulo}</a>
-            </h3>
-            <p>${artigo.resumo}</p>
-          </div>
-          <div class="meta-artigo">
-            <a href="artigo.html?id=${artigo.id}" class="titulo-link">Ler completo →</a>
-          </div>
-        </article>
-      `;
+    // Última sessão: a crônica mais recente pela ordem de campanha e sessão
+    const cronicas = ordenarRegistros(todos.filter(a => a.categoria === 'cronicas'), 'cronicas');
+    const ultima = cronicas[cronicas.length - 1];
+    if (ultima) {
+      const bloco = document.getElementById('ultima');
+      const contexto = [rotuloDoRegistro(ultima, todos), ultima.campanha ? `da campanha ${ultima.campanha}` : '', ultima.data].filter(Boolean).join(' · ');
+      bloco.innerHTML = `
+        <h2>Última sessão</h2>
+        <h3>${escaparHTML(tituloSemNumeral(ultima.titulo))}</h3>
+        <p class="camp">${escaparHTML(contexto)}</p>
+        <p>${escaparHTML(ultima.resumo)}</p>
+        <a class="ler" href="artigo.html?id=${encodeURIComponent(ultima.id)}">Ler a crônica</a>`;
+      bloco.hidden = false;
     }
 
-    if (totalReais > 0) {
-      // 2. Monta trilha infinita: [clones do final] + [cards reais 0..N-1] + [clones do início]
-      const clonesInicio = ultimosDez
-        .slice(-qtdClones)
-        .map((art, i) => criarCardHTML(art, totalReais - qtdClones + i));
+    // Registros recentes: id é o instante de criação, então o maior id é o mais novo
+    const recentes = [...todos].sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 4);
+    document.getElementById('recentes').innerHTML = recentes.map(a => linhaDoIndice(a)).join('');
+    document.getElementById('todos').textContent = `Ver todos os ${todos.length} registros`;
 
-      const reaisHTML = ultimosDez
-        .map((art, i) => criarCardHTML(art, i));
+    // Atlas: só as regiões que já têm registro, com o selo de cada uma
+    const porRegiao = {};
+    todos.forEach(a => { porRegiao[a.subregiao] = (porRegiao[a.subregiao] || 0) + 1; });
+    document.getElementById('nota-atlas').textContent = `${REGIOES_DAGMAR.length} regiões, das Ilhas de Arvellian a Nodrenya. Estas já têm registros:`;
+    document.getElementById('regioes').innerHTML = Object.entries(porRegiao)
+      .sort((a, b) => b[1] - a[1])
+      .map(([regiao, n]) => `<li><a href="geografia.html?regiao=${encodeURIComponent(regiao)}"><span data-selo-regiao="${escaparHTML(regiao)}"></span>${escaparHTML(regiaoCurta(regiao))}<small>${n} ${n === 1 ? 'registro' : 'registros'}</small></a></li>`)
+      .join('');
 
-      const clonesFim = ultimosDez
-        .slice(0, qtdClones)
-        .map((art, i) => criarCardHTML(art, i));
+    // Outras seções: só a contagem, sem repetir o conteúdo delas aqui
+    const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+    document.getElementById('n-cronologia').textContent = `${plural(obterMarcosCronologia().length, 'marco', 'marcos')} em ${plural(obterErasCronologia().length, 'era', 'eras')}`;
+    document.getElementById('n-poderes').textContent = `${plural(DADOS_IMORTAIS.length, 'Imortal', 'Imortais')}, ${plural(DADOS_FACCOES.length, 'facção', 'facções')}`;
 
-      trilho.innerHTML = [...clonesInicio, ...reaisHTML, ...clonesFim].join('');
-
-      containerBolinhas.innerHTML = ultimosDez.map((_, index) => `
-        <button class="bolinha" data-index="${index}" aria-label="Ir para o item ${index + 1}"></button>
-      `).join('');
-    }
-
-    const cards = Array.from(trilho.children);
-    const bolinhas = Array.from(containerBolinhas.children);
-    let indiceTrilho = qtdClones;
-    let emTransicao = false;
-    let timeoutSalto = null;
-
-    function calcularDeslocamento(idx) {
-      const cardAlvo = cards[idx];
-      const centroViewport = viewport.offsetWidth / 2;
-      const centroCard = cardAlvo.offsetLeft + (cardAlvo.offsetWidth / 2);
-      return centroViewport - centroCard;
-    }
-
-    function atualizarDestaques(idxTrilho) {
-      const indiceReal = ((idxTrilho - qtdClones) % totalReais + totalReais) % totalReais;
-
-      cards.forEach((card, i) => {
-        card.classList.toggle('ativo', i === idxTrilho);
-      });
-
-      bolinhas.forEach((bolinha, i) => {
-        bolinha.classList.toggle('ativa', i === indiceReal);
-      });
-    }
-
-    // 3. Salto instantâneo e 100% invisível (congela trilho E scale/opacity dos cards durante o frame)
-    function posicionarSemAnimacao(idx) {
-      indiceTrilho = idx;
-      trilho.style.transition = 'none';
-      cards.forEach(c => { c.style.transition = 'none'; });
-
-      atualizarDestaques(indiceTrilho);
-      trilho.style.transform = `translateX(${calcularDeslocamento(indiceTrilho)}px)`;
-
-      // Força o navegador a aplicar o novo estado instantaneamente antes de devolver as animações
-      void trilho.offsetHeight;
-
-      requestAnimationFrame(() => {
-        trilho.style.transition = '';
-        cards.forEach(c => { c.style.transition = ''; });
-      });
-    }
-
-    // 4. Desliza suavemente até o próximo card
-    function irParaSlide(novoIndiceTrilho) {
-      if (totalReais === 0 || emTransicao) return;
-      emTransicao = true;
-      clearTimeout(timeoutSalto);
-
-      indiceTrilho = novoIndiceTrilho;
-      trilho.style.transition = '';
-      atualizarDestaques(indiceTrilho);
-      trilho.style.transform = `translateX(${calcularDeslocamento(indiceTrilho)}px)`;
-
-      // Sincronizado exatamente com os 600ms da transição do .carrossel-trilho
-      timeoutSalto = setTimeout(() => {
-        emTransicao = false;
-        if (indiceTrilho >= qtdClones + totalReais) {
-          posicionarSemAnimacao(indiceTrilho - totalReais);
-        } else if (indiceTrilho < qtdClones) {
-          posicionarSemAnimacao(indiceTrilho + totalReais);
-        }
-      }, 610);
-    }
-
-    // 5. Eventos das Setas
-    btnAvancar.addEventListener('click', () => {
-      irParaSlide(indiceTrilho + 1);
-      reiniciarTimer();
-    });
-
-    btnVoltar.addEventListener('click', () => {
-      irParaSlide(indiceTrilho - 1);
-      reiniciarTimer();
-    });
-
-    // 6. Evento de clique direto em qualquer bolinha
-    bolinhas.forEach((bolinha) => {
-      bolinha.addEventListener('click', () => {
-        const indexRealClicado = Number(bolinha.dataset.index);
-        clearTimeout(timeoutSalto);
-        emTransicao = false;
-        irParaSlide(qtdClones + indexRealClicado);
-        reiniciarTimer();
-      });
-    });
-
-    // 7. Giro automático contínuo
-    let timer = setInterval(() => {
-      irParaSlide(indiceTrilho + 1);
-    }, 2800);
-
-    function reiniciarTimer() {
-      clearInterval(timer);
-      timer = setInterval(() => {
-        irParaSlide(indiceTrilho + 1);
-      }, 2800);
-    }
-
-    // 8. Pausa quando o mouse está em cima da área do carrossel
-    areaCarrossel.addEventListener('mouseenter', () => clearInterval(timer));
-    areaCarrossel.addEventListener('mouseleave', () => reiniciarTimer());
-
-    // Recalcula o centro caso o usuário redimensione a janela do navegador
-    window.addEventListener('resize', () => {
-      clearTimeout(timeoutSalto);
-      emTransicao = false;
-      posicionarSemAnimacao(indiceTrilho);
-    });
-
-    // Inicia no 1º card real sem rebobinar
-    if (totalReais > 0) {
-      posicionarSemAnimacao(qtdClones);
-    }
+    aplicarSelos();
   </script>
 </body>
 </html>

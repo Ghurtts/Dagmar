@@ -4,362 +4,42 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Poderes de Dagmar | Dagmar</title>
+  <meta name="description" content="Os Imortais que moldaram Dagmar e as facções mortais que disputam seu destino.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Poderes de Dagmar | Dagmar">
+  <meta property="og:description" content="Os Imortais que moldaram Dagmar e as facções mortais que disputam seu destino.">
+  <meta property="og:url" content="https://ghurtts.github.io/Dagmar/poderes.html">
+  <meta property="og:image" content="https://ghurtts.github.io/Dagmar/img/og-dagmar.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    .abas-poderes {
-      display: flex;
-      justify-content: center;
-      gap: 1rem;
-      margin-bottom: 2rem;
-      flex-wrap: wrap;
-    }
-
-    .btn-aba-poder {
-      background: var(--bg-card);
-      color: var(--texto-principal);
-      border: 1px solid var(--borda);
-      padding: 0.85rem 1.8rem;
-      border-radius: 6px;
-      font-family: var(--fonte-titulo);
-      font-size: 1.05rem;
-      letter-spacing: 0.05em;
-      cursor: pointer;
-      transition: all 0.25s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .btn-aba-poder:hover {
-      border-color: var(--destaque);
-      transform: translateY(-2px);
-    }
-
-    .btn-aba-poder.ativo {
-      background: var(--destaque);
-      color: #fff;
-      border-color: var(--destaque);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-    }
-
-    .painel-subpagina {
-      display: none;
-    }
-
-    .painel-subpagina.ativo {
-      display: block;
-      animation: fadeInPoderes 0.3s ease;
-    }
-
-    @keyframes fadeInPoderes {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .barra-filtros-poderes {
-      background: var(--bg-card);
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      padding: 1.2rem;
-      margin-bottom: 2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-
-    .grupo-filtro-linha {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .rotulo-filtro {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--texto-suave);
-      font-weight: bold;
-      margin-right: 0.4rem;
-    }
-
-    .input-busca-poderes {
-      padding: 0.55rem 0.9rem;
-      border-radius: 4px;
-      border: 1px solid var(--borda);
-      background: var(--bg-principal);
-      color: var(--texto-principal);
-      font-size: 0.92rem;
-      min-width: 240px;
-      flex: 1;
-    }
-
-    .grid-poderes {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-      gap: 1.5rem;
-    }
-
-    /* Card de Imortal */
-    .card-imortal {
-      background: var(--bg-card);
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-
-    .card-imortal:hover {
-      transform: translateY(-4px);
-      border-color: var(--destaque);
-    }
-
-    .imortal-retrato-wrapper {
-      width: 100%;
-      height: 220px;
-      overflow: hidden;
-      background: var(--bg-secundario);
-      border-bottom: 1px solid var(--borda);
-      position: relative;
-    }
-
-    .imortal-retrato-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .imortal-cabecalho {
-      padding: 1.25rem 1.25rem 0.75rem 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-
-    .imortal-simbolo-box {
-      width: 58px;
-      height: 58px;
-      min-width: 58px;
-      border-radius: 50%;
-      border: 2px solid var(--destaque);
-      background: var(--bg-principal);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    }
-
-    .imortal-simbolo-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .imortal-simbolo-fallback {
-      font-size: 1.4rem;
-      color: var(--destaque);
-    }
-
-    .imortal-titulos h3 {
-      margin: 0 0 0.2rem 0;
-      font-size: 1.25rem;
-      color: var(--texto-titulo);
-    }
-
-    .imortal-epiteto {
-      font-size: 0.85rem;
-      font-style: italic;
-      color: var(--texto-suave);
-      margin: 0;
-    }
-
-    .imortal-corpo {
-      padding: 0.5rem 1.25rem 1.25rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-    }
-
-    .tags-lista {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .tag-dominio {
-      font-size: 0.75rem;
-      padding: 0.2rem 0.55rem;
-      border-radius: 4px;
-      background: rgba(201, 147, 59, 0.14);
-      border: 1px solid rgba(201, 147, 59, 0.35);
-      color: var(--texto-principal);
-    }
-
-    .bloco-doutrina {
-      font-size: 0.9rem;
-      line-height: 1.5;
-      margin: 0;
-    }
-
-    .bloco-doutrina strong {
-      color: var(--destaque);
-    }
-
-    /* Card de Facção */
-    .card-faccao {
-      background: var(--bg-card);
-      border: 1px solid var(--borda);
-      border-radius: 8px;
-      padding: 1.35rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
-      transition: transform 0.25s ease, border-color 0.25s ease;
-    }
-
-    .card-faccao:hover {
-      transform: translateY(-4px);
-      border-color: var(--destaque);
-    }
-
-    .faccao-topo {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      border-bottom: 1px solid var(--borda);
-      padding-bottom: 1rem;
-    }
-
-    .faccao-brasao {
-      width: 72px;
-      height: 72px;
-      min-width: 72px;
-      border-radius: 8px;
-      border: 1px solid var(--borda);
-      background: var(--bg-principal);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .faccao-brasao img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .faccao-brasao-fallback {
-      font-size: 1.8rem;
-    }
-
-    .faccao-lema {
-      font-size: 0.85rem;
-      font-style: italic;
-      color: var(--texto-suave);
-      margin: 0.25rem 0 0 0;
-    }
-
-    .faccao-meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
-      font-size: 0.85rem;
-      background: var(--bg-principal);
-      padding: 0.75rem;
-      border-radius: 6px;
-      border: 1px solid var(--borda);
-    }
-
-    .faccao-diplomacia {
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.85rem;
-      border-top: 1px dashed var(--borda);
-      padding-top: 0.75rem;
-    }
-
-    .card-rodape-link {
-      padding: 0.85rem 1.25rem;
-      border-top: 1px solid var(--borda);
-      background: rgba(0, 0, 0, 0.08);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.85rem;
-    }
-  </style>
+  <link rel="stylesheet" href="css/codice.css">
+  <link rel="stylesheet" href="css/leitura.css">
 </head>
 <body>
 
   <header id="header-principal" class="cabecalho-site"></header>
 
-  <main>
-    <section class="banner-interno">
-      <div class="container">
-        <h1>Poderes de Dagmar</h1>
-        <p>As divindades que moldaram o mundo e as forças mortais que disputam seu destino.</p>
-      </div>
-    </section>
-
-    <section class="secao">
-      <div class="container">
-
-        <!-- Navegação entre as duas subpáginas -->
-        <div class="abas-poderes" role="tablist">
-          <button type="button" class="btn-aba-poder ativo" id="tab-btn-imortais" data-aba="imortais">
-            ✨ Os Imortais
-          </button>
-          <button type="button" class="btn-aba-poder" id="tab-btn-faccoes" data-aba="faccoes">
-            🛡️ Facções
-          </button>
-        </div>
-
-        <!-- ===============================================================
-             SUBPÁGINA 1: OS IMORTAIS
-        =============================================================== -->
-        <div id="painel-imortais" class="painel-subpagina ativo">
-          <div class="barra-filtros-poderes">
-            <div class="grupo-filtro-linha">
-              <span class="rotulo-filtro">Raça de Origem:</span>
-              <div id="filtros-raca-imortais" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
-            </div>
-            <div class="grupo-filtro-linha">
-              <span class="rotulo-filtro">Buscar:</span>
-              <input type="text" id="busca-imortais" class="input-busca-poderes" placeholder="Filtrar por nome, epíteto, domínio ou região...">
-            </div>
-          </div>
-
-          <div id="grid-imortais" class="grid-poderes"></div>
-        </div>
-
-        <!-- ===============================================================
-             SUBPÁGINA 2: FACÇÕES
-        =============================================================== -->
-        <div id="painel-faccoes" class="painel-subpagina">
-          <div class="barra-filtros-poderes">
-            <div class="grupo-filtro-linha">
-              <span class="rotulo-filtro">Região de Atuação:</span>
-              <div id="filtros-regiao-faccoes" style="display:flex; flex-wrap:wrap; gap:0.4rem;"></div>
-            </div>
-            <div class="grupo-filtro-linha">
-              <span class="rotulo-filtro">Buscar:</span>
-              <input type="text" id="busca-faccoes" class="input-busca-poderes" placeholder="Filtrar por nome, tipo, sede ou liderança...">
-            </div>
-          </div>
-
-          <div id="grid-faccoes" class="grid-poderes"></div>
-        </div>
-
-      </div>
-    </section>
+  <main class="pagina">
+    <div class="moldura" aria-hidden="true"><svg class="c1"><use href="#orn-canto"/></svg><svg class="c2"><use href="#orn-canto"/></svg><svg class="c3"><use href="#orn-canto"/></svg><svg class="c4"><use href="#orn-canto"/></svg><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+    <div class="intro">
+      <h1>Poderes de Dagmar</h1>
+      <p>As divindades que moldaram o mundo e as forças mortais que disputam seu destino.</p>
+      <div class="filete-fino" aria-hidden="true"><svg><use href="#orn-losango"/></svg></div>
+    </div>
+    <div class="abas" role="tablist" aria-label="Poderes de Dagmar">
+      <button type="button" role="tab" id="aba-imortais" aria-controls="painel-imortais" data-aba="imortais">Os Imortais<small id="n-imortais"></small></button>
+      <button type="button" role="tab" id="aba-faccoes" aria-controls="painel-faccoes" data-aba="faccoes">Facções<small id="n-faccoes"></small></button>
+    </div>
+    <div class="colunas" role="tabpanel" id="painel-imortais" aria-labelledby="aba-imortais">
+      <div id="lista-imortais"></div>
+      <nav class="filtro" aria-labelledby="f-raca"><h2 id="f-raca">Por raça de origem</h2><ul id="filtro-raca"></ul></nav>
+    </div>
+    <div class="colunas" role="tabpanel" id="painel-faccoes" aria-labelledby="aba-faccoes" hidden>
+      <div id="lista-faccoes"></div>
+      <nav class="filtro" aria-labelledby="f-regiao"><h2 id="f-regiao">Por região de atuação</h2><ul id="filtro-regiao"></ul><a class="atlas" href="geografia.html">Ver as regiões no Atlas</a></nav>
+    </div>
   </main>
 
   <footer id="footer-principal" class="rodape-site"></footer>
@@ -367,247 +47,160 @@
   <script src="js/dados-geografia.js"></script>
   <script src="js/dados-lore.js"></script>
   <script src="js/dados-cronicas.js"></script>
-  <script src="js/dados-poderes.js"></script>
   <script src="js/dados.js"></script>
+  <script src="js/dados-mundo.js"></script>
+  <script src="js/dados-poderes.js"></script>
+  <script src="js/dados-cronologia.js"></script>
   <script src="js/layout.js"></script>
-
+  <script src="js/selos.js"></script>
+  <script src="js/indices.js"></script>
   <script>
-    const listaImortais = typeof DADOS_IMORTAIS !== 'undefined' ? DADOS_IMORTAIS : [];
-    const listaFaccoes = typeof DADOS_FACCOES !== 'undefined' ? DADOS_FACCOES : [];
+    const imortais = typeof DADOS_IMORTAIS !== 'undefined' ? DADOS_IMORTAIS : [];
+    const faccoes = typeof DADOS_FACCOES !== 'undefined' ? DADOS_FACCOES : [];
+    const artigos = new Map(obterTodosArtigos().map(a => [String(a.id), a]));
+    const REGIOES = ['Dagmar (Geral)', ...REGIOES_DAGMAR];
+    const e = escaparHTML;
+    const params = new URLSearchParams(location.search);
 
-    let racaSelecionada = 'todas';
-    let regiaoFaccaoSelecionada = 'todas';
+    // Imagem opcional: só caminho relativo ou http(s), como no formatador
+    const urlSegura = (url) => /^https?:\/\//i.test(url) || !/^[a-z][a-z0-9+.\-]*:/i.test(url);
+    const imagem = (src, alt, classe) => src && urlSegura(src) ? `<img class="${classe}" src="${e(src)}" alt="${e(alt)}" loading="lazy">` : '';
+    const retrato = (src, alt) => src && urlSegura(src)
+      ? `<figure class="figura retrato"><div class="quadro"><img src="${e(src)}" alt="${e(alt)}" loading="lazy">${'<svg aria-hidden="true"><use href="#orn-losango"/></svg>'.repeat(4)}</div></figure>` : '';
+    // Região conhecida ganha selo e link para o Atlas; texto livre fica como está
+    const lugar = (r) => !r ? '' : REGIOES.includes(r)
+      ? `<span class="lugar"><span data-selo-regiao="${e(r)}"></span>${r === 'Dagmar (Geral)' ? 'Dagmar (todo o continente)' : `<a href="geografia.html?regiao=${encodeURIComponent(r)}">${e(r)}</a>`}</span>`
+      : e(r);
+    const campo = (rotulo, valor) => valor ? `<div><dt>${rotulo}</dt><dd>${valor}</dd></div>` : '';
+    const leitura = (id, texto) => {
+      if (!id) return '';
+      const a = artigos.get(String(id));
+      return a ? `<a class="ler" href="artigo.html?id=${encodeURIComponent(a.id)}">${texto}</a>` : '<p class="sem-registro">Registro ainda não escrito</p>';
+    };
+    const FECHO = '<div class="filete" aria-hidden="true"><svg><use href="#orn-fecho"/></svg></div>';
 
-    // -----------------------------------------------------------------
-    // Alternância de Subpáginas (com suporte a ?aba=imortais | ?aba=faccoes)
-    // -----------------------------------------------------------------
-    function ativarAba(nomeAba) {
-      const abaValida = nomeAba === 'faccoes' ? 'faccoes' : 'imortais';
-
-      document.getElementById('tab-btn-imortais').classList.toggle('ativo', abaValida === 'imortais');
-      document.getElementById('tab-btn-faccoes').classList.toggle('ativo', abaValida === 'faccoes');
-
-      document.getElementById('painel-imortais').classList.toggle('ativo', abaValida === 'imortais');
-      document.getElementById('painel-faccoes').classList.toggle('ativo', abaValida === 'faccoes');
-
-      const url = new URL(window.location);
-      url.searchParams.set('aba', abaValida);
-      window.history.replaceState({}, '', url);
+    function verbeteImortal(im) {
+      return `<article class="verbete" id="${e(im.id)}" aria-labelledby="t-${e(im.id)}">
+        <header class="cabeca-verbete">
+          ${imagem(im.simbolo, `Símbolo sagrado de ${im.nome}`, 'emblema')}
+          <div>
+            <h2 id="t-${e(im.id)}">${e(im.nome)}</h2>
+            ${im.epiteto ? `<p class="epiteto">${e(im.epiteto)}</p>` : ''}
+          </div>
+        </header>
+        ${retrato(im.imagem, `Retrato de ${im.nome}`)}
+        <dl class="ficha-verbete">
+          ${campo('Raça de origem', e(im.raca))}
+          ${campo('Domínios', e((im.dominios || []).join(', ')))}
+          ${campo('Culto principal', lugar(im.regiaoCulto))}
+          ${campo('Situação', e(im.status))}
+        </dl>
+        <div class="texto">
+          ${im.editos ? `<h3>Éditos</h3><p>${e(im.editos)}</p>` : ''}
+          ${im.anatemas ? `<h3>Anátemas</h3><p>${e(im.anatemas)}</p>` : ''}
+        </div>
+        ${leitura(im.artigoId, 'Ler o mito completo')}
+      </article>`;
     }
 
-    document.getElementById('tab-btn-imortais').addEventListener('click', () => ativarAba('imortais'));
-    document.getElementById('tab-btn-faccoes').addEventListener('click', () => ativarAba('faccoes'));
+    function verbeteFaccao(f) {
+      const regioes = Array.isArray(f.regioes) ? f.regioes : [];
+      return `<article class="verbete" id="${e(f.id)}" aria-labelledby="t-${e(f.id)}">
+        <header class="cabeca-verbete">
+          ${imagem(f.brasao, `Brasão de ${f.nome}`, 'emblema')}
+          <div>
+            <h2 id="t-${e(f.id)}">${e(f.nome)}</h2>
+            ${f.tipo ? `<p class="epiteto">${e(f.tipo)}</p>` : ''}
+          </div>
+        </header>
+        ${f.lema ? `<blockquote class="lema"><p>${e(f.lema)}</p></blockquote>` : ''}
+        <dl class="ficha-verbete">
+          ${campo(regioes.length > 1 ? 'Regiões' : 'Região', regioes.map(lugar).join(''))}
+          ${campo('Sede', e(f.sede))}
+          ${campo('Liderança', e(f.lideranca))}
+          ${campo('Situação', e(f.status))}
+          ${campo('Aliados', e(f.aliados))}
+          ${campo('Rivais', e(f.rivais))}
+        </dl>
+        ${f.objetivos ? `<div class="texto"><h3>Objetivos</h3><p>${e(f.objetivos)}</p></div>` : ''}
+        ${leitura(f.artigoId, 'Ler o dossiê completo')}
+      </article>`;
+    }
 
-    // -----------------------------------------------------------------
-    // Renderização: OS IMORTAIS
-    // -----------------------------------------------------------------
-    function montarFiltrosRaca() {
-      const container = document.getElementById('filtros-raca-imortais');
-      const racasUnicas = [...new Set(listaImortais.map(i => (i.raca || '').trim()).filter(Boolean))].sort();
-      const opcoes = ['todas', ...racasUnicas];
-
-      container.innerHTML = opcoes.map(r => `
-        <button type="button" class="btn-filtro ${r === racaSelecionada ? 'ativo' : ''}" data-raca="${r}">
-          ${r === 'todas' ? 'Todas as Raças' : r}
-        </button>
-      `).join('');
-
-      container.querySelectorAll('.btn-filtro').forEach(btn => {
-        btn.addEventListener('click', () => {
-          racaSelecionada = btn.dataset.raca;
-          montarFiltrosRaca();
-          renderizarImortais();
-        });
+    // Uma lista com filtro de um campo, no padrão dos índices (aria-pressed, contagem, ?filtro= na URL)
+    function montar({ itens, listaId, filtroId, chave, valores, nome, todas, verbete, vazio, vazioFiltro }) {
+      const lista = document.getElementById(listaId);
+      const ul = document.getElementById(filtroId);
+      const contagem = {};
+      itens.forEach(i => valores(i).forEach(v => { contagem[v] = (contagem[v] || 0) + 1; }));
+      let atual = contagem[params.get(chave)] ? params.get(chave) : null;
+      // filtro só aparece quando separa alguma coisa
+      ul.closest('nav').hidden = Object.keys(contagem).length < 2;
+      ul.innerHTML = [[null, todas, itens.length], ...Object.keys(contagem).sort((a, b) => a.localeCompare(b, 'pt')).map(v => [v, nome(v), contagem[v]])]
+        .map(([v, n, c]) => `<li><button type="button" data-valor="${e(v ?? '')}" aria-pressed="${v === atual}">${e(n)}<small>${c}</small></button></li>`).join('');
+      const desenhar = () => {
+        const visiveis = itens.filter(i => !atual || valores(i).includes(atual));
+        lista.innerHTML = visiveis.length
+          ? visiveis.map(verbete).join(FECHO) + '<svg class="vinheta" aria-hidden="true"><use href="#orn-vinheta"/></svg>'
+          : `<p class="vazio">${itens.length ? vazioFiltro : vazio}</p>`;
+        aplicarSelos(lista);
+      };
+      ul.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn) return;
+        atual = btn.dataset.valor || null;
+        ul.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
+        const url = new URL(location.href);
+        atual ? url.searchParams.set(chave, atual) : url.searchParams.delete(chave);
+        url.hash = '';
+        history.replaceState(null, '', url);
+        desenhar();
       });
+      desenhar();
     }
 
-    function renderizarImortais() {
-      const grid = document.getElementById('grid-imortais');
-      const termo = (document.getElementById('busca-imortais').value || '').toLowerCase().trim();
+    montar({
+      itens: imortais, listaId: 'lista-imortais', filtroId: 'filtro-raca', chave: 'raca',
+      valores: i => (i.raca || '').trim() ? [i.raca.trim()] : [], nome: v => v, todas: 'Todas as raças', verbete: verbeteImortal,
+      vazio: 'Nenhum Imortal foi registrado ainda. Quando o guardião escrever o primeiro, ele aparece aqui.',
+      vazioFiltro: 'Nenhum Imortal desta raça.'
+    });
+    montar({
+      itens: faccoes, listaId: 'lista-faccoes', filtroId: 'filtro-regiao', chave: 'regiao',
+      valores: f => Array.isArray(f.regioes) ? f.regioes.filter(Boolean) : [], nome: regiaoCurta, todas: 'Todas as regiões', verbete: verbeteFaccao,
+      vazio: 'Nenhuma facção foi registrada ainda. Quando o guardião escrever a primeira, ela aparece aqui.',
+      vazioFiltro: 'Nenhuma facção atua nesta região.'
+    });
+    document.getElementById('n-imortais').textContent = imortais.length;
+    document.getElementById('n-faccoes').textContent = faccoes.length;
 
-      const filtrados = listaImortais.filter(im => {
-        const bateRaca = racaSelecionada === 'todas' || (im.raca || '').trim() === racaSelecionada;
-        const textoGeral = [
-          im.nome,
-          im.epiteto,
-          im.raca,
-          im.regiaoCulto,
-          im.status,
-          ...(im.dominios || [])
-        ].join(' ').toLowerCase();
-        const bateTexto = !termo || textoGeral.includes(termo);
-        return bateRaca && bateTexto;
+    // Abas: ?aba=imortais|faccoes; setas trocam de aba (padrão de tablist)
+    const abas = [...document.querySelectorAll('[role=tab]')];
+    function ativar(nome, foco) {
+      const aba = nome === 'faccoes' ? 'faccoes' : 'imortais';
+      abas.forEach(b => {
+        const sim = b.dataset.aba === aba;
+        b.setAttribute('aria-selected', sim);
+        b.tabIndex = sim ? 0 : -1;
+        document.getElementById(b.getAttribute('aria-controls')).hidden = !sim;
+        if (sim && foco) b.focus();
       });
-
-      if (filtrados.length === 0) {
-        grid.innerHTML = `<p>Nenhum Imortal encontrado com os filtros atuais.</p>`;
-        return;
-      }
-
-      grid.innerHTML = filtrados.map(im => {
-        const retratoHtml = im.imagem
-          ? `<div class="imortal-retrato-wrapper"><img src="${im.imagem}" alt="${im.nome}" loading="lazy"></div>`
-          : '';
-
-        const simboloHtml = im.simbolo
-          ? `<img src="${im.simbolo}" alt="Símbolo de ${im.nome}" loading="lazy">`
-          : `<span class="imortal-simbolo-fallback">✦</span>`;
-
-        const dominiosHtml = (im.dominios || []).length > 0
-          ? `<div class="tags-lista">${im.dominios.map(d => `<span class="tag-dominio">${d}</span>`).join('')}</div>`
-          : '';
-
-        const linkArtigoHtml = im.artigoId
-          ? `<a href="artigo.html?id=${im.artigoId}" class="titulo-link">📖 Ler mito completo →</a>`
-          : `<span style="color: var(--texto-suave); font-size: 0.8rem;">${im.status || ''}</span>`;
-
-        return `
-          <article class="card-imortal">
-            <div>
-              ${retratoHtml}
-              <div class="imortal-cabecalho">
-                <div class="imortal-simbolo-box" title="Símbolo Sagrado">
-                  ${simboloHtml}
-                </div>
-                <div class="imortal-titulos">
-                  <span class="tag-categoria" style="margin-bottom:0.25rem; display:inline-block;">Raça: ${im.raca || 'Desconhecida'}</span>
-                  <h3>${im.nome}</h3>
-                  ${im.epiteto ? `<p class="imortal-epiteto">${im.epiteto}</p>` : ''}
-                </div>
-              </div>
-
-              <div class="imortal-corpo">
-                ${dominiosHtml}
-                ${im.editos ? `<p class="bloco-doutrina"><strong>Éditos:</strong> ${im.editos}</p>` : ''}
-                ${im.anatemas ? `<p class="bloco-doutrina"><strong>Anátemas:</strong> ${im.anatemas}</p>` : ''}
-                ${im.regiaoCulto ? `<p class="bloco-doutrina"><strong>Culto Principal:</strong> ${im.regiaoCulto}</p>` : ''}
-              </div>
-            </div>
-
-            <div class="card-rodape-link">
-              <span style="color: var(--texto-suave); font-size: 0.8rem;">${im.artigoId ? (im.status || '') : ''}</span>
-              ${linkArtigoHtml}
-            </div>
-          </article>
-        `;
-      }).join('');
+      const url = new URL(location.href);
+      url.searchParams.set('aba', aba);
+      history.replaceState(null, '', url);
     }
-
-    // -----------------------------------------------------------------
-    // Renderização: FACÇÕES
-    // -----------------------------------------------------------------
-    function montarFiltrosRegiaoFaccoes() {
-      const container = document.getElementById('filtros-regiao-faccoes');
-      const todasRegioes = listaFaccoes.flatMap(f => Array.isArray(f.regioes) ? f.regioes : []);
-      const regioesUnicas = [...new Set(todasRegioes.filter(Boolean))].sort();
-      const opcoes = ['todas', ...regioesUnicas];
-
-      container.innerHTML = opcoes.map(reg => `
-        <button type="button" class="btn-filtro ${reg === regiaoFaccaoSelecionada ? 'ativo' : ''}" data-regiao="${reg}">
-          ${reg === 'todas' ? 'Todas as Regiões' : reg}
-        </button>
-      `).join('');
-
-      container.querySelectorAll('.btn-filtro').forEach(btn => {
-        btn.addEventListener('click', () => {
-          regiaoFaccaoSelecionada = btn.dataset.regiao;
-          montarFiltrosRegiaoFaccoes();
-          renderizarFaccoes();
-        });
-      });
-    }
-
-    function renderizarFaccoes() {
-      const grid = document.getElementById('grid-faccoes');
-      const termo = (document.getElementById('busca-faccoes').value || '').toLowerCase().trim();
-
-      const filtradas = listaFaccoes.filter(fac => {
-        const regioes = Array.isArray(fac.regioes) ? fac.regioes : [];
-        const bateRegiao = regiaoFaccaoSelecionada === 'todas' || regioes.includes(regiaoFaccaoSelecionada);
-        const textoGeral = [
-          fac.nome,
-          fac.lema,
-          fac.tipo,
-          fac.sede,
-          fac.lideranca,
-          fac.status,
-          ...regioes
-        ].join(' ').toLowerCase();
-        const bateTexto = !termo || textoGeral.includes(termo);
-        return bateRegiao && bateTexto;
-      });
-
-      if (filtradas.length === 0) {
-        grid.innerHTML = `<p>Nenhuma facção encontrada com os filtros atuais.</p>`;
-        return;
-      }
-
-      grid.innerHTML = filtradas.map(fac => {
-        const brasaoHtml = fac.brasao
-          ? `<img src="${fac.brasao}" alt="Brasão de ${fac.nome}" loading="lazy">`
-          : `<span class="faccao-brasao-fallback">🛡️</span>`;
-
-        const regioesTags = (Array.isArray(fac.regioes) ? fac.regioes : []).map(r =>
-          `<span class="tag-categoria">${r}</span>`
-        ).join(' ');
-
-        const linkArtigoHtml = fac.artigoId
-          ? `<a href="artigo.html?id=${fac.artigoId}" class="titulo-link">📖 Ler dossiê completo →</a>`
-          : `<span></span>`;
-
-        return `
-          <article class="card-faccao">
-            <div style="display:flex; flex-direction:column; gap:0.9rem;">
-              <div class="faccao-topo">
-                <div class="faccao-brasao">
-                  ${brasaoHtml}
-                </div>
-                <div>
-                  <span style="font-size:0.78rem; text-transform:uppercase; color:var(--destaque); letter-spacing:0.05em;">${fac.tipo || 'Organização'}</span>
-                  <h3 style="margin:0.15rem 0 0 0;">${fac.nome}</h3>
-                  ${fac.lema ? `<p class="faccao-lema">"${fac.lema}"</p>` : ''}
-                </div>
-              </div>
-
-              <div class="tags-lista">
-                ${regioesTags}
-              </div>
-
-              <div class="faccao-meta-grid">
-                <div><strong>Sede:</strong><br>${fac.sede || 'Desconhecida'}</div>
-                <div><strong>Liderança:</strong><br>${fac.lideranca || 'Desconhecida'}</div>
-              </div>
-
-              ${fac.objetivos ? `<p class="bloco-doutrina">${fac.objetivos}</p>` : ''}
-
-              ${(fac.aliados || fac.rivais) ? `
-                <div class="faccao-diplomacia">
-                  ${fac.aliados ? `<div><strong>🤝 Aliados:</strong> ${fac.aliados}</div>` : ''}
-                  ${fac.rivais ? `<div><strong>⚔️ Rivais:</strong> ${fac.rivais}</div>` : ''}
-                </div>
-              ` : ''}
-            </div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--borda); padding-top:0.75rem; font-size:0.85rem;">
-              <span style="color:var(--texto-suave);">${fac.status || ''}</span>
-              ${linkArtigoHtml}
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    // Eventos de busca
-    document.getElementById('busca-imortais').addEventListener('input', renderizarImortais);
-    document.getElementById('busca-faccoes').addEventListener('input', renderizarFaccoes);
-
-    // Inicialização
-    const paramsUrl = new URLSearchParams(window.location.search);
-    ativarAba(paramsUrl.get('aba') || 'imortais');
-    montarFiltrosRaca();
-    renderizarImortais();
-    montarFiltrosRegiaoFaccoes();
-    renderizarFaccoes();
+    abas.forEach(b => b.addEventListener('click', () => ativar(b.dataset.aba)));
+    document.querySelector('.abas').addEventListener('keydown', (ev) => {
+      const i = abas.indexOf(document.activeElement);
+      if (i < 0 || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(ev.key)) return;
+      ev.preventDefault();
+      const j = ev.key === 'Home' ? 0 : ev.key === 'End' ? abas.length - 1 : (i + (ev.key === 'ArrowRight' ? 1 : -1) + abas.length) % abas.length;
+      ativar(abas[j].dataset.aba, true);
+    });
+    // Link da busca (poderes.html?aba=…#id): abre a aba de quem tem o id e rola até ele
+    const alvo = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    ativar(alvo ? (alvo.closest('[role=tabpanel]').id === 'painel-faccoes' ? 'faccoes' : 'imortais') : params.get('aba'));
+    if (alvo) alvo.scrollIntoView();
   </script>
 </body>
 </html>
