@@ -26,7 +26,9 @@
       border-radius: 8px;
       padding: 24px;
       width: 100%;
-      max-width: 460px;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
       box-shadow: 0 12px 32px rgba(0,0,0,0.45);
     }
     .modal-cartografo-box h3 {
@@ -47,6 +49,60 @@
     }
     .painel-cartografo-ativo.escondido {
       display: none;
+    }
+    .lista-gerenciador-pinos {
+      background-color: var(--pergaminho-card);
+      border-bottom: 1px solid var(--borda-sepia);
+      padding: 14px 16px;
+    }
+    .lista-gerenciador-pinos.escondido {
+      display: none;
+    }
+    .grade-pinos-cartografo {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 10px;
+      max-height: 260px;
+      overflow-y: auto;
+      margin-top: 10px;
+      padding-right: 4px;
+    }
+    .item-pino-cartografo {
+      background-color: var(--pergaminho-fundo);
+      border: 1px solid var(--borda-sepia);
+      border-radius: 6px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .acoes-popup-cartografo {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--borda-sepia);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn-popup-mini {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+      border-radius: 4px;
+      border: 1px solid var(--borda-sepia);
+      background: var(--pergaminho-escuro);
+      color: var(--tinta-principal);
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .btn-popup-mini:hover {
+      border-color: var(--carmesim);
+      color: var(--carmesim);
+    }
+    .btn-popup-mini.excluir:hover {
+      background: var(--carmesim);
+      color: #fff;
     }
     /* Força o cursor de mira quando a régua estiver ativa, sobrepondo a mãozinha do Leaflet */
     #mapa-interativo.modo-regua-cursor,
@@ -100,10 +156,13 @@
           <!-- Faixa exibida apenas quando o Modo Cartógrafo está desbloqueado -->
           <div id="painel-cartografo" class="painel-cartografo-ativo escondido">
             <div>
-              <span>🖋️ <strong>Modo Cartógrafo Ativo:</strong> Clique em qualquer ponto do mapa para cravar um novo pino.</span>
+              <span>🖋️ <strong>Modo Cartógrafo Ativo:</strong> Clique no mapa para criar, <strong>arraste</strong> um pino para mover ou clique nele para editar/excluir.</span>
               <div id="status-pinos-gh" style="margin-top: 4px; font-weight: 600;"></div>
             </div>
             <div class="grupo-controle-atlas">
+              <button type="button" id="btn-toggle-lista-pinos" class="btn-regua-atlas">
+                📋 Gerenciar Pinos
+              </button>
               <button type="button" id="btn-publicar-pinos-gh" class="btn-regua-atlas" style="background: #1f6feb; color: #fff; border-color: #1f6feb;">
                 🚀 Publicar no GitHub
               </button>
@@ -111,9 +170,18 @@
                 ⬇️ Baixar dados-mapa.js
               </button>
               <button type="button" id="btn-limpar-pinos-locais" class="btn-regua-atlas">
-                🗑️ Limpar Pinos Locais
+                ↩️ Desfazer Alterações Locais
               </button>
             </div>
+          </div>
+
+          <!-- Lista pesquisável de todos os pinos para editar/excluir facilmente -->
+          <div id="painel-lista-pinos" class="lista-gerenciador-pinos escondido">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;">
+              <strong style="font-size: 0.92rem;">📍 Marcadores Cadastrados no Atlas</strong>
+              <input type="search" id="filtro-pinos-cartografo" placeholder="Filtrar pino por nome ou mapa..." style="padding: 6px 10px; border: 1px solid var(--borda-sepia); border-radius: 5px; background: var(--pergaminho-fundo); color: var(--tinta-principal); min-width: 220px;">
+            </div>
+            <div id="grade-pinos-cartografo" class="grade-pinos-cartografo"></div>
           </div>
 
           <div id="mapa-interativo"></div>
@@ -136,13 +204,15 @@
     </section>
   </main>
 
-  <!-- Modal Visual para Criar Pino sem VS Code -->
+  <!-- Modal Visual para Criar ou Editar Pino -->
   <div id="modal-novo-pino" class="modal-cartografo-overlay escondido">
     <div class="modal-cartografo-box">
-      <h3>Cravar Novo Marcador</h3>
+      <h3 id="modal-pino-titulo">Cravar Novo Marcador</h3>
       <p id="modal-pino-coords-texto" style="font-size: 0.85rem; color: var(--tinta-suave); margin-bottom: 14px;"></p>
 
       <form id="form-novo-pino">
+        <input type="hidden" id="pino-editando-id" value="">
+
         <div class="campo-grimorio">
           <label for="pino-nome">Nome do Local *</label>
           <input type="text" id="pino-nome" required placeholder="Ex: Forte Cinzento">
@@ -156,6 +226,17 @@
             <option value="ruina">💀 Ruína ou Masmorra</option>
             <option value="regiao">🧭 Região ou Território</option>
           </select>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="campo-grimorio">
+            <label for="pino-coord-y">Coordenada Y *</label>
+            <input type="number" id="pino-coord-y" required>
+          </div>
+          <div class="campo-grimorio">
+            <label for="pino-coord-x">Coordenada X *</label>
+            <input type="number" id="pino-coord-x" required>
+          </div>
         </div>
 
         <div class="campo-grimorio">
@@ -175,9 +256,14 @@
           <textarea id="pino-descricao" rows="2" required placeholder="Ex: Antiga fortaleza que guarda a passagem leste."></textarea>
         </div>
 
-        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px;">
-          <button type="button" id="btn-cancelar-pino" class="btn-regua-atlas">Cancelar</button>
-          <button type="submit" class="btn-regua-atlas ativo">Salvar Marcador</button>
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px;">
+          <button type="button" id="btn-excluir-pino-modal" class="btn-regua-atlas escondido" style="border-color: var(--carmesim); color: var(--carmesim);">
+            🗑️ Excluir Pino
+          </button>
+          <div style="display: flex; gap: 10px; margin-left: auto;">
+            <button type="button" id="btn-cancelar-pino" class="btn-regua-atlas">Cancelar</button>
+            <button type="submit" id="btn-salvar-pino-modal" class="btn-regua-atlas ativo">Salvar Marcador</button>
+          </div>
         </div>
       </form>
     </div>
@@ -199,7 +285,7 @@
     const LARGURA_PADRAO = 8000;
     const ALTURA_PADRAO = 12000;
     const IMAGEM_MAPA_GERAL = "img/mapa-dagmar.webp";
-    const SENHA_CARTOGRAFO = "dagmar2026"; // Unificada com a Escrivaninha
+    const SENHA_CARTOGRAFO = "dagmar2026";
 
     const GITHUB_OWNER = "Ghurtts";
     const GITHUB_REPO = "Dagmar";
@@ -263,8 +349,93 @@
     let gruposAtuais = [];
     let marcadoresInstanciados = {};
     let regiaoAtualNoMapa = 'todas';
+    let modoCartografoAtivo = false;
 
     const selectIrParaPino = document.getElementById('select-ir-para-pino');
+    const textoCoord = document.getElementById('coord-clicada');
+
+    // =========================================================================
+    // GERENCIAMENTO LOCAL DE ALTERAÇÕES (CRIAR, EDITAR, ARRASTAR, EXCLUIR)
+    // =========================================================================
+    function lerEstadoLocalMapa() {
+      const editados = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
+      const excluidos = JSON.parse(localStorage.getItem("dagmar_marcadores_excluidos")) || [];
+      return { editados, excluidos };
+    }
+
+    function obterPinosConsolidados() {
+      if (typeof obterTodosMarcadoresMapa === "function") {
+        return obterTodosMarcadoresMapa();
+      }
+      const { editados, excluidos } = lerEstadoLocalMapa();
+      const setExcluidos = new Set(excluidos);
+      const mapEditados = new Map(editados.map(p => [p.id, p]));
+      const base = (typeof marcadoresIniciaisMapa !== "undefined" ? marcadoresIniciaisMapa : [])
+        .filter(p => !setExcluidos.has(p.id))
+        .map(p => mapEditados.get(p.id) || p);
+      const idsBase = new Set((typeof marcadoresIniciaisMapa !== "undefined" ? marcadoresIniciaisMapa : []).map(p => p.id));
+      const novos = editados.filter(p => !idsBase.has(p.id) && !setExcluidos.has(p.id));
+      return [...base, ...novos];
+    }
+
+    function salvarOuAtualizarPinoLocal(pinoObj) {
+      const { editados, excluidos } = lerEstadoLocalMapa();
+      const idx = editados.findIndex(p => p.id === pinoObj.id);
+      if (idx >= 0) {
+        editados[idx] = pinoObj;
+      } else {
+        editados.push(pinoObj);
+      }
+      const excluidosAtualizados = excluidos.filter(id => id !== pinoObj.id);
+      localStorage.setItem("dagmar_marcadores_mapa", JSON.stringify(editados));
+      localStorage.setItem("dagmar_marcadores_excluidos", JSON.stringify(excluidosAtualizados));
+    }
+
+    function excluirPinoPorId(id) {
+      const alvo = obterPinosConsolidados().find(p => p.id === id);
+      if (!alvo) return;
+      if (!confirm(`Deseja excluir o marcador "${alvo.nome}"?`)) return;
+
+      const { editados, excluidos } = lerEstadoLocalMapa();
+      const editadosRestantes = editados.filter(p => p.id !== id);
+      if (!excluidos.includes(id)) {
+        excluidos.push(id);
+      }
+
+      localStorage.setItem("dagmar_marcadores_mapa", JSON.stringify(editadosRestantes));
+      localStorage.setItem("dagmar_marcadores_excluidos", JSON.stringify(excluidos));
+
+      modalNovoPino.classList.add('escondido');
+      montarMapaDaRegiao(regiaoAtualNoMapa, true);
+      renderizarListaCartografo();
+    }
+
+    function montarPopupHTML(local) {
+      const linkArtigo = local.artigoId
+        ? `<a href="artigo.html?id=${local.artigoId}" class="titulo-link" style="font-weight:bold; font-size:0.85rem;">Abrir registro completo →</a>`
+        : '';
+
+      const controlesCartografo = modoCartografoAtivo
+        ? `
+          <div style="font-size: 0.76rem; color: var(--tinta-suave); margin-top: 6px;">
+            📍 [${local.coords[0]}, ${local.coords[1]}] • Mapa: ${local.regiaoMapa === 'todas' ? 'Geral' : local.regiaoMapa}
+          </div>
+          <div class="acoes-popup-cartografo">
+            <button type="button" class="btn-popup-mini" onclick="abrirModalEditarPino(${local.id})">✏️ Editar</button>
+            <button type="button" class="btn-popup-mini excluir" onclick="excluirPinoPorId(${local.id})">🗑️ Excluir</button>
+          </div>
+        `
+        : '';
+
+      return `
+        <div class="popup-dagmar">
+          <h4>${local.nome}</h4>
+          <p>${local.descricao}</p>
+          ${linkArtigo}
+          ${controlesCartografo}
+        </div>
+      `;
+    }
 
     function montarMapaDaRegiao(regiaoChave, manterZoom = false) {
       regiaoAtualNoMapa = regiaoChave;
@@ -290,7 +461,7 @@
       };
       gruposAtuais = Object.values(grupos);
 
-      const todosPinos = obterTodosMarcadoresMapa().filter(
+      const todosPinos = obterPinosConsolidados().filter(
         pino => (pino.regiaoMapa || 'todas') === regiaoChave
       );
 
@@ -298,21 +469,27 @@
 
       todosPinos.forEach((local, idx) => {
         const destino = grupos[local.tipo] || grupos.regiao;
-        const marcador = L.marker(local.coords, { icon: criarIconeDagmar(local.tipo) }).addTo(destino);
+        const marcador = L.marker(local.coords, {
+          icon: criarIconeDagmar(local.tipo),
+          draggable: modoCartografoAtivo
+        }).addTo(destino);
 
-        const linkArtigo = local.artigoId
-          ? `<a href="artigo.html?id=${local.artigoId}" class="titulo-link" style="font-weight:bold; font-size:0.85rem;">Abrir registro completo →</a>`
-          : '';
+        marcador.bindPopup(() => montarPopupHTML(local));
 
-        marcador.bindPopup(`
-          <div class="popup-dagmar">
-            <h4>${local.nome}</h4>
-            <p>${local.descricao}</p>
-            ${linkArtigo}
-          </div>
-        `);
+        // Atualiza posição automaticamente ao arrastar no Modo Cartógrafo
+        marcador.on('dragend', (ev) => {
+          const pos = ev.target.getLatLng();
+          const novasCoords = [Math.round(pos.lat), Math.round(pos.lng)];
+          local.coords = novasCoords;
+          salvarOuAtualizarPinoLocal(local);
 
-        marcadoresInstanciados[idx] = { marcador, coords: local.coords };
+          textoCoord.innerText = `Pino "${local.nome}" movido para [${novasCoords[0]}, ${novasCoords[1]}]`;
+          marcador.setPopupContent(montarPopupHTML(local));
+          marcador.openPopup();
+          renderizarListaCartografo();
+        });
+
+        marcadoresInstanciados[idx] = { marcador, coords: local.coords, id: local.id };
         const cfg = configTipos[local.tipo] || configTipos.regiao;
         selectIrParaPino.innerHTML += `<option value="${idx}">${cfg.simbolo} ${local.nome}</option>`;
       });
@@ -357,15 +534,19 @@
     legenda.addTo(mapa);
 
     // =========================================================================
-    // 4. MODO CARTÓGRAFO VISUAL (CRIAR PINOS + PUBLICAÇÃO DIRETA NO GITHUB)
+    // 4. MODO CARTÓGRAFO VISUAL (CRIAR, EDITAR, ARRASTAR, EXCLUIR E PUBLICAR)
     // =========================================================================
-    let modoCartografoAtivo = false;
-    let coordsPendentes = null;
-
     const btnModoCartografo = document.getElementById('btn-modo-cartografo');
     const painelCartografo = document.getElementById('painel-cartografo');
+    const painelListaPinos = document.getElementById('painel-lista-pinos');
+    const gradePinosCartografo = document.getElementById('grade-pinos-cartografo');
+    const filtroPinosCartografo = document.getElementById('filtro-pinos-cartografo');
+
     const modalNovoPino = document.getElementById('modal-novo-pino');
     const formNovoPino = document.getElementById('form-novo-pino');
+    const inputPinoEditandoId = document.getElementById('pino-editando-id');
+    const modalPinoTitulo = document.getElementById('modal-pino-titulo');
+    const btnExcluirPinoModal = document.getElementById('btn-excluir-pino-modal');
 
     const selectRegiaoModal = document.getElementById('pino-regiao-mapa');
     selectRegiaoModal.innerHTML = `<option value="todas">Continente de Dagmar (Mapa Geral)</option>` +
@@ -393,52 +574,148 @@
         btnModoCartografo.classList.add('ativo');
         btnModoCartografo.innerText = "🗝️ Sair do Cartógrafo";
         painelCartografo.classList.remove('escondido');
+        renderizarListaCartografo();
+        montarMapaDaRegiao(regiaoAtualNoMapa, true);
       } else {
         modoCartografoAtivo = false;
         btnModoCartografo.classList.remove('ativo');
         btnModoCartografo.innerText = "🗝️ Modo Cartógrafo";
         painelCartografo.classList.add('escondido');
+        painelListaPinos.classList.add('escondido');
+        montarMapaDaRegiao(regiaoAtualNoMapa, true);
       }
     });
 
+    document.getElementById('btn-toggle-lista-pinos').addEventListener('click', () => {
+      painelListaPinos.classList.toggle('escondido');
+      if (!painelListaPinos.classList.contains('escondido')) {
+        renderizarListaCartografo();
+      }
+    });
+
+    filtroPinosCartografo.addEventListener('input', renderizarListaCartografo);
+
+    function focarPinoNoAtlas(pinoId) {
+      const alvo = obterPinosConsolidados().find(p => p.id === pinoId);
+      if (!alvo) return;
+
+      const mapaDestino = alvo.regiaoMapa || 'todas';
+      if (regiaoAtualNoMapa !== mapaDestino) {
+        carregarGeografia(mapaDestino);
+      }
+
+      setTimeout(() => {
+        mapa.flyTo(alvo.coords, 0, { duration: 1.0 });
+        const encontrado = Object.values(marcadoresInstanciados).find(m => m.id === pinoId);
+        if (encontrado) {
+          setTimeout(() => encontrado.marcador.openPopup(), 1050);
+        }
+      }, 150);
+    }
+
+    function renderizarListaCartografo() {
+      const termo = (filtroPinosCartografo.value || '').trim().toLowerCase();
+      const todos = obterPinosConsolidados();
+      const filtrados = termo
+        ? todos.filter(p =>
+            p.nome.toLowerCase().includes(termo) ||
+            (p.regiaoMapa || 'todas').toLowerCase().includes(termo) ||
+            (p.descricao || '').toLowerCase().includes(termo)
+          )
+        : todos;
+
+      if (filtrados.length === 0) {
+        gradePinosCartografo.innerHTML = `<p style="font-size: 0.85rem; color: var(--tinta-suave);">Nenhum marcador encontrado.</p>`;
+        return;
+      }
+
+      gradePinosCartografo.innerHTML = filtrados.map(pino => {
+        const cfg = configTipos[pino.tipo] || configTipos.regiao;
+        const nomeMapa = pino.regiaoMapa === 'todas' ? 'Mapa Geral' : pino.regiaoMapa;
+        return `
+          <div class="item-pino-cartografo">
+            <div style="min-width: 0;">
+              <strong style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                ${cfg.simbolo} ${pino.nome}
+              </strong>
+              <small style="color: var(--tinta-suave);">
+                ${nomeMapa} • [${pino.coords[0]}, ${pino.coords[1]}]
+              </small>
+            </div>
+            <div style="display: flex; gap: 4px; flex-shrink: 0;">
+              <button type="button" class="btn-popup-mini" title="Ir até o pino" onclick="focarPinoNoAtlas(${pino.id})">🎯</button>
+              <button type="button" class="btn-popup-mini" title="Editar pino" onclick="abrirModalEditarPino(${pino.id})">✏️</button>
+              <button type="button" class="btn-popup-mini excluir" title="Excluir pino" onclick="excluirPinoPorId(${pino.id})">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function abrirModalNovoPino(y, x) {
-      coordsPendentes = [y, x];
+      inputPinoEditandoId.value = '';
+      modalPinoTitulo.innerText = "Cravar Novo Marcador";
       document.getElementById('modal-pino-coords-texto').innerText = `Coordenadas selecionadas: [${y}, ${x}]`;
       formNovoPino.reset();
+      document.getElementById('pino-coord-y').value = y;
+      document.getElementById('pino-coord-x').value = x;
       selectRegiaoModal.value = regiaoAtualNoMapa;
+      btnExcluirPinoModal.classList.add('escondido');
+      modalNovoPino.classList.remove('escondido');
+    }
+
+    function abrirModalEditarPino(id) {
+      const pino = obterPinosConsolidados().find(p => p.id === id);
+      if (!pino) return;
+
+      inputPinoEditandoId.value = pino.id;
+      modalPinoTitulo.innerText = `Editar Marcador: ${pino.nome}`;
+      document.getElementById('modal-pino-coords-texto').innerText = `Editando pino ID ${pino.id}`;
+      document.getElementById('pino-nome').value = pino.nome || '';
+      document.getElementById('pino-tipo').value = pino.tipo || 'regiao';
+      document.getElementById('pino-coord-y').value = pino.coords[0];
+      document.getElementById('pino-coord-x').value = pino.coords[1];
+      selectRegiaoModal.value = pino.regiaoMapa || 'todas';
+      selectArtigoModal.value = pino.artigoId ? String(pino.artigoId) : '';
+      document.getElementById('pino-descricao').value = pino.descricao || '';
+
+      btnExcluirPinoModal.classList.remove('escondido');
+      btnExcluirPinoModal.onclick = () => excluirPinoPorId(pino.id);
       modalNovoPino.classList.remove('escondido');
     }
 
     document.getElementById('btn-cancelar-pino').addEventListener('click', () => {
       modalNovoPino.classList.add('escondido');
-      coordsPendentes = null;
+      inputPinoEditandoId.value = '';
     });
 
     formNovoPino.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!coordsPendentes) return;
-
+      const idExistente = inputPinoEditandoId.value ? Number(inputPinoEditandoId.value) : null;
+      const y = Math.round(Number(document.getElementById('pino-coord-y').value));
+      const x = Math.round(Number(document.getElementById('pino-coord-x').value));
       const artigoVal = document.getElementById('pino-artigo').value;
-      const novoPino = {
-        id: Date.now(),
+
+      const pinoSalvo = {
+        id: idExistente || Date.now(),
         regiaoMapa: selectRegiaoModal.value,
         nome: document.getElementById('pino-nome').value.trim(),
         tipo: document.getElementById('pino-tipo').value,
-        coords: coordsPendentes,
+        coords: [y, x],
         descricao: document.getElementById('pino-descricao').value.trim(),
         artigoId: artigoVal ? Number(artigoVal) : null
       };
 
-      const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
-      salvosLocais.push(novoPino);
-      localStorage.setItem("dagmar_marcadores_mapa", JSON.stringify(salvosLocais));
+      salvarOuAtualizarPinoLocal(pinoSalvo);
 
       modalNovoPino.classList.add('escondido');
+      inputPinoEditandoId.value = '';
       montarMapaDaRegiao(regiaoAtualNoMapa, true);
+      renderizarListaCartografo();
     });
 
     function gerarConteudoDadosMapaJs() {
-      const todosPinos = obterTodosMarcadoresMapa();
+      const todosPinos = obterPinosConsolidados();
       return `// =========================================================================
 // BASE OFICIAL DE MARCADORES DO ATLAS DE DAGMAR
 // =========================================================================
@@ -446,7 +723,17 @@ const marcadoresIniciaisMapa = ${JSON.stringify(todosPinos, null, 2)};
 
 function obterTodosMarcadoresMapa() {
   const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
-  return [...marcadoresIniciaisMapa, ...salvosLocais];
+  const excluidos = new Set(JSON.parse(localStorage.getItem("dagmar_marcadores_excluidos")) || []);
+  const mapEditados = new Map(salvosLocais.map(p => [p.id, p]));
+
+  const baseConsolidada = marcadoresIniciaisMapa
+    .filter(p => !excluidos.has(p.id))
+    .map(p => mapEditados.get(p.id) || p);
+
+  const idsBase = new Set(marcadoresIniciaisMapa.map(p => p.id));
+  const novosLocais = salvosLocais.filter(p => !idsBase.has(p.id) && !excluidos.has(p.id));
+
+  return [...baseConsolidada, ...novosLocais];
 }
 `;
     }
@@ -463,9 +750,10 @@ function obterTodosMarcadoresMapa() {
       }
 
       statusEl.style.color = "var(--tinta-principal)";
-      statusEl.innerText = "⏳ Enviando marcadores do mapa para js/dados-mapa.js...";
+      statusEl.innerText = "⏳ Enviando marcadores atualizados para js/dados-mapa.js...";
 
       try {
+        const consolidadoAntesDoEnvio = obterPinosConsolidados();
         const conteudoArquivo = gerarConteudoDadosMapaJs();
         const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/js/dados-mapa.js`;
         const headers = {
@@ -497,9 +785,15 @@ function obterTodosMarcadoresMapa() {
           throw new Error(err.message || "Falha ao enviar pinos para o GitHub.");
         }
 
+        // Atualiza array em memória e limpa pendências locais
+        marcadoresIniciaisMapa.length = 0;
+        marcadoresIniciaisMapa.push(...consolidadoAntesDoEnvio);
         localStorage.removeItem("dagmar_marcadores_mapa");
+        localStorage.removeItem("dagmar_marcadores_excluidos");
+
         statusEl.style.color = "#2ea043";
-        statusEl.innerText = "✅ Todos os pinos foram publicados oficialmente no GitHub! O mapa atualiza em ~45 segundos.";
+        statusEl.innerText = "✅ Todos os pinos (criações, edições e exclusões) foram publicados no GitHub! O mapa atualiza em ~45s.";
+        renderizarListaCartografo();
       } catch (err) {
         statusEl.style.color = "var(--carmesim)";
         statusEl.innerText = `❌ Erro: ${err.message}`;
@@ -526,14 +820,17 @@ function obterTodosMarcadoresMapa() {
     });
 
     document.getElementById('btn-limpar-pinos-locais').addEventListener('click', () => {
-      const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
-      if (salvosLocais.length === 0) {
-        alert("Não há pinos temporários salvos localmente.");
+      const { editados, excluidos } = lerEstadoLocalMapa();
+      const totalAlteracoes = editados.length + excluidos.length;
+      if (totalAlteracoes === 0) {
+        alert("Não há alterações locais pendentes no navegador.");
         return;
       }
-      if (confirm(`Deseja remover os ${salvosLocais.length} pinos locais do navegador? (Publique no GitHub antes se quiser mantê-los no site oficial)`)) {
+      if (confirm(`Deseja desfazer as ${totalAlteracoes} alterações locais não publicadas (criações, edições e exclusões) e voltar ao estado oficial do GitHub?`)) {
         localStorage.removeItem("dagmar_marcadores_mapa");
+        localStorage.removeItem("dagmar_marcadores_excluidos");
         montarMapaDaRegiao(regiaoAtualNoMapa, true);
+        renderizarListaCartografo();
       }
     });
 
@@ -547,7 +844,6 @@ function obterTodosMarcadoresMapa() {
     const btnAlternarRegua = document.getElementById('btn-alternar-regua');
     const btnLimparRegua = document.getElementById('btn-limpar-regua');
     const statusFerramenta = document.getElementById('status-ferramenta-mapa');
-    const textoCoord = document.getElementById('coord-clicada');
     const divMapa = document.getElementById('mapa-interativo');
 
     function limparTracadoRegua() {
@@ -609,9 +905,10 @@ function obterTodosMarcadoresMapa() {
           btnModoCartografo.classList.remove('ativo');
           btnModoCartografo.innerText = "🗝️ Modo Cartógrafo";
           painelCartografo.classList.add('escondido');
+          painelListaPinos.classList.add('escondido');
+          montarMapaDaRegiao(regiaoAtualNoMapa, true);
         }
 
-        // Desativa o arrasto do Leaflet para que o clique nunca vire "mãozinha"
         mapa.dragging.disable();
         btnAlternarRegua.innerText = "📏 Régua Ativa (Clique no mapa)";
         statusFerramenta.innerHTML = "Clique nos pontos da rota para medir (use a rodinha do mouse para zoom ou desative a régua para arrastar).";
@@ -627,11 +924,8 @@ function obterTodosMarcadoresMapa() {
 
     btnLimparRegua.addEventListener('click', limparTracadoRegua);
 
-    // Captura imediata ao pressionar o botão esquerdo do mouse/toque quando a régua está ligada
     divMapa.addEventListener('pointerdown', (e) => {
       if (!modoReguaAtivo || e.button !== 0) return;
-
-      // Ignora cliques nos botões de zoom (+/-) ou legenda do Leaflet
       if (e.target.closest('.leaflet-control')) return;
 
       const rect = divMapa.getBoundingClientRect();
