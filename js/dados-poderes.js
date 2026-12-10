@@ -7,18 +7,18 @@
 const DADOS_IMORTAIS = [
   {
     "id": "imortal-1796914605511",
-    "nome": "Karsis",
-    "epiteto": "Senhor do Fogo e da Luz",
+    "nome": "Karsis, o Senhor do Sol Ardente",
+    "epiteto": "O Sol Inabalável, Chama da Pureza",
     "raca": "Humano",
     "imagem": "img/poderes/karsis-imagem-mxhojel0.webp",
     "simbolo": "img/poderes/karsis-simbolo-mxhojtyf.webp",
     "dominios": [
+      "Sol",
       "Fogo",
-      "Luz",
-      "Verdade"
+      "Fervor e Poder"
     ],
-    "editos": "Este é um teste",
-    "anatemas": "Este também é um teste",
+    "editos": "Buscar a luz e a pureza em todas as ações e pensamentos. Defender a vida e a santidade da luz contra todas as formas de corrupção e trevas. Honrar o sol como fonte primordial de vida e energia, vivendo em harmonia com sua claridade.",
+    "anatemas": "Abraçar as trevas e a corrupção ou buscar extinguir a luz solar. Desafiar a autoridade da chama sagrada ou enfraquecer sua influência sobre o mundo. Desprezar o ciclo natural da vida ou buscar prolongar a existência além do seu tempo por meios antinaturais, como a não-vida.",
     "status": "Culto Oficial & Amplamente Venerado",
     "regiaoCulto": "Dagmar (Geral)",
     "artigoId": ""
