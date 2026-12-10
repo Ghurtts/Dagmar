@@ -250,7 +250,10 @@ body.modo-foco .folio { grid-template-columns: minmax(0, var(--medida)); padding
 .carta-poder:hover { background: rgba(109, 26, 18, .05); }
 .carta-topo { display: flex; align-items: center; gap: 16px; }
 .carta-topo h2 { font-size: 28px; line-height: 1.12; margin: 0; }
-.carta-resumo { font-size: 17.5px; line-height: 1.6; color: var(--tinta); margin: 14px 0 18px; }
+.carta-ficha { margin: 16px 0 18px; border-top: 1px solid var(--linha); font-size: 16.5px; line-height: 1.45; }
+.carta-ficha div { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--linha); }
+.carta-ficha dt { font: 600 14.5px/1.45 var(--f-rotulo); color: var(--tinta-2); }
+.carta-ficha dd { margin: 0; color: var(--tinta); }
 .carta-rodape { display: flex; justify-content: flex-start; margin-top: auto; }
 .carta-rodape .btn { min-height: 44px; font-size: 16px; padding: 8px 18px; }
 
@@ -336,6 +339,7 @@ body.modo-foco .folio { grid-template-columns: minmax(0, var(--medida)); padding
   .grade-poderes { grid-template-columns: minmax(0, 1fr); }
   .carta-poder { padding: 18px 18px; }
   .carta-topo { align-items: flex-start; }
+  .carta-ficha div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .dialogo-poder { padding: 20px 18px; }
   .dialogo-poder-topo { flex-wrap: wrap; }
   .ficha-verbete div { grid-template-columns: minmax(0, 1fr); gap: 0; }
