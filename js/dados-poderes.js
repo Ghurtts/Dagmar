@@ -43,6 +43,26 @@ const DADOS_IMORTAIS = [
     "status": "Culto Oficial & Amplamente Venerado",
     "regiaoCulto": "Dagmar (Geral)",
     "artigoId": ""
+  },
+  {
+    "id": "imortal-1796928586772",
+    "nome": "Alenia",
+    "epiteto": "Soberana das Areias Eternas",
+    "raca": "Humano",
+    "imagem": "img/poderes/alenia-imagem-mxhwvh9v.webp",
+    "simbolo": "img/poderes/alenia-simbolo-mxhwvt90.webp",
+    "dominios": [
+      "Destino",
+      "Pó",
+      "Tempo",
+      "Decadência"
+    ],
+    "resumo": "Alenia é a Imortal responsável por controlar a passagem do tempo e regular os seus acontecimentos, bem como deixar que os grãos do destino fluam constantemente, permitindo assim que o mundo passe por suas infinitas Eras. Ela reflete em si a inevitabilidade do tempo, que consome tudo e todas as coisas que estejam em seu caminho, desde os impérios grandiosos até os mais ínfimos grãos de areia. Alenia é serena e paciente, refletindo a natureza implacável do tempo. Ela cuida para que todas as coisas, vivas ou não, sejam consumidas em seu devido momento, regimentando assim cada momento da história, desde o nascimento até o inevitável fim.\n\nO plano onde Alenia habita é chamado de Chronosia, um plano vasto e desértico, tomado e dominado por extensões infinitas de areia dourada e ruínas antigas do passado cobertas pelo pó do tempo.",
+    "editos": "Aceite a passagem do tempo como uma parte inevitável da existência. Reconheça a importância do destino e da decadência na vida de todas as coisas. Busque compreender e respeitar os ciclos naturais do universo.",
+    "anatemas": "Tente deter ou manipular o fluxo do tempo em benefício próprio. Despreze a importância do destino ou da decadência na vida das pessoas. Desafie a ordem natural do universo e os ciclos do tempo.",
+    "status": "Culto Oficial & Amplamente Venerado",
+    "regiaoCulto": "Eshen",
+    "artigoId": ""
   }
 ];
 
