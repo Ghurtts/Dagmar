@@ -235,28 +235,34 @@ body.modo-foco .folio { grid-template-columns: minmax(0, var(--medida)); padding
 .abas + .colunas { margin-top: 30px; }
 .colunas[hidden] { display: none; }
 
-/* Verbete: entrada de códice. Nome em gótica, epíteto em itálico, ficha em duas colunas, doutrina no corpo de leitura */
-.verbete { max-width: var(--medida); scroll-margin-top: 20px; }
+/* Verbete: entrada de códice. Retrato emoldurado à esquerda (220px) e ficha + doutrina à direita */
+.verbete { max-width: 100%; scroll-margin-top: 20px; }
 .verbete + .filete { margin: 34px 0; }
-.cabeca-verbete { display: flex; align-items: center; gap: 18px; }
-.cabeca-verbete h2 { margin: 0; }
-.emblema { flex: none; width: 76px; height: 76px; object-fit: contain; }
-.epiteto { font: italic 18px/1.4 var(--f-rotulo); color: var(--tinta-2); margin-top: 4px; }
-.verbete .retrato { max-width: 420px; }
-.verbete .lema { margin: 16px 0 4px; font-size: 18.5px; line-height: 1.5; }
-.ficha-verbete { margin: 18px 0 6px; border-top: 1.6px solid var(--tinta-2); border-bottom: 1px solid var(--tinta-2); }
-.ficha-verbete div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 8px 0; }
+.cabeca-verbete { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.cabeca-verbete h2 { margin: 0; font-size: 32px; line-height: 1.1; }
+.emblema { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.epiteto { font: italic 17.5px/1.35 var(--f-rotulo); color: var(--tinta-2); margin-top: 2px; }
+.corpo-verbete { display: block; }
+.verbete.com-retrato .corpo-verbete { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.coluna-retrato .retrato { margin: 0; max-width: 100%; }
+.coluna-retrato .retrato img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.coluna-dados { min-width: 0; }
+.verbete .lema { margin: 0 0 14px; font-size: 18px; line-height: 1.5; }
+.ficha-verbete { margin: 0 0 14px; border-top: 1.6px solid var(--tinta-2); border-bottom: 1px solid var(--tinta-2); }
+.ficha-verbete div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; padding: 6px 0; }
 .ficha-verbete div + div { border-top: 1px solid var(--linha); }
-.ficha-verbete dt { font: 600 15.5px/1.5 var(--f-rotulo); color: var(--tinta-2); }
-.ficha-verbete dd { font-size: 17.5px; line-height: 1.5; }
-.lugar { display: inline-flex; align-items: center; gap: 8px; margin-right: 18px; }
-.lugar > span { display: block; width: 32px; flex: none; }
+.ficha-verbete dt { font: 600 15px/1.45 var(--f-rotulo); color: var(--tinta-2); }
+.ficha-verbete dd { font-size: 17px; line-height: 1.45; }
+.lugar { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; }
+.lugar > span { display: block; width: 28px; flex: none; }
 .lugar .selo-cera { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 1.5px rgba(30, 14, 6, .45)); }
 .lugar a { display: inline-flex; align-items: center; min-height: 36px; }
-.verbete .texto h3 { margin: 20px 0 4px; }
-.verbete .texto p { font-size: 17.5px; }
+.verbete .texto { max-width: var(--medida); }
+.verbete .texto h3 { margin: 14px 0 4px; font-size: 20px; }
+.verbete .texto h3:first-child { margin-top: 4px; }
+.verbete .texto p { font-size: 17px; line-height: 1.58; }
 .verbete .ler { margin-top: 12px; }
-.verbete .sem-registro { margin-top: 14px; }
+.verbete .sem-registro { margin-top: 12px; }
 
 /* ---------- Home: outras seções do arquivo ---------- */
 .secoes { list-style: none; margin-top: 18px; border-top: 1px solid var(--linha); }
@@ -310,9 +316,11 @@ body.modo-foco .folio { grid-template-columns: minmax(0, var(--medida)); padding
 
   .abas { gap: 0 24px; margin-top: 22px; }
   .abas button { font-size: 20px; }
+  .verbete.com-retrato .corpo-verbete { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .coluna-retrato .retrato { max-width: 240px; }
   .ficha-verbete div { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .cabeca-verbete { align-items: flex-start; }
-  .emblema { width: 56px; height: 56px; }
+  .emblema { width: 48px; height: 48px; }
 
   .perdida { margin: 36px auto 48px; padding: 0 14px; }
   .rasgada { padding: 56px 22px 60px; }
