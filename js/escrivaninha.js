@@ -704,12 +704,13 @@ const slugId = (t) => slug(t).replace(/-+$/, "");
 const TIPOS_PODER = {
   imortal: {
     secao: "imortal", nome: "Imortal", artigo: "o", plural: "Imortais publicados", dados: DADOS_IMORTAIS,
-    ordem: ["nome", "epiteto", "raca", "imagem", "simbolo", "dominios", "editos", "anatemas", "status", "regiaoCulto", "artigoId"],
+    ordem: ["nome", "epiteto", "raca", "imagem", "simbolo", "dominios", "resumo", "editos", "anatemas", "status", "regiaoCulto", "artigoId"],
     campos: [
       { k: "nome", rotulo: "Nome", obrig: true, metade: true },
       { k: "raca", rotulo: "Raça de origem", obrig: true, metade: true, sugestoes: () => DADOS_IMORTAIS.map(i => i.raca) },
       { k: "epiteto", rotulo: "Epíteto", ajuda: "Ex.: O Primeiro Ferreiro · Guardião da Chama Eterna" },
       { k: "dominios", rotulo: "Domínios", lista: true, ajuda: "Separados por vírgula: Fogo, Forja, Juramentos" },
+      { k: "resumo", rotulo: "Resumo", tipo: "textarea", ajuda: "Descrição geral, personalidade e plano de existência do Imortal" },
       { k: "editos", rotulo: "Éditos", tipo: "textarea" },
       { k: "anatemas", rotulo: "Anátemas", tipo: "textarea" },
       { k: "status", rotulo: "Situação do culto", metade: true, sugestoes: () => DADOS_IMORTAIS.map(i => i.status) },
