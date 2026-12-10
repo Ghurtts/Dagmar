@@ -92,14 +92,16 @@
       return a ? `<a class="ler" href="artigo.html?id=${encodeURIComponent(a.id)}">${texto}</a>` : '<p class="sem-registro">Registro ainda não escrito</p>';
     };
 
-    const resumir = (texto, limite = 190) => {
-      const limpo = String(texto || '').trim();
-      if (!limpo) return '';
-      return limpo.length > limite ? limpo.slice(0, limite - 3).trim() + '...' : limpo;
-    };
+    const nomeRegiaoCartao = (r) => !r ? '' : (r === 'Dagmar (Geral)' ? 'Todo o continente' : r);
 
     function cartaoImortal(im) {
-      const textoResumo = im.resumo || im.editos || '';
+      const dominios = Array.isArray(im.dominios) ? im.dominios.filter(Boolean).join(', ') : '';
+      const linhas = [
+        campo('Raça de origem', e(im.raca)),
+        campo('Domínios', e(dominios)),
+        campo('Culto principal', e(nomeRegiaoCartao(im.regiaoCulto))),
+        campo('Situação', e(im.status))
+      ].filter(Boolean).join('');
       return `<article class="carta-poder" id="${e(im.id)}" aria-labelledby="t-${e(im.id)}">
         <div class="carta-topo">
           ${imagem(im.simbolo, `Símbolo sagrado de ${im.nome}`, 'emblema')}
@@ -108,7 +110,7 @@
             ${im.epiteto ? `<p class="epiteto">${e(im.epiteto)}</p>` : ''}
           </div>
         </div>
-        ${textoResumo ? `<p class="carta-resumo">${e(resumir(textoResumo))}</p>` : ''}
+        ${linhas ? `<dl class="carta-ficha">${linhas}</dl>` : ''}
         <div class="carta-rodape">
           <button type="button" class="btn">Ver detalhes</button>
         </div>
@@ -116,7 +118,13 @@
     }
 
     function cartaoFaccao(f) {
-      const textoResumo = f.resumo || f.objetivos || '';
+      const regioes = Array.isArray(f.regioes) ? f.regioes.filter(Boolean).map(nomeRegiaoCartao).join(', ') : '';
+      const linhas = [
+        campo(Array.isArray(f.regioes) && f.regioes.length > 1 ? 'Regiões' : 'Região', e(regioes)),
+        campo('Sede', e(f.sede)),
+        campo('Liderança', e(f.lideranca)),
+        campo('Situação', e(f.status))
+      ].filter(Boolean).join('');
       return `<article class="carta-poder" id="${e(f.id)}" aria-labelledby="t-${e(f.id)}">
         <div class="carta-topo">
           ${imagem(f.brasao, `Brasão de ${f.nome}`, 'emblema')}
@@ -125,7 +133,7 @@
             ${f.tipo ? `<p class="epiteto">${e(f.tipo)}</p>` : ''}
           </div>
         </div>
-        ${textoResumo ? `<p class="carta-resumo">${e(resumir(textoResumo))}</p>` : ''}
+        ${linhas ? `<dl class="carta-ficha">${linhas}</dl>` : ''}
         <div class="carta-rodape">
           <button type="button" class="btn">Ver detalhes</button>
         </div>
