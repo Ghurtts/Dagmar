@@ -8,8 +8,8 @@ const marcadoresIniciaisMapa = [
     "nome": "Nodrenya",
     "tipo": "regiao",
     "coords": [
-      4072,
-      2664
+      1100,
+      650
     ],
     "descricao": "Fronteira norte vigiada pelas antigas torres.",
     "artigoId": 1
@@ -18,25 +18,25 @@ const marcadoresIniciaisMapa = [
     "id": 2,
     "regiaoMapa": "todas",
     "nome": "Ustrya",
-    "tipo": "regiao",
+    "tipo": "cidade",
     "coords": [
-      8608,
-      4224
+      700,
+      1050
     ],
     "descricao": "Cidades muradas e rotas mercantes centrais.",
-    "artigoId": null
+    "artigoId": 2
   },
   {
     "id": 3,
     "regiaoMapa": "todas",
     "nome": "Ethugar",
-    "tipo": "regiao",
+    "tipo": "ruina",
     "coords": [
-      6560,
-      4268
+      420,
+      1450
     ],
     "descricao": "Terras marcadas pela queda da Primeira Aliança.",
-    "artigoId": null
+    "artigoId": 3
   },
   {
     "id": 4,
@@ -44,8 +44,8 @@ const marcadoresIniciaisMapa = [
     "nome": "Torre Atalaia",
     "tipo": "fortaleza",
     "coords": [
-      4983,
-      3012
+      1220,
+      740
     ],
     "descricao": "Posto avançado onde ocorreu o cerco na Sessão 01.",
     "artigoId": 4
@@ -78,8 +78,15 @@ const marcadoresIniciaisMapa = [
 
 function obterTodosMarcadoresMapa() {
   const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
-  // editados neste navegador substituem o oficial de mesmo id; marcos apagados ficam com removido: true até publicar
-  const porId = new Map(marcadoresIniciaisMapa.map((p) => [p.id, p]));
-  salvosLocais.forEach((p) => porId.set(p.id, p));
-  return [...porId.values()].filter((p) => !p.removido);
+  const excluidos = new Set(JSON.parse(localStorage.getItem("dagmar_marcadores_excluidos")) || []);
+  const mapEditados = new Map(salvosLocais.map(p => [p.id, p]));
+
+  const baseConsolidada = marcadoresIniciaisMapa
+    .filter(p => !excluidos.has(p.id))
+    .map(p => mapEditados.get(p.id) || p);
+
+  const idsBase = new Set(marcadoresIniciaisMapa.map(p => p.id));
+  const novosLocais = salvosLocais.filter(p => !idsBase.has(p.id) && !excluidos.has(p.id));
+
+  return [...baseConsolidada, ...novosLocais];
 }

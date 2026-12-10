@@ -25,7 +25,7 @@ const artigosLore = [
   },
   {
     "id": 1796816197925,
-    "titulo": "A Ascensão do Dragão",
+    "titulo": "A Ascenção do Dragão",
     "categoria": "lore",
     "subregiao": "Dagmar (Geral)",
     "campanha": "Geral",

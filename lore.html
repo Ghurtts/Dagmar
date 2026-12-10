@@ -4,38 +4,29 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lore & História | Dagmar</title>
-  <meta name="description" content="Atlas interativo, história, facções e crônicas de campanha do universo de Dagmar.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Lore & História | Dagmar">
-  <meta property="og:description" content="Explore os mapas interativos, reinos antigos e registros das campanhas de Dagmar.">
-  <meta property="og:url" content="https://ghurtts.github.io/Dagmar/lore.html">
-  <meta property="og:image" content="https://ghurtts.github.io/Dagmar/img/og-dagmar.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/codice.css">
-  <link rel="stylesheet" href="css/leitura.css">
 </head>
 <body>
 
   <header id="header-principal" class="cabecalho-site"></header>
 
-  <main class="pagina">
-    <div class="moldura" aria-hidden="true"><svg class="c1"><use href="#orn-canto"/></svg><svg class="c2"><use href="#orn-canto"/></svg><svg class="c3"><use href="#orn-canto"/></svg><svg class="c4"><use href="#orn-canto"/></svg><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
-    <div class="intro">
-      <h1>Lore &amp; História</h1>
-      <p>Eras antigas, facções, panteões e lendas de Dagmar, em ordem cronológica: cada capítulo é um ponto da história do mundo.</p>
-      <div class="filete-fino" aria-hidden="true"><svg><use href="#orn-losango"/></svg></div>
-    </div>
-    <div class="colunas">
-      <div id="lista"></div>
-      <nav class="filtro" aria-labelledby="titulo-filtro">
-        <h2 id="titulo-filtro">Por região</h2>
-        <ul id="filtro-regioes"></ul>
-        <a class="atlas" href="geografia.html">Ver as regiões no Atlas</a>
-      </nav>
-    </div>
+  <main>
+    <section class="banner-interno">
+      <div class="container">
+        <h1>Lore & História</h1>
+        <p>Eras antigas, facções, panteões, lendas e os povos que habitam Dagmar.</p>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <div class="barra-controles-lore">
+          <div class="filtros-regiao" id="botoes-filtro-lore" style="margin-bottom: 0; justify-content: flex-start;"></div>
+        </div>
+
+        <div id="lista-lore" class="grid-cards"></div>
+      </div>
+    </section>
   </main>
 
   <footer id="footer-principal" class="rodape-site"></footer>
@@ -44,55 +35,66 @@
   <script src="js/dados-lore.js"></script>
   <script src="js/dados-cronicas.js"></script>
   <script src="js/dados.js"></script>
-  <script src="js/dados-mundo.js"></script>
-  <script src="js/dados-poderes.js"></script>
-  <script src="js/dados-cronologia.js"></script>
   <script src="js/layout.js"></script>
-  <script src="js/selos.js"></script>
-  <script src="js/indices.js"></script>
   <script>
-    const todos = obterTodosArtigos();
-    const registros = ordenarRegistros(todos.filter(a => a.categoria === 'lore'), 'lore');
-    const lista = document.getElementById('lista');
-    const VAZIO = 'Nenhum capítulo de lore registrado para esta região ainda.';
-    // Lore: agrupada por Era, na ordem da história; cada registro é um Capítulo
-    const chaveDoGrupo = (a) => nomeDaEra(a.data);
-    const extraDoGrupo = () => '';
-    const rotuloDoItem = (a) => [rotuloDoRegistro(a, todos), a.sessao && a.sessao !== 'Registro' ? a.sessao : ''].filter(Boolean).join(' · ');
+    const containerBotoesLore = document.getElementById('botoes-filtro-lore');
+    const listaLore = document.getElementById('lista-lore');
 
-    // Filtro por região: só regiões que têm registro aqui; ?regiao= abre já filtrado
-    const contagem = {};
-    registros.forEach(a => { contagem[a.subregiao] = (contagem[a.subregiao] || 0) + 1; });
-    let regiaoAtual = new URLSearchParams(location.search).get('regiao');
-    if (!contagem[regiaoAtual]) regiaoAtual = null;
-    const filtro = document.getElementById('filtro-regioes');
-    filtro.innerHTML = [[null, 'Todas as regiões', registros.length], ...Object.entries(contagem).map(([r, n]) => [r, regiaoCurta(r), n])]
-      .map(([r, nome, n]) => `<li><button type="button" data-regiao="${escaparHTML(r ?? '')}" aria-pressed="${r === regiaoAtual}">${escaparHTML(nome)}<small>${n}</small></button></li>`)
-      .join('');
-    filtro.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      regiaoAtual = btn.dataset.regiao || null;
-      filtro.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
-      history.replaceState(null, '', regiaoAtual ? `?regiao=${encodeURIComponent(regiaoAtual)}` : location.pathname);
-      desenhar();
-    });
-
-    function desenhar() {
-      const visiveis = registros.filter(a => !regiaoAtual || a.subregiao === regiaoAtual);
-      const grupos = new Map();
-      visiveis.forEach(a => { const g = chaveDoGrupo(a); if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(a); });
-      lista.innerHTML = visiveis.length === 0
-        ? `<p class="vazio">${VAZIO}</p>`
-        : [...grupos].map(([grupo, itens]) => `
-          <section class="grupo">
-            <h2>${escaparHTML(grupo)}</h2>
-            ${extraDoGrupo(itens)}
-            <ol class="indice">${itens.map(a => linhaDoIndice(a, { rotulo: rotuloDoItem(a), num: '' })).join('')}</ol>
-          </section>`).join('');
-      aplicarSelos(lista);
+    function obterArtigosLore() {
+      return obterTodosArtigos().filter(art => art.categoria === 'lore');
     }
-    desenhar();
+
+    function montarBotoesFiltroLore() {
+      const artigos = obterArtigosLore();
+      const regioesPresentes = [...new Set(artigos.map(art => art.subregiao).filter(Boolean))];
+      const opcoes = ['todas', ...regioesPresentes];
+
+      containerBotoesLore.innerHTML = opcoes.map(reg => `
+        <button type="button" class="btn-filtro ${reg === 'todas' ? 'ativo' : ''}" data-regiao="${reg}">
+          ${reg === 'todas' ? 'Todos os Registros' : reg}
+        </button>
+      `).join('');
+
+      containerBotoesLore.querySelectorAll('.btn-filtro').forEach(btn => {
+        btn.addEventListener('click', () => {
+          carregarLore(btn.dataset.regiao);
+        });
+      });
+    }
+
+    function carregarLore(regiaoSelecionada = 'todas') {
+      containerBotoesLore.querySelectorAll('.btn-filtro').forEach(btn => {
+        btn.classList.toggle('ativo', btn.dataset.regiao === regiaoSelecionada);
+      });
+
+      let artigos = obterArtigosLore();
+      if (regiaoSelecionada !== 'todas') {
+        artigos = artigos.filter(art => art.subregiao === regiaoSelecionada);
+      }
+
+      if (artigos.length === 0) {
+        listaLore.innerHTML = `<p>Nenhum registro de Lore encontrado para esta seleção.</p>`;
+        return;
+      }
+
+      listaLore.innerHTML = artigos.map(art => `
+        <article class="card-pergaminho">
+          <div>
+            <span class="tag-categoria">${art.subregiao}</span>
+            <h3>
+              <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
+            </h3>
+            <p>${art.resumo}</p>
+          </div>
+          <div class="meta-artigo">
+            <a href="artigo.html?id=${art.id}" class="titulo-link">Ler completo →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    montarBotoesFiltroLore();
+    carregarLore('todas');
   </script>
 </body>
 </html>

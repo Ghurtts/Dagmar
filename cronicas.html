@@ -4,38 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crônicas de Campanha | Dagmar</title>
+  <!-- Metadados de Compartilhamento (WhatsApp, Discord e Redes Sociais) -->
   <meta name="description" content="Atlas interativo, história, facções e crônicas de campanha do universo de Dagmar.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Crônicas de Campanha | Dagmar">
+  <meta property="og:title" content="Crônicas de Dagmar | Compêndio do Cenário">
   <meta property="og:description" content="Explore os mapas interativos, reinos antigos e registros das campanhas de Dagmar.">
-  <meta property="og:url" content="https://ghurtts.github.io/Dagmar/cronicas.html">
-  <meta property="og:image" content="https://ghurtts.github.io/Dagmar/img/og-dagmar.jpg">
-  <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <!-- Coloque uma imagem leve (até 2 MB) como capa de compartilhamento -->
+  <meta property="og:image" content="img/capa-dagmar.jpg">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/codice.css">
-  <link rel="stylesheet" href="css/leitura.css">
 </head>
 <body>
 
   <header id="header-principal" class="cabecalho-site"></header>
 
-  <main class="pagina">
-    <div class="moldura" aria-hidden="true"><svg class="c1"><use href="#orn-canto"/></svg><svg class="c2"><use href="#orn-canto"/></svg><svg class="c3"><use href="#orn-canto"/></svg><svg class="c4"><use href="#orn-canto"/></svg><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
-    <div class="intro">
-      <h1>Crônicas da Mesa</h1>
-      <p>Os registros das sessões, por campanha e na ordem em que foram jogadas.</p>
-      <div class="filete-fino" aria-hidden="true"><svg><use href="#orn-losango"/></svg></div>
-    </div>
-    <div class="colunas">
-      <div id="lista"></div>
-      <nav class="filtro" aria-labelledby="titulo-filtro">
-        <h2 id="titulo-filtro">Por região</h2>
-        <ul id="filtro-regioes"></ul>
-        <a class="atlas" href="geografia.html">Ver as regiões no Atlas</a>
-      </nav>
-    </div>
+  <main>
+    <section class="banner-interno">
+      <div class="container">
+        <h1>Crônicas & Diário de Mesa</h1>
+        <p>Registros das sessões, campanhas em andamento e feitos dos aventureiros em Dagmar.</p>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="container">
+        <!-- Filtros gerados automaticamente pelas Campanhas cadastradas -->
+        <div id="filtros-campanha" class="filtros-regiao"></div>
+
+        <div id="lista-cronicas" class="grid-cards"></div>
+      </div>
+    </section>
   </main>
 
   <footer id="footer-principal" class="rodape-site"></footer>
@@ -44,55 +41,58 @@
   <script src="js/dados-lore.js"></script>
   <script src="js/dados-cronicas.js"></script>
   <script src="js/dados.js"></script>
-  <script src="js/dados-mundo.js"></script>
-  <script src="js/dados-poderes.js"></script>
-  <script src="js/dados-cronologia.js"></script>
   <script src="js/layout.js"></script>
-  <script src="js/selos.js"></script>
-  <script src="js/indices.js"></script>
   <script>
-    const todos = obterTodosArtigos();
-    const registros = ordenarRegistros(todos.filter(a => a.categoria === 'cronicas'), 'cronicas');
-    const lista = document.getElementById('lista');
-    const VAZIO = 'Nenhuma sessão registrada para esta região ainda.';
-    // Crônicas: agrupadas por campanha, em ordem de sessão
-    const chaveDoGrupo = (a) => a.campanha || 'Geral';
-    const extraDoGrupo = (itens) => `<p class="camp">${itens.length} ${itens.length === 1 ? 'sessão registrada' : 'sessões registradas'}</p>`;
-    const rotuloDoItem = (a) => rotuloDoRegistro(a, todos);
+    const listaCronicas = document.getElementById('lista-cronicas');
+    const containerFiltros = document.getElementById('filtros-campanha');
+    const listaCronicasFiltradas = obterTodosArtigos().filter(art => art.categoria === 'cronicas');
 
-    // Filtro por região: só regiões que têm registro aqui; ?regiao= abre já filtrado
-    const contagem = {};
-    registros.forEach(a => { contagem[a.subregiao] = (contagem[a.subregiao] || 0) + 1; });
-    let regiaoAtual = new URLSearchParams(location.search).get('regiao');
-    if (!contagem[regiaoAtual]) regiaoAtual = null;
-    const filtro = document.getElementById('filtro-regioes');
-    filtro.innerHTML = [[null, 'Todas as regiões', registros.length], ...Object.entries(contagem).map(([r, n]) => [r, regiaoCurta(r), n])]
-      .map(([r, nome, n]) => `<li><button type="button" data-regiao="${escaparHTML(r ?? '')}" aria-pressed="${r === regiaoAtual}">${escaparHTML(nome)}<small>${n}</small></button></li>`)
-      .join('');
-    filtro.addEventListener('click', (e) => {
-      const btn = e.target.closest('button');
-      if (!btn) return;
-      regiaoAtual = btn.dataset.regiao || null;
-      filtro.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === btn));
-      history.replaceState(null, '', regiaoAtual ? `?regiao=${encodeURIComponent(regiaoAtual)}` : location.pathname);
-      desenhar();
+    // Extrai automaticamente todas as campanhas únicas
+    const campanhasUnicas = ['todas', ...new Set(listaCronicasFiltradas.map(art => art.campanha || 'Geral'))];
+
+    containerFiltros.innerHTML = campanhasUnicas.map((camp, index) => `
+      <button class="btn-filtro ${index === 0 ? 'ativo' : ''}" data-campanha="${camp}">
+        ${camp === 'todas' ? 'Todas as Campanhas' : camp}
+      </button>
+    `).join('');
+
+    function renderizarCronicas(campanhaSelecionada = 'todas') {
+      const filtradas = campanhaSelecionada === 'todas'
+        ? listaCronicasFiltradas
+        : listaCronicasFiltradas.filter(art => (art.campanha || 'Geral') === campanhaSelecionada);
+
+      listaCronicas.innerHTML = filtradas.map(art => `
+        <article class="card-pergaminho">
+          <div>
+            <div class="badges-cronica">
+              <span class="badge-info badge-sessao">${art.sessao || 'Registro'}</span>
+              <span class="badge-info">${art.campanha || 'Dagmar'}</span>
+              <span class="badge-info">${art.subregiao}</span>
+            </div>
+            
+            <h3>
+              <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
+            </h3>
+            
+            <p>${art.resumo}</p>
+          </div>
+          
+          <div class="meta-artigo">
+            <a href="artigo.html?id=${art.id}" class="titulo-link">Ler registro completo →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    containerFiltros.querySelectorAll('.btn-filtro').forEach(btn => {
+      btn.addEventListener('click', () => {
+        containerFiltros.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
+        btn.classList.add('ativo');
+        renderizarCronicas(btn.dataset.campanha);
+      });
     });
 
-    function desenhar() {
-      const visiveis = registros.filter(a => !regiaoAtual || a.subregiao === regiaoAtual);
-      const grupos = new Map();
-      visiveis.forEach(a => { const g = chaveDoGrupo(a); if (!grupos.has(g)) grupos.set(g, []); grupos.get(g).push(a); });
-      lista.innerHTML = visiveis.length === 0
-        ? `<p class="vazio">${VAZIO}</p>`
-        : [...grupos].map(([grupo, itens]) => `
-          <section class="grupo">
-            <h2>${escaparHTML(grupo)}</h2>
-            ${extraDoGrupo(itens)}
-            <ol class="indice">${itens.map(a => linhaDoIndice(a, { rotulo: rotuloDoItem(a), num: '' })).join('')}</ol>
-          </section>`).join('');
-      aplicarSelos(lista);
-    }
-    desenhar();
+    renderizarCronicas();
   </script>
 </body>
 </html>
