@@ -1,200 +1,166 @@
-// Lista central de páginas públicas do site
-const paginasMenu = [
-  { nome: "Início", arquivo: "index.html" },
-  { nome: "Geografia", arquivo: "geografia.html" },
-  { nome: "Lore & História", arquivo: "lore.html" },
-  { nome: "Linha do Tempo", arquivo: "cronologia.html" },
-  { nome: "Crônicas", arquivo: "cronicas.html" }
+// =========================================================================
+// LAYOUT GLOBAL — CABEÇALHO, CALENDÁRIO DE DAGMAR, BUSCA & RODAPÉ
+// =========================================================================
+
+const REGIOES_DAGMAR = [
+  "Dagmar (Geral)",
+  "Nodrenya",
+  "Ethugar",
+  "Reinos Centrais",
+  "Terras Livres",
+  "Costa das Cinzas",
+  "Arquipélago Oriental",
+  "Mar Interior"
 ];
 
-// Aplica o tema salvo imediatamente para evitar piscar a tela clara
-function aplicarTemaSalvo() {
-  const temaSalvo = localStorage.getItem("dagmar_tema");
-  if (temaSalvo === "escuro") {
-    document.body.classList.add("tema-escuro");
-  }
-}
+function montarCabecalho() {
+  const header = document.getElementById('header-principal');
+  if (!header) return;
 
-// Injeta automaticamente um Favicon SVG de Brasão/Grimório na aba do navegador
-function injetarFavicon() {
-  if (document.querySelector("link[rel*='icon']")) return;
+  const paginaAtual = window.location.pathname.split('/').pop() || 'index.html';
 
-  const svgBrasao = `
-    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
-      <path d='M10 8 H54 V34 C54 48 32 58 32 58 C32 58 10 48 10 34 Z' fill='%237c2d12' stroke='%23e6d7b9' stroke-width='4'/>
-      <text x='32' y='40' font-family='Georgia, serif' font-size='28' font-weight='bold' fill='%23fbf6ea' text-anchor='middle'>D</text>
-    </svg>
-  `.trim();
-
-  const link = document.createElement("link");
-  link.rel = "icon";
-  link.type = "image/svg+xml";
-  link.href = `data:image/svg+xml,${svgBrasao}`;
-  document.head.appendChild(link);
-}
-
-function carregarLayout() {
-  aplicarTemaSalvo();
-  injetarFavicon();
-
-  const paginaAtual = window.location.pathname.split("/").pop() || "index.html";
-  const estaEscuro = document.body.classList.contains("tema-escuro");
-
-  // 1. Monta o Cabeçalho + Botão Mobile + Menu + Busca + Botão de Tema
-  const header = document.getElementById("header-principal");
-  if (header) {
-    const linksHTML = paginasMenu.map((pagina) => {
-      const classeAtivo = paginaAtual === pagina.arquivo ? "ativo" : "";
-      return `<li><a href="${pagina.arquivo}" class="${classeAtivo}">${pagina.nome}</a></li>`;
-    }).join("");
-
-    let faixaCampanhaHTML = "";
-    if (typeof ESTADO_CAMPANHA_DAGMAR !== "undefined" && ESTADO_CAMPANHA_DAGMAR.ativo) {
-      const est = ESTADO_CAMPANHA_DAGMAR;
-      const textoData = est.dia && est.mes
-        ? `${est.dia} de ${est.mes}, Ano ${est.ano}${est.era ? ` da ${est.era}` : ""}`
-        : (est.dataMundo || "");
-      const textoEstacao = est.estacao ? ` • 🍂 ${est.estacao}` : "";
-      const textoLuas = (est.luaLynlyf || est.luaYggfret)
-        ? `Lynlyf: ${est.luaLynlyf || "—"} | Yggfret: ${est.luaYggfret || "—"}`
-        : (est.faseLua || "");
-
-      faixaCampanhaHTML = `
-        <div class="faixa-status-campanha">
-          <div class="container conteudo-status">
-            <span>📜 <strong>${textoData}</strong>${textoEstacao}</span>
-            <span>•</span>
-            <span>${textoLuas}</span>
-            <span>•</span>
-            <span>${est.climaAtual || ""}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    header.innerHTML = `
-      ${faixaCampanhaHTML}
-      <div class="container nav-conteudo">
-        <a href="index.html" class="logo">Crônicas de Dagmar</a>
-        
-        <button id="btn-menu-mobile" class="btn-menu-mobile" aria-label="Abrir menu">☰</button>
-
-        <div id="nav-colapsavel" class="nav-area-colapsavel">
-          <nav>
-            <ul class="menu-lista">${linksHTML}</ul>
-          </nav>
-
-          <div class="busca-global-wrapper">
-            <input 
-              type="search" 
-              id="input-busca-global" 
-              class="input-busca-global" 
-              placeholder="Buscar NPC, local, facção..." 
-              autocomplete="off"
-            >
-            <div id="resultados-busca" class="resultados-busca-dropdown escondido"></div>
-          </div>
-
-          <button id="btn-alternar-tema" class="btn-tema" title="Alternar modo claro/escuro">
-            ${estaEscuro ? "☀️ Claro" : "🌙 Escuro"}
-          </button>
-
-          <button id="btn-pergaminho-aleatorio" class="btn-tema" title="Abrir um registro aleatório de Dagmar">
-            🎲 Aleatório
-          </button>
-        </div>
+  header.innerHTML = `
+    <div class="barra-mundo">
+      <div class="container barra-mundo-conteudo">
+        <span>📜 <strong>14 de Colheita, Ano 13 da Quarta Era</strong> · Outono</span>
+        <span>🌙 Lynlyf: Crescente | Yggfret: Gibosa Crescente</span>
+        <span>❄️ Garoa fria e névoa baixa em Nodrenya</span>
       </div>
-    `;
+    </div>
 
-    // Controle do botão hambúrguer no celular
-    const btnMobile = document.getElementById("btn-menu-mobile");
-    const navColapsavel = document.getElementById("nav-colapsavel");
+    <div class="container cabecalho-conteudo">
+      <a href="index.html" class="logo-site">CRÔNICAS DE DAGMAR</a>
 
-    btnMobile.addEventListener("click", () => {
-      const estaAberto = navColapsavel.classList.toggle("aberto");
-      btnMobile.innerText = estaAberto ? "✕" : "☰";
-    });
+      <nav class="nav-principal">
+        <a href="index.html" class="${paginaAtual === 'index.html' ? 'ativo' : ''}">Início</a>
+        <a href="geografia.html" class="${paginaAtual === 'geografia.html' ? 'ativo' : ''}">Geografia</a>
+        <a href="lore.html" class="${paginaAtual === 'lore.html' ? 'ativo' : ''}">Lore & História</a>
+        <a href="poderes.html" class="${paginaAtual === 'poderes.html' ? 'ativo' : ''}">Poderes de Dagmar</a>
+        <a href="linha-do-tempo.html" class="${paginaAtual === 'linha-do-tempo.html' ? 'ativo' : ''}">Linha do Tempo</a>
+        <a href="cronicas.html" class="${paginaAtual === 'cronicas.html' ? 'ativo' : ''}">Crônicas</a>
 
-    // Controle do Modo Noturno (Couro Escuro)
-    const btnTema = document.getElementById("btn-alternar-tema");
-    btnTema.addEventListener("click", () => {
-      const ativouEscuro = document.body.classList.toggle("tema-escuro");
-      localStorage.setItem("dagmar_tema", ativouEscuro ? "escuro" : "claro");
-      btnTema.innerHTML = ativouEscuro ? "☀️ Claro" : "🌙 Escuro";
-    });
+        <div class="busca-global-wrapper">
+          <input type="text" id="input-busca-global" placeholder="Buscar NPC, local, facção..." autocomplete="off">
+          <div id="resultados-busca-global" class="dropdown-busca"></div>
+        </div>
 
-    // Botão Pergaminho Aleatório (Explorar ao Acaso)
-    const btnAleatorio = document.getElementById("btn-pergaminho-aleatorio");
-    btnAleatorio.addEventListener("click", () => {
-      if (typeof obterTodosArtigos !== "function") return;
-      const todos = obterTodosArtigos();
-      if (todos.length === 0) return;
+        <button type="button" id="btn-tema" class="btn-tema" title="Alternar tema">🌙 Escuro</button>
+      </nav>
+    </div>
+  `;
 
-      const params = new URLSearchParams(window.location.search);
-      const idAtual = Number(params.get("id"));
-      const candidatos = todos.length > 1 ? todos.filter(a => a.id !== idAtual) : todos;
-      const sorteado = candidatos[Math.floor(Math.random() * candidatos.length)];
+  inicializarTema();
+  inicializarBuscaGlobal();
+}
 
-      window.location.href = `artigo.html?id=${sorteado.id}`;
-    });
+function montarRodape() {
+  const footer = document.getElementById('footer-principal');
+  if (!footer) return;
 
-    configurarBuscaGlobal();
+  footer.innerHTML = `
+    <div class="container">
+      <p>Compêndio Oficial do Cenário de Dagmar • Todos os registros reservados.</p>
+      <p style="margin-top: 0.4rem;">
+        <a href="editor.html" style="color: var(--texto-suave); text-decoration: none; font-size: 0.85rem;">
+          🗝️ Escrivaninha do Guardião
+        </a>
+      </p>
+    </div>
+  `;
+}
+
+function inicializarTema() {
+  const btn = document.getElementById('btn-tema');
+  const temaSalvo = localStorage.getItem('dagmar-tema') || 'escuro';
+  if (temaSalvo === 'claro') {
+    document.body.classList.add('tema-claro');
+    if (btn) btn.textContent = '☀️ Pergaminho';
   }
 
-  // 2. Monta o Rodapé com acesso discreto ao Editor
-  const footer = document.getElementById("footer-principal");
-  if (footer) {
-    footer.innerHTML = `
-      <div class="container">
-        <p>Compêndio Oficial do Cenário de Dagmar • Todos os registros reservados.</p>
-        <p style="margin-top: 8px; font-size: 0.8rem;">
-          <a href="editor.html" style="color: var(--tinta-suave); text-decoration: none;">🗝️ Escrivaninha do Guardião</a>
-        </p>
-      </div>
-    `;
+  if (btn) {
+    btn.addEventListener('click', () => {
+      document.body.classList.toggle('tema-claro');
+      const ehClaro = document.body.classList.contains('tema-claro');
+      localStorage.setItem('dagmar-tema', ehClaro ? 'claro' : 'escuro');
+      btn.textContent = ehClaro ? '☀️ Pergaminho' : '🌙 Escuro';
+    });
   }
 }
 
-// Motor da Busca em Tempo Real
-function configurarBuscaGlobal() {
-  const inputBusca = document.getElementById("input-busca-global");
-  const caixaResultados = document.getElementById("resultados-busca");
+function inicializarBuscaGlobal() {
+  const input = document.getElementById('input-busca-global');
+  const dropdown = document.getElementById('resultados-busca-global');
+  if (!input || !dropdown) return;
 
-  if (!inputBusca || typeof obterTodosArtigos !== "function") return;
-
-  inputBusca.addEventListener("input", () => {
-    const termo = inputBusca.value.trim().toLowerCase();
-
+  input.addEventListener('input', () => {
+    const termo = input.value.toLowerCase().trim();
     if (termo.length < 2) {
-      caixaResultados.classList.add("escondido");
+      dropdown.style.display = 'none';
       return;
     }
 
-    const todos = obterTodosArtigos();
-    const encontrados = todos.filter((art) => {
-      const textoCompleto = `${art.titulo} ${art.resumo} ${art.textoCompleto || ""} ${art.subregiao} ${art.campanha || ""}`.toLowerCase();
-      return textoCompleto.includes(termo);
-    });
+    let resultados = [];
 
-    if (encontrados.length === 0) {
-      caixaResultados.innerHTML = `<div class="item-busca"><span>Nenhum registro encontrado para "${inputBusca.value}".</span></div>`;
-    } else {
-      caixaResultados.innerHTML = encontrados.slice(0, 8).map((art) => `
-        <a href="artigo.html?id=${art.id}" class="item-busca">
-          <strong>${art.titulo}</strong>
-          <span>${art.categoria.toUpperCase()} • ${art.subregiao}</span>
-        </a>
-      `).join("");
+    // Busca em artigos (Geografia, Lore, Crônicas)
+    if (typeof obterTodosArtigos === 'function') {
+      obterTodosArtigos().forEach(art => {
+        if ((art.titulo + ' ' + art.resumo + ' ' + (art.subregiao || '')).toLowerCase().includes(termo)) {
+          resultados.push({
+            titulo: art.titulo,
+            subtitulo: `${art.categoria.toUpperCase()} · ${art.subregiao || ''}`,
+            url: `artigo.html?id=${art.id}`
+          });
+        }
+      });
     }
 
-    caixaResultados.classList.remove("escondido");
+    // Busca em Os Imortais
+    if (typeof DADOS_IMORTAIS !== 'undefined') {
+      DADOS_IMORTAIS.forEach(im => {
+        if ((im.nome + ' ' + (im.epiteto || '') + ' ' + (im.raca || '') + ' ' + (im.dominios || []).join(' ')).toLowerCase().includes(termo)) {
+          resultados.push({
+            titulo: im.nome,
+            subtitulo: `OS IMORTAIS · Raça: ${im.raca || ''}`,
+            url: `poderes.html?aba=imortais`
+          });
+        }
+      });
+    }
+
+    // Busca em Facções
+    if (typeof DADOS_FACCOES !== 'undefined') {
+      DADOS_FACCOES.forEach(fac => {
+        if ((fac.nome + ' ' + (fac.tipo || '') + ' ' + (fac.sede || '') + ' ' + (fac.lideranca || '')).toLowerCase().includes(termo)) {
+          resultados.push({
+            titulo: fac.nome,
+            subtitulo: `FACÇÃO · ${fac.tipo || ''}`,
+            url: `poderes.html?aba=faccoes`
+          });
+        }
+      });
+    }
+
+    if (resultados.length === 0) {
+      dropdown.innerHTML = `<div class="item-busca">Nenhum registro encontrado.</div>`;
+    } else {
+      dropdown.innerHTML = resultados.slice(0, 8).map(r => `
+        <a href="${r.url}" class="item-busca">
+          <strong>${r.titulo}</strong>
+          <small>${r.subtitulo}</small>
+        </a>
+      `).join('');
+    }
+    dropdown.style.display = 'block';
   });
 
-  document.addEventListener("click", (e) => {
-    if (!e.target.closest(".busca-global-wrapper")) {
-      caixaResultados.classList.add("escondido");
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.busca-global-wrapper')) {
+      dropdown.style.display = 'none';
     }
   });
 }
 
-carregarLayout();
+document.addEventListener('DOMContentLoaded', () => {
+  montarCabecalho();
+  montarRodape();
+});
