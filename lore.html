@@ -4,12 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Lore & História | Dagmar</title>
-  <!-- Metadados de Compartilhamento (WhatsApp, Discord e Redes Sociais) -->
-  <meta name="description" content="Atlas interativo, história, facções e crônicas de campanha do universo de Dagmar.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Crônicas de Dagmar | Compêndio do Cenário">
-  <meta property="og:description" content="Explore os mapas interativos, reinos antigos e registros das campanhas de Dagmar.">
-  <meta property="og:image" content="img/capa-dagmar.jpg">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -26,14 +20,8 @@
 
     <section class="secao">
       <div class="container">
-        <!-- Barra Superior: Filtros + Alternador de Visualização (Cards / Linha do Tempo) -->
         <div class="barra-controles-lore">
-          <div id="filtros-lore" class="filtros-regiao" style="margin-bottom: 0;"></div>
-
-          <div class="alternador-visualizacao-lore">
-            <button type="button" id="btn-view-cards" class="btn-view-lore ativo">🗂️ Grade de Cards</button>
-            <button type="button" id="btn-view-timeline" class="btn-view-lore">⏳ Linha do Tempo</button>
-          </div>
+          <div class="filtros-regiao" id="botoes-filtro-lore" style="margin-bottom: 0; justify-content: flex-start;"></div>
         </div>
 
         <div id="lista-lore" class="grid-cards"></div>
@@ -49,116 +37,64 @@
   <script src="js/dados.js"></script>
   <script src="js/layout.js"></script>
   <script>
+    const containerBotoesLore = document.getElementById('botoes-filtro-lore');
     const listaLore = document.getElementById('lista-lore');
-    const containerFiltros = document.getElementById('filtros-lore');
-    const btnViewCards = document.getElementById('btn-view-cards');
-    const btnViewTimeline = document.getElementById('btn-view-timeline');
 
-    const listaLoreFiltrada = obterTodosArtigos().filter(art => art.categoria === 'lore');
-
-    let temaAtual = 'todos';
-    let modoVisualizacao = 'cards'; // 'cards' ou 'timeline'
-
-    // Extrai automaticamente todas as sub-regiões/temas únicos existentes em Lore
-    const temasUnicos = ['todos', ...new Set(listaLoreFiltrada.map(art => art.subregiao))];
-
-    containerFiltros.innerHTML = temasUnicos.map((tema, index) => `
-      <button class="btn-filtro ${index === 0 ? 'ativo' : ''}" data-tema="${tema}">
-        ${tema === 'todos' ? 'Todos os Registros' : tema}
-      </button>
-    `).join('');
-
-    // Ordena corretamente considerando: Era do Caos (< 0), 1ª Era (10000+), 2ª Era (20000+), etc.
-    function extrairOrdemCronologica(dataStr) {
-      if (!dataStr) return 999999;
-      const texto = String(dataStr);
-
-      // Identifica se o texto menciona "1ª Era", "2ª Era", "3ª Era", "4ª Era"
-      const matchEra = texto.match(/(\d+)[ªa]\s*Era/i);
-      const numeroEra = matchEra ? Number(matchEra[1]) : 0;
-
-      // Identifica "Ano X" (inclusive negativo) ou o primeiro número disponível
-      const matchAno = texto.match(/Ano\s*(-?\d+)/i) || texto.match(/-?\d+/);
-      const numeroAno = matchAno ? Number(matchAno[1] ?? matchAno[0]) : 0;
-
-      // Se for antes da 1ª Era (Era do Caos), mantém valor negativo ou próximo de zero
-      if (numeroEra === 0) return numeroAno;
-
-      return (numeroEra * 10000) + numeroAno;
+    function obterArtigosLore() {
+      return obterTodosArtigos().filter(art => art.categoria === 'lore');
     }
 
-    function renderizarLore() {
-      let filtrados = temaAtual === 'todos'
-        ? [...listaLoreFiltrada]
-        : listaLoreFiltrada.filter(art => art.subregiao === temaAtual);
+    function montarBotoesFiltroLore() {
+      const artigos = obterArtigosLore();
+      const regioesPresentes = [...new Set(artigos.map(art => art.subregiao).filter(Boolean))];
+      const opcoes = ['todas', ...regioesPresentes];
 
-      if (modoVisualizacao === 'timeline') {
-        filtrados.sort((a, b) => extrairOrdemCronologica(a.data) - extrairOrdemCronologica(b.data));
+      containerBotoesLore.innerHTML = opcoes.map(reg => `
+        <button type="button" class="btn-filtro ${reg === 'todas' ? 'ativo' : ''}" data-regiao="${reg}">
+          ${reg === 'todas' ? 'Todos os Registros' : reg}
+        </button>
+      `).join('');
 
-        listaLore.className = 'linha-do-tempo-lore';
-        listaLore.innerHTML = filtrados.map(art => `
-          <div class="marco-timeline">
-            <div class="ponto-timeline"></div>
-            <article class="card-pergaminho">
-              <div>
-                <div class="badges-cronica">
-                  <span class="badge-info badge-sessao">⏳ ${art.data || 'Era Desconhecida'}</span>
-                  <span class="badge-info">${art.subregiao}</span>
-                </div>
-                <h3>
-                  <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
-                </h3>
-                <p>${art.resumo}</p>
-              </div>
-              <div class="meta-artigo">
-                <a href="artigo.html?id=${art.id}" class="titulo-link">Ler registro completo →</a>
-              </div>
-            </article>
-          </div>
-        `).join('');
-      } else {
-        listaLore.className = 'grid-cards';
-        listaLore.innerHTML = filtrados.map(art => `
-          <article class="card-pergaminho">
-            <div>
-              <span class="tag-categoria">${art.subregiao}</span>
-              <h3>
-                <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
-              </h3>
-              <p>${art.resumo}</p>
-            </div>
-            <div class="meta-artigo">
-              <a href="artigo.html?id=${art.id}" class="titulo-link">Ler registro completo →</a>
-            </div>
-          </article>
-        `).join('');
-      }
-    }
-
-    containerFiltros.querySelectorAll('.btn-filtro').forEach(btn => {
-      btn.addEventListener('click', () => {
-        containerFiltros.querySelectorAll('.btn-filtro').forEach(b => b.classList.remove('ativo'));
-        btn.classList.add('ativo');
-        temaAtual = btn.dataset.tema;
-        renderizarLore();
+      containerBotoesLore.querySelectorAll('.btn-filtro').forEach(btn => {
+        btn.addEventListener('click', () => {
+          carregarLore(btn.dataset.regiao);
+        });
       });
-    });
+    }
 
-    btnViewCards.addEventListener('click', () => {
-      modoVisualizacao = 'cards';
-      btnViewCards.classList.add('ativo');
-      btnViewTimeline.classList.remove('ativo');
-      renderizarLore();
-    });
+    function carregarLore(regiaoSelecionada = 'todas') {
+      containerBotoesLore.querySelectorAll('.btn-filtro').forEach(btn => {
+        btn.classList.toggle('ativo', btn.dataset.regiao === regiaoSelecionada);
+      });
 
-    btnViewTimeline.addEventListener('click', () => {
-      modoVisualizacao = 'timeline';
-      btnViewTimeline.classList.add('ativo');
-      btnViewCards.classList.remove('ativo');
-      renderizarLore();
-    });
+      let artigos = obterArtigosLore();
+      if (regiaoSelecionada !== 'todas') {
+        artigos = artigos.filter(art => art.subregiao === regiaoSelecionada);
+      }
 
-    renderizarLore();
+      if (artigos.length === 0) {
+        listaLore.innerHTML = `<p>Nenhum registro de Lore encontrado para esta seleção.</p>`;
+        return;
+      }
+
+      listaLore.innerHTML = artigos.map(art => `
+        <article class="card-pergaminho">
+          <div>
+            <span class="tag-categoria">${art.subregiao}</span>
+            <h3>
+              <a href="artigo.html?id=${art.id}" class="titulo-link">${art.titulo}</a>
+            </h3>
+            <p>${art.resumo}</p>
+          </div>
+          <div class="meta-artigo">
+            <a href="artigo.html?id=${art.id}" class="titulo-link">Ler completo →</a>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    montarBotoesFiltroLore();
+    carregarLore('todas');
   </script>
 </body>
 </html>
