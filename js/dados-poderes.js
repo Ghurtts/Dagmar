@@ -11,7 +11,7 @@ const DADOS_IMORTAIS = [
     "epiteto": "O Sol Inabalável · Chama da Pureza",
     "raca": "Humano",
     "imagem": "img/poderes/karsis-imagem-mxhsd1xl.webp",
-    "simbolo": "img/poderes/karsis-simbolo-mxhsdf2b.webp",
+    "simbolo": "img/poderes/karsis-simbolo-mxhw4v0j.webp",
     "dominios": [
       "Sol",
       "Fogo",
