@@ -5,6 +5,201 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Escrivaninha Restrita | Dagmar</title>
   <link rel="stylesheet" href="css/style.css">
+  <style>
+    .painel-editor {
+      background: var(--bg-card);
+      border: 1px solid var(--borda);
+      border-radius: 8px;
+      padding: 1.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .abas-escrivaninha {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--borda);
+      padding-bottom: 1rem;
+    }
+
+    .btn-aba-editor {
+      background: var(--bg-principal);
+      color: var(--texto-principal);
+      border: 1px solid var(--borda);
+      padding: 0.65rem 1.2rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.2s ease;
+    }
+
+    .btn-aba-editor.ativo {
+      background: var(--destaque);
+      color: #fff;
+      border-color: var(--destaque);
+    }
+
+    .secao-editor {
+      display: none;
+    }
+
+    .secao-editor.ativa {
+      display: block;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 768px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .campo-grupo {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      margin-bottom: 1rem;
+    }
+
+    .campo-grupo label {
+      font-weight: bold;
+      font-size: 0.9rem;
+      color: var(--texto-titulo);
+    }
+
+    .campo-grupo input[type="text"],
+    .campo-grupo input[type="password"],
+    .campo-grupo select,
+    .campo-grupo textarea {
+      background: var(--bg-principal);
+      color: var(--texto-principal);
+      border: 1px solid var(--borda);
+      border-radius: 4px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .campo-grupo textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .box-upload-imagem {
+      background: var(--bg-principal);
+      border: 1px dashed var(--borda);
+      border-radius: 6px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .preview-img-editor {
+      max-width: 140px;
+      max-height: 140px;
+      border-radius: 6px;
+      border: 1px solid var(--borda);
+      object-fit: cover;
+      display: none;
+    }
+
+    .grid-checkbox-regioes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.5rem;
+      background: var(--bg-principal);
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+      padding: 0.85rem;
+    }
+
+    .item-check-regiao {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .lista-registros-editor {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      margin-top: 1.5rem;
+    }
+
+    .item-registro-editor {
+      background: var(--bg-principal);
+      border: 1px solid var(--borda);
+      border-radius: 6px;
+      padding: 0.75rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-acao-primario {
+      background: var(--destaque);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.4rem;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-acao-secundario {
+      background: var(--bg-principal);
+      color: var(--texto-principal);
+      border: 1px solid var(--borda);
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+
+    .btn-perigo {
+      background: #8b2635;
+      color: #fff;
+      border: none;
+      padding: 0.45rem 0.85rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .status-github {
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin-top: 1rem;
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .status-github.sucesso {
+      display: block;
+      background: rgba(46, 125, 50, 0.2);
+      border: 1px solid #4caf50;
+      color: #a5d6a7;
+    }
+
+    .status-github.erro {
+      display: block;
+      background: rgba(198, 40, 40, 0.2);
+      border: 1px solid #ef5350;
+      color: #ef9a9a;
+    }
+  </style>
 </head>
 <body>
 
@@ -13,404 +208,275 @@
   <main>
     <section class="banner-interno">
       <div class="container">
-        <h1>Escrivaninha do Mestre</h1>
-        <p>Área restrita para criação, edição e publicação oficial no Portal de Dagmar.</p>
+        <h1>🗝️ Escrivaninha do Guardião</h1>
+        <p>Publique artigos, crônicas, imortais e facções diretamente no repositório de Dagmar.</p>
       </div>
     </section>
 
     <section class="secao">
       <div class="container">
-        
-        <!-- 1. Tela de Bloqueio por Senha -->
-        <div id="tela-login" class="box-editor" style="max-width: 420px; text-align: center;">
-          <h2 style="margin-bottom: 12px;">Acesso Restrito</h2>
-          <p style="margin-bottom: 20px; color: var(--tinta-suave);">Digite a senha de guardião para abrir o editor.</p>
-          <form id="form-login">
-            <div class="campo-grimorio">
-              <input type="password" id="senha-mestre" placeholder="Senha secreta" required>
+
+        <!-- Configuração GitHub API -->
+        <div class="painel-editor">
+          <h3 style="margin-top:0;">⚙️ Conexão com GitHub</h3>
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="gh-owner">Usuário / Organização (Owner)</label>
+              <input type="text" id="gh-owner" value="ghurtts">
             </div>
-            <button type="submit" class="btn-grimorio" style="width: 100%;">Desbloquear Grimório</button>
-            <p id="erro-senha" style="color: var(--carmesim); margin-top: 12px; font-weight: 600;" class="escondido">
-              Senha incorreta!
-            </p>
-          </form>
+            <div class="campo-grupo">
+              <label for="gh-repo">Repositório</label>
+              <input type="text" id="gh-repo" value="Dagmar">
+            </div>
+            <div class="campo-grupo">
+              <label for="gh-branch">Branch</label>
+              <input type="text" id="gh-branch" value="main">
+            </div>
+            <div class="campo-grupo">
+              <label for="gh-token">Token de Acesso Pessoal (GitHub PAT)</label>
+              <input type="password" id="gh-token" placeholder="ghp_...">
+            </div>
+          </div>
+          <button type="button" id="btn-salvar-config-gh" class="btn-acao-secundario">💾 Salvar Credenciais no Navegador</button>
+          <div id="status-global-gh" class="status-github"></div>
         </div>
 
-        <!-- 2. Área Autenticada -->
-        <div id="painel-mestre" class="escondido">
+        <!-- Abas da Escrivaninha -->
+        <div class="abas-escrivaninha">
+          <button type="button" class="btn-aba-editor ativo" data-painel="painel-editor-artigos">📜 Artigos, Lore & Crônicas</button>
+          <button type="button" class="btn-aba-editor" data-painel="painel-editor-imortais">✨ Os Imortais (Deuses)</button>
+          <button type="button" class="btn-aba-editor" data-painel="painel-editor-faccoes">🛡️ Facções & Grupos</button>
+        </div>
 
-          <!-- Painel de Integração Direta com GitHub -->
-          <div class="box-editor" style="margin-bottom: 24px; border-left: 4px solid var(--carmesim);">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-              <div>
-                <h3 style="margin: 0; font-size: 1.1rem;">🚀 Publicação Direta no GitHub (Sem VS Code)</h3>
-                <small id="status-token-gh" style="color: var(--tinta-suave);">Configure seu token uma única vez para publicar direto no site oficial.</small>
-              </div>
-              <button type="button" id="btn-toggle-config-gh" class="btn-formato">🔑 Configurar Token</button>
-            </div>
+        <!-- ===============================================================
+             PAINEL 1: ARTIGOS (GEOGRAFIA, LORE, CRÔNICAS)
+        =============================================================== -->
+        <div id="painel-editor-artigos" class="painel-editor secao-editor ativa">
+          <h2 style="margin-top:0;">Novo Registro / Editar Artigo</h2>
+          <input type="hidden" id="artigo-editando-id">
 
-            <div id="box-config-gh" class="escondido" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--borda-sepia);">
-              <div class="campo-grimorio" style="margin-bottom: 10px;">
-                <label for="input-github-token">Personal Access Token do GitHub (Ghurtts/Dagmar)</label>
-                <input type="password" id="input-github-token" placeholder="Cole aqui seu github_pat_...">
-              </div>
-              <button type="button" id="btn-salvar-token-gh" class="btn-grimorio" style="padding: 8px 16px; font-size: 0.9rem;">Salvar Chave no Navegador</button>
-            </div>
-          </div>
-
-          <!-- Painel Atualizador Rápido do Mundo (Data, Estação, Lynlyf, Yggfret e Clima) -->
-          <div class="box-editor" style="margin-bottom: 24px; border-left: 4px solid var(--ouro-velho, #c49a52);">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-              <div>
-                <h3 style="margin: 0; font-size: 1.15rem;">⏳ Estado do Mundo, Estação & As Duas Luas</h3>
-                <small style="color: var(--tinta-suave);">Atualize a faixa do topo do site (calendário, Lynlyf, Yggfret e clima) direto no GitHub.</small>
-              </div>
-              <button type="button" id="btn-toggle-mundo" class="btn-formato">🌓 Expandir / Recolher</button>
-            </div>
-
-            <div id="box-estado-mundo" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--borda-sepia);">
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
-                <div class="campo-grimorio" style="margin-bottom: 0;">
-                  <label for="mundo-dia">Dia</label>
-                  <input type="text" id="mundo-dia" placeholder="Ex: 14">
-                </div>
-                <div class="campo-grimorio" style="margin-bottom: 0;">
-                  <label for="mundo-mes">Mês</label>
-                  <input type="text" id="mundo-mes" placeholder="Ex: Colheita">
-                </div>
-                <div class="campo-grimorio" style="margin-bottom: 0;">
-                  <label for="mundo-ano">Ano</label>
-                  <input type="text" id="mundo-ano" placeholder="Ex: 13">
-                </div>
-                <div class="campo-grimorio" style="margin-bottom: 0;">
-                  <label for="mundo-era">Era</label>
-                  <input type="text" id="mundo-era" placeholder="Ex: Quarta Era">
-                </div>
-                <div class="campo-grimorio" style="margin-bottom: 0;">
-                  <label for="mundo-estacao">Estação</label>
-                  <select id="mundo-estacao">
-                    <option value="Primavera">🌸 Primavera</option>
-                    <option value="Verão">☀️ Verão</option>
-                    <option value="Outono">🍂 Outono</option>
-                    <option value="Inverno">❄️ Inverno</option>
-                  </select>
-                </div>
-              </div>
-
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px;">
-                <div class="campo-grimorio" style="margin-bottom: 0;">
-                  <label for="mundo-lua-lynlyf">🌙 Lua Lynlyf</label>
-                  <select id="mundo-lua-lynlyf">
-                    <option value="🌑 Nova">🌑 Nova</option>
-                    <option value="🌒 Crescente">🌒 Crescente</option>
-                    <option value="🌓 Quarto Crescente">🌓 Quarto Crescente</option>
-                    <option value="🌔 Gibosa Crescente">🌔 Gibosa Crescente</option>
-                    <option value="🌕 Cheia">🌕 Cheia</option>
-                    <option value="🌖 Gibosa Minguante">🌖 Gibosa Minguante</option>
-                    <option value="🌗 Quarto Minguante">🌗 Quarto Minguante</option>
-                    <option value="🌘 Minguante">🌘 Minguante</option>
-                  </select>
-                </div>
-
-                <div class="campo-grimorio" style="margin-bottom: 0;">
-                  <label for="mundo-lua-yggfret">🌙 Lua Yggfret</label>
-                  <select id="mundo-lua-yggfret">
-                    <option value="🌑 Nova">🌑 Nova</option>
-                    <option value="🌒 Crescente">🌒 Crescente</option>
-                    <option value="🌓 Quarto Crescente">🌓 Quarto Crescente</option>
-                    <option value="🌔 Gibosa Crescente">🌔 Gibosa Crescente</option>
-                    <option value="🌕 Cheia">🌕 Cheia</option>
-                    <option value="🌖 Gibosa Minguante">🌖 Gibosa Minguante</option>
-                    <option value="🌗 Quarto Minguante">🌗 Quarto Minguante</option>
-                    <option value="🌘 Minguante">🌘 Minguante</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="campo-grimorio" style="margin-top: 12px; margin-bottom: 14px;">
-                <label for="mundo-clima">Clima & Atmosfera Atual</label>
-                <input type="text" id="mundo-clima" placeholder="Ex: 🌧️ Garoa fria e névoa baixa em Nodrenya">
-              </div>
-
-              <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
-                <button type="button" id="btn-publicar-mundo-gh" class="btn-grimorio" style="background: #1f6feb; border-color: #1f6feb; padding: 10px 20px;">
-                  🌍 Atualizar Mundo no GitHub
-                </button>
-                <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.92rem; cursor: pointer;">
-                  <input type="checkbox" id="mundo-ativo" checked> Exibir faixa no topo do site
-                </label>
-              </div>
-              <p id="feedback-mundo-gh" style="margin-top: 10px; font-weight: 600;"></p>
-            </div>
-          </div>
-
-          <!-- Painel Gerenciador da Linha do Tempo (Cronologia & Eras) -->
-          <div class="box-editor" style="margin-bottom: 24px; border-left: 4px solid var(--ouro-velho, #c49a52);">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-              <div>
-                <h3 style="margin: 0; font-size: 1.15rem;">🕰️ Gerenciador da Linha do Tempo (Cronologia)</h3>
-                <small style="color: var(--tinta-suave);">Crie Eras, adicione ou edite marcos históricos e publique direto em cronologia.html.</small>
-              </div>
-              <button type="button" id="btn-toggle-cronologia" class="btn-formato">📜 Expandir / Recolher</button>
-            </div>
-
-            <div id="box-cronologia-editor" class="escondido" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--borda-sepia);">
-              
-              <!-- Sub-seção: Adicionar Nova Era -->
-              <details style="margin-bottom: 18px; background: #14171d; padding: 12px; border-radius: 4px; border: 1px solid var(--borda-sepia);">
-                <summary style="cursor: pointer; font-family: 'IM Fell English SC', serif; color: var(--ouro-velho);">
-                  ➕ Cadastrar ou Gerenciar Eras de Dagmar
-                </summary>
-                <div style="margin-top: 12px; display: grid; grid-template-columns: 80px 1fr 1fr; gap: 10px;">
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="nova-era-ordem">Ordem</label>
-                    <input type="number" id="nova-era-ordem" value="4" min="1">
-                  </div>
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="nova-era-nome">Nome da Era *</label>
-                    <input type="text" id="nova-era-nome" placeholder="Ex: Quinta Era">
-                  </div>
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="nova-era-subtitulo">Subtítulo / Descrição</label>
-                    <input type="text" id="nova-era-subtitulo" placeholder="Ex: A era do despertar metálico">
-                  </div>
-                </div>
-                <button type="button" id="btn-adicionar-era" class="btn-formato" style="margin-top: 10px;">➕ Adicionar Era à Lista</button>
-                <div id="lista-eras-cadastradas" style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;"></div>
-              </details>
-
-              <!-- Formulário de Marco Histórico -->
-              <form id="form-marco-cronologia">
-                <input type="hidden" id="crono-editando-id" value="">
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="crono-era">Era Histórica *</label>
-                    <select id="crono-era" required></select>
-                  </div>
-
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="crono-ano-num">Ano (Número p/ ordenar) *</label>
-                    <input type="number" id="crono-ano-num" placeholder="Ex: 412" required>
-                  </div>
-
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="crono-data-texto">Data Exibida no Card *</label>
-                    <input type="text" id="crono-data-texto" placeholder="Ex: Ano 412 ou 14 de Colheita" required>
-                  </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="crono-titulo">Título do Acontecimento *</label>
-                    <input type="text" id="crono-titulo" placeholder="Ex: A Batalha da Ponte de Ferro" required>
-                  </div>
-
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="crono-tipo">Natureza do Evento</label>
-                    <select id="crono-tipo">
-                      <option value="fundacao">🏛️ Fundação & Reinos</option>
-                      <option value="guerra">⚔️ Guerra & Conflito</option>
-                      <option value="cataclismo">🌋 Cataclismo & Magia</option>
-                      <option value="politica">📜 Política & Aliança</option>
-                      <option value="campanha">🎲 Evento de Campanha</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="crono-regiao">Região</label>
-                    <select id="crono-regiao">
-                      <option value="Dagmar (Geral)">Dagmar (Geral)</option>
-                      <option value="Rotheim">Rotheim</option>
-                      <option value="Acar">Acar</option>
-                      <option value="Estren">Estren</option>
-                      <option value="Broenia">Broenia</option>
-                      <option value="Eshen">Eshen</option>
-                      <option value="Asharya">Asharya</option>
-                      <option value="Rokesh">Rokesh</option>
-                      <option value="Nodrenya">Nodrenya</option>
-                      <option value="Venygrad">Venygrad</option>
-                      <option value="Ugradh">Ugradh</option>
-                      <option value="Ethugar">Ethugar</option>
-                      <option value="Adrary">Adrary</option>
-                      <option value="Tadror">Tadror</option>
-                      <option value="Ustrya">Ustrya</option>
-                      <option value="Mvelym">Mvelym</option>
-                      <option value="Edrya">Edrya</option>
-                      <option value="Ilha de Shairion">Ilha de Shairion</option>
-                      <option value="Ilha de Camnorr">Ilha de Camnorr</option>
-                      <option value="Ilha de Arvellian">Ilha de Arvellian</option>
-                    </select>
-                  </div>
-
-                  <div class="campo-grimorio" style="margin-bottom: 0;">
-                    <label for="crono-artigo">Vincular a um Artigo (opcional)</label>
-                    <select id="crono-artigo">
-                      <option value="">Nenhum artigo vinculado</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="campo-grimorio" style="margin-top: 12px; margin-bottom: 14px;">
-                  <label for="crono-resumo">Descrição do Marco Histórico *</label>
-                  <textarea id="crono-resumo" rows="2" placeholder="Resumo do que aconteceu neste marco..." required></textarea>
-                </div>
-
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                  <button type="submit" id="btn-salvar-marco-crono" class="btn-grimorio" style="padding: 9px 18px;">
-                    ➕ Adicionar / Atualizar na Lista
-                  </button>
-                  <button type="button" id="btn-cancelar-edicao-crono" class="btn-formato escondido">
-                    ✕ Cancelar Edição
-                  </button>
-                  <button type="button" id="btn-publicar-cronologia-gh" class="btn-grimorio" style="background: #1f6feb; border-color: #1f6feb; padding: 9px 18px;">
-                    🚀 Publicar Linha do Tempo no GitHub
-                  </button>
-                </div>
-              </form>
-
-              <p id="feedback-cronologia-gh" style="margin-top: 10px; font-weight: 600;"></p>
-
-              <!-- Lista de Marcos Cadastrados -->
-              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borda-sepia);">
-                <strong style="display: block; margin-bottom: 10px; color: var(--ouro-velho);">📋 Marcos Cadastrados:</strong>
-                <div id="lista-marcos-cronologia-editor"></div>
-              </div>
-            </div>
-          </div>
-          
-          <!-- Faixa de Modo Edição -->
-          <div id="banner-modo-edicao" class="box-editor aviso-sucesso escondido" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <span>✏️ <strong>Editando Registro Existente:</strong> <span id="nome-artigo-editando"></span></span>
-            <button type="button" id="btn-cancelar-edicao" class="btn-formato">✕ Cancelar Edição (Criar Novo)</button>
-          </div>
-
-          <form id="form-artigo" class="box-editor">
-            <input type="hidden" id="editando-id" value="">
-
-            <div class="campo-grimorio">
-              <label for="titulo">Título do Artigo / Crônica</label>
-              <input type="text" id="titulo" placeholder="Ex: A Emboscada no Desfiladeiro" required>
-            </div>
-
-            <div class="campo-grimorio">
-              <label for="categoria">Página de Destino</label>
-              <select id="categoria">
-                <option value="cronicas">Crônicas de Campanha</option>
-                <option value="geografia">Geografia & Atlas</option>
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="art-categoria">Categoria</label>
+              <select id="art-categoria">
                 <option value="lore">Lore & História</option>
+                <option value="geografia">Geografia</option>
+                <option value="cronicas">Crônicas de Campanha</option>
               </select>
             </div>
-
-            <div class="campo-grimorio">
-              <label for="subregiao">Região</label>
-              <select id="subregiao">
-                <option value="Dagmar (Geral)">Dagmar (Geral)</option>
-                <option value="Rotheim">Rotheim</option>
-                <option value="Acar">Acar</option>
-                <option value="Estren">Estren</option>
-                <option value="Broenia">Broenia</option>
-                <option value="Eshen">Eshen</option>
-                <option value="Asharya">Asharya</option>
-                <option value="Rokesh">Rokesh</option>
-                <option value="Nodrenya">Nodrenya</option>
-                <option value="Venygrad">Venygrad</option>
-                <option value="Ugradh">Ugradh</option>
-                <option value="Ethugar">Ethugar</option>
-                <option value="Adrary">Adrary</option>
-                <option value="Tadror">Tadror</option>
-                <option value="Ustrya">Ustrya</option>
-                <option value="Mvelym">Mvelym</option>
-                <option value="Edrya">Edrya</option>
-                <option value="Ilha de Shairion">Ilha de Shairion</option>
-                <option value="Ilha de Camnorr">Ilha de Camnorr</option>
-                <option value="Ilha de Arvellian">Ilha de Arvellian</option>
-              </select>
+            <div class="campo-grupo">
+              <label for="art-subregiao">Região</label>
+              <select id="art-subregiao"></select>
             </div>
-
-            <div class="campo-grimorio">
-              <label for="campanha">Campanha</label>
-              <input type="text" id="campanha" value="Terras-Sem Nome">
-            </div>
-
-            <div class="campo-grimorio">
-              <label for="sessao">Sessão (Número ou Marco)</label>
-              <input type="text" id="sessao" placeholder="Ex: Sessão 02">
-            </div>
-
-            <div class="campo-grimorio">
-              <label for="imagem">Imagem do Artigo (Upload Direto ou Link)</label>
-              <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                <input type="text" id="imagem" placeholder="Ex: img/batalha.webp (ou envie pelo botão ao lado)" style="flex: 1; min-width: 220px;">
-                <input type="file" id="input-arquivo-imagem" accept="image/*" style="display: none;">
-                <button type="button" id="btn-upload-imagem" class="btn-formato" style="padding: 10px 14px; white-space: nowrap;">
-                  📤 Enviar Imagem do PC
-                </button>
-              </div>
-              <small id="feedback-upload-imagem" style="display: block; margin-top: 6px; font-weight: 600;"></small>
-              <div id="box-preview-imagem" class="escondido" style="margin-top: 10px; padding: 8px; border: 1px dashed var(--borda-sepia); border-radius: 6px; display: inline-block; max-width: 100%;">
-                <img id="img-preview-editor" src="" alt="Pré-visualização" style="max-height: 180px; max-width: 100%; border-radius: 4px; display: block;">
-              </div>
-            </div>
-
-            <div class="campo-grimorio">
-              <label for="data-registro">Data / Era</label>
-              <input type="text" id="data-registro" placeholder="Ex: Era Atual - Ano 412" required>
-            </div>
-
-            <div class="campo-grimorio">
-              <label for="resumo">Breve Resumo (Aparece no Card)</label>
-              <textarea id="resumo" rows="2" required></textarea>
-            </div>
-
-            <div class="campo-grimorio">
-              <label for="conteudo">Texto Completo</label>
-              
-              <div class="barra-formatacao">
-                <button type="button" class="btn-formato" onclick="aplicarFormato('**', '**')"><strong>Negrito</strong></button>
-                <button type="button" class="btn-formato" onclick="aplicarFormato('*', '*')"><em>Itálico</em></button>
-                <button type="button" class="btn-formato" onclick="aplicarFormato('\n## ', '')">H2 Subtítulo</button>
-                <button type="button" class="btn-formato" onclick="aplicarFormato('\n> ', '')">❝ Citação / Rumor</button>
-                <button type="button" class="btn-formato" onclick="aplicarFormato('[[', ']]')">🔗 Wiki-Link</button>
-                <button type="button" class="btn-formato" onclick="aplicarFormato('\n---\n', '')">⚜ Divisor</button>
-              </div>
-
-              <textarea id="conteudo" rows="9" placeholder="Use **negrito**, *itálico*, ## Subtítulo, > Citação ou ---..." required></textarea>
-            </div>
-
-            <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-              <button type="submit" id="btn-salvar-artigo" class="btn-grimorio">💾 Salvar Rascunho Local</button>
-              <button type="button" id="btn-publicar-direto-gh" class="btn-grimorio" style="background: #1f6feb; border-color: #1f6feb;">
-                🚀 Publicar Direto no GitHub
-              </button>
-            </div>
-            <p id="feedback-github" style="margin-top: 12px; font-weight: 600;"></p>
-          </form>
-
-          <!-- Caixa de Exportação Manual (Fallback) -->
-          <div id="msg-publicado" class="box-editor aviso-sucesso escondido" style="margin-top: 20px;">
-            <p id="texto-status-exportacao">Registro salvo!</p>
-            <textarea id="codigo-exportado" rows="5" readonly style="width: 100%; margin-top: 10px; font-family: monospace; font-size: 0.85rem; padding: 8px;"></textarea>
-            <button type="button" id="btn-copiar-json" class="btn-copiar">Copiar Código JSON</button>
           </div>
 
-          <!-- Catálogo Completo para Editar ou Excluir Qualquer Publicação -->
-          <div class="box-editor" style="margin-top: 32px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
-              <h2 style="font-size: 1.3rem; margin: 0;">📚 Publicações & Rascunhos</h2>
-              <button type="button" id="btn-backup-geral" class="btn-copiar" style="margin: 0;">
-                ⬇️ Baixar Backup Completo (.json)
-              </button>
-            </div>
-            <div class="campo-grimorio" style="margin-bottom: 16px;">
-              <input type="text" id="filtro-catalogo-editor" placeholder="Filtrar publicações por título, categoria ou região...">
-            </div>
-            <div id="lista-rascunhos"></div>
+          <div class="campo-grupo">
+            <label for="art-titulo">Título</label>
+            <input type="text" id="art-titulo" placeholder="Ex.: A Queda de Vael'Thar">
           </div>
 
+          <div class="campo-grupo">
+            <label for="art-resumo">Resumo Curto (exibido nos cards)</label>
+            <textarea id="art-resumo" style="min-height:70px;" placeholder="Um breve parágrafo introdutório..."></textarea>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="art-conteudo">Conteúdo Completo (HTML permitido)</label>
+            <textarea id="art-conteudo" style="min-height:180px;" placeholder="<p>Escreva o registro completo aqui...</p>"></textarea>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" id="btn-publicar-artigo" class="btn-acao-primario">🚀 Salvar e Publicar Artigo no GitHub</button>
+            <button type="button" id="btn-limpar-artigo" class="btn-acao-secundario">Limpar Formulário</button>
+          </div>
+
+          <h3 style="margin-top:2rem;">Registros Existentes</h3>
+          <div id="lista-artigos-editor" class="lista-registros-editor"></div>
         </div>
+
+        <!-- ===============================================================
+             PAINEL 2: OS IMORTAIS (DEUSES DE DAGMAR)
+        =============================================================== -->
+        <div id="painel-editor-imortais" class="painel-editor secao-editor">
+          <h2 style="margin-top:0;">✨ Gerenciar Os Imortais</h2>
+          <p style="color:var(--texto-suave); font-size:0.9rem;">Cadastre as divindades de Dagmar, sua raça mortal de origem, retrato e símbolo sagrado.</p>
+
+          <input type="hidden" id="imortal-editando-id">
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="im-nome">Nome do Imortal *</label>
+              <input type="text" id="im-nome" placeholder="Ex.: Vaelgor, o Senhor das Cinzas">
+            </div>
+            <div class="campo-grupo">
+              <label for="im-raca">Raça de Origem (Campo Livre) *</label>
+              <input type="text" id="im-raca" placeholder="Ex.: Anão, Humano, Elfo, Drakhin...">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="im-epiteto">Epíteto / Títulos</label>
+              <input type="text" id="im-epiteto" placeholder="Ex.: O Primeiro Ferreiro · Guardião da Chama">
+            </div>
+            <div class="campo-grupo">
+              <label for="im-dominios">Domínios (separados por vírgula)</label>
+              <input type="text" id="im-dominios" placeholder="Ex.: Fogo, Forja, Resistência, Juramentos">
+            </div>
+          </div>
+
+          <!-- Duas Imagens Dedicadas: Retrato da Divindade & Símbolo Sagrado -->
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label>1. Imagem da Divindade (Retrato)</label>
+              <div class="box-upload-imagem">
+                <input type="text" id="im-imagem" placeholder="Caminho (ex.: img/vaelgor.webp)">
+                <input type="file" id="file-im-imagem" accept="image/*">
+                <button type="button" id="btn-upload-im-imagem" class="btn-acao-secundario">📤 Enviar Retrato para GitHub (WebP)</button>
+                <img id="preview-im-imagem" class="preview-img-editor" alt="Prévia Retrato">
+              </div>
+            </div>
+
+            <div class="campo-grupo">
+              <label>2. Imagem do Símbolo da Divindade</label>
+              <div class="box-upload-imagem">
+                <input type="text" id="im-simbolo" placeholder="Caminho (ex.: img/simbolo-vaelgor.webp)">
+                <input type="file" id="file-im-simbolo" accept="image/*">
+                <button type="button" id="btn-upload-im-simbolo" class="btn-acao-secundario">📤 Enviar Símbolo para GitHub (WebP)</button>
+                <img id="preview-im-simbolo" class="preview-img-editor" alt="Prévia Símbolo">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="im-editos">Éditos (O que os fiéis devem fazer)</label>
+              <textarea id="im-editos" style="min-height:80px;" placeholder="Ex.: Honrar a palavra empenhada..."></textarea>
+            </div>
+            <div class="campo-grupo">
+              <label for="im-anatemas">Anátemas (O que é heresia / proibido)</label>
+              <textarea id="im-anatemas" style="min-height:80px;" placeholder="Ex.: Quebrar um juramento selado..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="im-regiao-culto">Onde é mais cultuado</label>
+              <input type="text" id="im-regiao-culto" placeholder="Ex.: Dagmar (Geral) ou Nodrenya">
+            </div>
+            <div class="campo-grupo">
+              <label for="im-status">Status na Quarta Era</label>
+              <input type="text" id="im-status" placeholder="Ex.: Culto Oficial, Fé Antiga, Seita Perseguida...">
+            </div>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="im-artigo-id">Vínculo com Artigo Completo (Opcional)</label>
+            <select id="im-artigo-id">
+              <option value="">-- Nenhum artigo vinculado --</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" id="btn-salvar-imortal" class="btn-acao-primario">✨ Salvar e Publicar Imortal no GitHub</button>
+            <button type="button" id="btn-limpar-imortal" class="btn-acao-secundario">Limpar Formulário</button>
+          </div>
+
+          <h3 style="margin-top:2rem;">Imortais Cadastrados</h3>
+          <div id="lista-imortais-editor" class="lista-registros-editor"></div>
+        </div>
+
+        <!-- ===============================================================
+             PAINEL 3: FACÇÕES & GRUPOS
+        =============================================================== -->
+        <div id="painel-editor-faccoes" class="painel-editor secao-editor">
+          <h2 style="margin-top:0;">🛡️ Gerenciar Facções & Grupos</h2>
+          <p style="color:var(--texto-suave); font-size:0.9rem;">Cadastre ordens, guildas, casas nobres e grupos políticos, escolhendo uma ou múltiplas regiões de atuação.</p>
+
+          <input type="hidden" id="faccao-editando-id">
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="fac-nome">Nome da Facção *</label>
+              <input type="text" id="fac-nome" placeholder="Ex.: A Guarda da Vigília">
+            </div>
+            <div class="campo-grupo">
+              <label for="fac-tipo">Natureza / Tipo</label>
+              <input type="text" id="fac-tipo" placeholder="Ex.: Ordem Militar, Guilda Mercante, Casa Nobre...">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="fac-lema">Lema / Divisa</label>
+              <input type="text" id="fac-lema" placeholder="Ex.: Na sombra, mantemos a muralha de pé.">
+            </div>
+            <div class="campo-grupo">
+              <label for="fac-status">Status Atual</label>
+              <input type="text" id="fac-status" placeholder="Ex.: Ativa & Influente, Clandestina, Em Declínio...">
+            </div>
+          </div>
+
+          <!-- Brasão / Emblema da Facção -->
+          <div class="campo-grupo">
+            <label>Brasão / Emblema da Facção</label>
+            <div class="box-upload-imagem">
+              <input type="text" id="fac-brasao" placeholder="Caminho (ex.: img/brasao-vigilia.webp)">
+              <input type="file" id="file-fac-brasao" accept="image/*">
+              <button type="button" id="btn-upload-fac-brasao" class="btn-acao-secundario">📤 Enviar Brasão para GitHub (WebP)</button>
+              <img id="preview-fac-brasao" class="preview-img-editor" alt="Prévia Brasão">
+            </div>
+          </div>
+
+          <!-- Múltiplas Regiões de Atuação -->
+          <div class="campo-grupo">
+            <label>Regiões de Atuação (Selecione 1 ou mais)</label>
+            <div id="checkboxes-regioes-faccao" class="grid-checkbox-regioes"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="fac-sede">Sede Principal</label>
+              <input type="text" id="fac-sede" placeholder="Ex.: Torre Atalaia">
+            </div>
+            <div class="campo-grupo">
+              <label for="fac-lideranca">Liderança Atual</label>
+              <input type="text" id="fac-lideranca" placeholder="Ex.: Comandante Kaelen">
+            </div>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="fac-objetivos">Objetivos & Doutrina</label>
+            <textarea id="fac-objetivos" style="min-height:90px;" placeholder="O que a facção busca e como atua em Dagmar..."></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo-grupo">
+              <label for="fac-aliados">Aliados</label>
+              <input type="text" id="fac-aliados" placeholder="Ex.: Conselho de Mercadores">
+            </div>
+            <div class="campo-grupo">
+              <label for="fac-rivais">Rivais / Inimigos</label>
+              <input type="text" id="fac-rivais" placeholder="Ex.: Saqueadores das Cinzas">
+            </div>
+          </div>
+
+          <div class="campo-grupo">
+            <label for="fac-artigo-id">Vínculo com Artigo / Dossiê Completo (Opcional)</label>
+            <select id="fac-artigo-id">
+              <option value="">-- Nenhum artigo vinculado --</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" id="btn-salvar-faccao" class="btn-acao-primario">🛡️ Salvar e Publicar Facção no GitHub</button>
+            <button type="button" id="btn-limpar-faccao" class="btn-acao-secundario">Limpar Formulário</button>
+          </div>
+
+          <h3 style="margin-top:2rem;">Facções Cadastradas</h3>
+          <div id="lista-faccoes-editor" class="lista-registros-editor"></div>
+        </div>
+
       </div>
     </section>
   </main>
@@ -420,843 +486,560 @@
   <script src="js/dados-geografia.js"></script>
   <script src="js/dados-lore.js"></script>
   <script src="js/dados-cronicas.js"></script>
+  <script src="js/dados-poderes.js"></script>
   <script src="js/dados.js"></script>
-  <script src="js/dados-cronologia.js"></script>
   <script src="js/layout.js"></script>
+
   <script>
-    const SENHA_CORRETA = "dagmar2026";
-    const GITHUB_OWNER = "Ghurtts";
-    const GITHUB_REPO = "Dagmar";
-    const GITHUB_BRANCH = "main";
+    // =========================================================================
+    // CONFIGURAÇÃO GITHUB & HELPERS DE PUBLICAÇÃO
+    // =========================================================================
+    function carregarConfigGitHub() {
+      document.getElementById('gh-owner').value = localStorage.getItem('dagmar-gh-owner') || 'ghurtts';
+      document.getElementById('gh-repo').value = localStorage.getItem('dagmar-gh-repo') || 'Dagmar';
+      document.getElementById('gh-branch').value = localStorage.getItem('dagmar-gh-branch') || 'main';
+      document.getElementById('gh-token').value = localStorage.getItem('dagmar-gh-token') || '';
+    }
 
-    const telaLogin = document.getElementById('tela-login');
-    const formLogin = document.getElementById('form-login');
-    const erroSenha = document.getElementById('erro-senha');
-    const painelMestre = document.getElementById('painel-mestre');
-    const formArtigo = document.getElementById('form-artigo');
-    const msgPublicado = document.getElementById('msg-publicado');
-    const codigoExportado = document.getElementById('codigo-exportado');
-    const btnCopiarJson = document.getElementById('btn-copiar-json');
-    const btnBackupGeral = document.getElementById('btn-backup-geral');
-    const listaRascunhos = document.getElementById('lista-rascunhos');
-    const textareaConteudo = document.getElementById('conteudo');
-    const filtroCatalogo = document.getElementById('filtro-catalogo-editor');
-    const feedbackGithub = document.getElementById('feedback-github');
+    document.getElementById('btn-salvar-config-gh').addEventListener('click', () => {
+      localStorage.setItem('dagmar-gh-owner', document.getElementById('gh-owner').value.trim());
+      localStorage.setItem('dagmar-gh-repo', document.getElementById('gh-repo').value.trim());
+      localStorage.setItem('dagmar-gh-branch', document.getElementById('gh-branch').value.trim());
+      localStorage.setItem('dagmar-gh-token', document.getElementById('gh-token').value.trim());
+      mostrarStatus('Credenciais salvas localmente no navegador.', 'sucesso');
+    });
 
-    const bannerModoEdicao = document.getElementById('banner-modo-edicao');
-    const nomeArtigoEditando = document.getElementById('nome-artigo-editando');
-    const inputEditandoId = document.getElementById('editando-id');
-    const btnSalvarArtigo = document.getElementById('btn-salvar-artigo');
+    function mostrarStatus(msg, tipo) {
+      const box = document.getElementById('status-global-gh');
+      box.textContent = msg;
+      box.className = `status-github ${tipo}`;
+    }
 
-    // Elementos de Upload e Preview de Imagem
-    const inputImagem = document.getElementById('imagem');
-    const inputArquivoImagem = document.getElementById('input-arquivo-imagem');
-    const btnUploadImagem = document.getElementById('btn-upload-imagem');
-    const feedbackUploadImagem = document.getElementById('feedback-upload-imagem');
-    const boxPreviewImagem = document.getElementById('box-preview-imagem');
-    const imgPreviewEditor = document.getElementById('img-preview-editor');
-
-    bannerModoEdicao.style.display = 'none';
-    boxPreviewImagem.style.display = 'none';
-
-    // --- Configuração do Token GitHub ---
-    const statusTokenGh = document.getElementById('status-token-gh');
-    const boxConfigGh = document.getElementById('box-config-gh');
-    const inputGithubToken = document.getElementById('input-github-token');
-
-    function atualizarStatusToken() {
-      const token = localStorage.getItem('dagmar_gh_token');
-      if (token) {
-        statusTokenGh.innerHTML = `<span style="color: #2ea043; font-weight: bold;">● Conectado ao repositório ${GITHUB_OWNER}/${GITHUB_REPO}</span>`;
-        inputGithubToken.value = token;
-      } else {
-        statusTokenGh.innerText = "Nenhum token configurado ainda.";
+    function obterCredenciais() {
+      const owner = document.getElementById('gh-owner').value.trim();
+      const repo = document.getElementById('gh-repo').value.trim();
+      const branch = document.getElementById('gh-branch').value.trim() || 'main';
+      const token = document.getElementById('gh-token').value.trim();
+      if (!owner || !repo || !token) {
+        throw new Error('Preencha Owner, Repositório e Token do GitHub antes de publicar.');
       }
+      return { owner, repo, branch, token };
     }
 
-    document.getElementById('btn-toggle-config-gh').addEventListener('click', () => {
-      boxConfigGh.classList.toggle('escondido');
-    });
-
-    document.getElementById('btn-salvar-token-gh').addEventListener('click', () => {
-      const val = inputGithubToken.value.trim();
-      if (!val) return;
-      localStorage.setItem('dagmar_gh_token', val);
-      atualizarStatusToken();
-      boxConfigGh.classList.add('escondido');
-    });
-
-    // --- Atualizador Rápido do Estado do Mundo (Data, Estação, Lynlyf, Yggfret e Clima) ---
-    const boxEstadoMundo = document.getElementById('box-estado-mundo');
-    const feedbackMundoGh = document.getElementById('feedback-mundo-gh');
-
-    document.getElementById('btn-toggle-mundo').addEventListener('click', () => {
-      boxEstadoMundo.classList.toggle('escondido');
-    });
-
-    function preencherCamposEstadoMundo() {
-      if (typeof ESTADO_CAMPANHA_DAGMAR === 'undefined') return;
-      const est = ESTADO_CAMPANHA_DAGMAR;
-
-      document.getElementById('mundo-ativo').checked = est.ativo !== false;
-      document.getElementById('mundo-dia').value = est.dia || '';
-      document.getElementById('mundo-mes').value = est.mes || '';
-      document.getElementById('mundo-ano').value = est.ano || '';
-      document.getElementById('mundo-era').value = est.era || '';
-      if (est.estacao) document.getElementById('mundo-estacao').value = est.estacao;
-      if (est.luaLynlyf) document.getElementById('mundo-lua-lynlyf').value = est.luaLynlyf;
-      if (est.luaYggfret) document.getElementById('mundo-lua-yggfret').value = est.luaYggfret;
-      document.getElementById('mundo-clima').value = est.climaAtual || '';
+    function utf8ParaBase64(str) {
+      return btoa(unescape(encodeURIComponent(str)));
     }
 
-    document.getElementById('btn-publicar-mundo-gh').addEventListener('click', async () => {
-      const novoEstado = {
-        ativo: document.getElementById('mundo-ativo').checked,
-        dia: document.getElementById('mundo-dia').value.trim(),
-        mes: document.getElementById('mundo-mes').value.trim(),
-        ano: document.getElementById('mundo-ano').value.trim(),
-        era: document.getElementById('mundo-era').value.trim(),
-        estacao: document.getElementById('mundo-estacao').value,
-        luaLynlyf: document.getElementById('mundo-lua-lynlyf').value,
-        luaYggfret: document.getElementById('mundo-lua-yggfret').value,
-        climaAtual: document.getElementById('mundo-clima').value.trim()
+    async function publicarArquivoGitHub(caminhoArquivo, conteudoBase64, mensagemCommit) {
+      const { owner, repo, branch, token } = obterCredenciais();
+      const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${caminhoArquivo}`;
+
+      let shaAtual = null;
+      const respGet = await fetch(`${apiUrl}?ref=${branch}`, {
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github.v3+json' }
+      });
+      if (respGet.ok) {
+        const dadosExistentes = await respGet.json();
+        shaAtual = dadosExistentes.sha;
+      }
+
+      const body = {
+        message: mensagemCommit,
+        content: conteudoBase64,
+        branch: branch
       };
+      if (shaAtual) body.sha = shaAtual;
 
-      const regioesLista = typeof REGIOES_DAGMAR !== 'undefined'
-        ? REGIOES_DAGMAR
-        : [
-            "Rotheim", "Acar", "Estren", "Broenia", "Eshen",
-            "Asharya", "Rokesh", "Nodrenya", "Venygrad", "Ugradh",
-            "Ethugar", "Adrary", "Tadror", "Ustrya", "Mvelym",
-            "Edrya", "Ilha de Shairion", "Ilha de Camnorr", "Ilha de Arvellian"
-          ];
-
-      const conteudoDadosJs = `// =========================================================================
-// LISTA OFICIAL DAS 19 REGIÕES DE DAGMAR
-// =========================================================================
-const REGIOES_DAGMAR = ${JSON.stringify(regioesLista, null, 2)};
-
-// =========================================================================
-// ESTADO ATUAL DO MUNDO DE DAGMAR (Atualizado via Escrivaninha)
-// =========================================================================
-const ESTADO_CAMPANHA_DAGMAR = ${JSON.stringify(novoEstado, null, 2)};
-
-// =========================================================================
-// CONSOLIDADOR GLOBAL DE TODOS OS ARTIGOS (Oficiais + Editados/Locais)
-// =========================================================================
-const artigosIniciais = [
-  ...(typeof artigosGeografia !== "undefined" ? artigosGeografia : []),
-  ...(typeof artigosLore !== "undefined" ? artigosLore : []),
-  ...(typeof artigosCronicas !== "undefined" ? artigosCronicas : [])
-];
-
-function obterTodosArtigos() {
-  const salvosLocais = JSON.parse(localStorage.getItem("dagmar_artigos")) || [];
-  const idsEditados = new Set(salvosLocais.map(art => art.id));
-  const oficiaisSemDuplicar = artigosIniciais.filter(art => !idsEditados.has(art.id));
-  return [...salvosLocais, ...oficiaisSemDuplicar];
-}
-`;
-
-      feedbackMundoGh.style.color = "var(--tinta-principal)";
-      feedbackMundoGh.innerText = "⏳ Atualizando calendário, luas e clima em js/dados.js...";
-
-      try {
-        await enviarArquivoParaGithub(
-          "js/dados.js",
-          conteudoDadosJs,
-          `Atualiza estado do mundo: ${novoEstado.dia} de ${novoEstado.mes}, Ano ${novoEstado.ano}`
-        );
-
-        Object.assign(ESTADO_CAMPANHA_DAGMAR, novoEstado);
-        carregarLayout();
-
-        feedbackMundoGh.style.color = "#2ea043";
-        feedbackMundoGh.innerText = "✅ Estado do mundo publicado no GitHub! A faixa superior já foi atualizada.";
-      } catch (erro) {
-        feedbackMundoGh.style.color = "var(--carmesim)";
-        feedbackMundoGh.innerText = `❌ Erro: ${erro.message}`;
-      }
-    });
-
-    // --- Gerenciador da Linha do Tempo (Cronologia & Eras) ---
-    const boxCronologiaEditor = document.getElementById('box-cronologia-editor');
-    const selectCronoEra = document.getElementById('crono-era');
-    const selectCronoArtigo = document.getElementById('crono-artigo');
-    const formMarcoCronologia = document.getElementById('form-marco-cronologia');
-    const inputCronoEditandoId = document.getElementById('crono-editando-id');
-    const btnCancelarEdicaoCrono = document.getElementById('btn-cancelar-edicao-crono');
-    const feedbackCronologiaGh = document.getElementById('feedback-cronologia-gh');
-    const listaMarcosCronologiaEditor = document.getElementById('lista-marcos-cronologia-editor');
-    const listaErasCadastradas = document.getElementById('lista-eras-cadastradas');
-
-    document.getElementById('btn-toggle-cronologia').addEventListener('click', () => {
-      boxCronologiaEditor.classList.toggle('escondido');
-    });
-
-    function inicializarPainelCronologia() {
-      if (typeof obterErasCronologia !== 'function') return;
-      atualizarSelectErasCronologia();
-
-      selectCronoArtigo.innerHTML = `<option value="">Nenhum artigo vinculado</option>`;
-      obterTodosArtigos().forEach(art => {
-        selectCronoArtigo.innerHTML += `<option value="${art.id}">[${art.categoria.toUpperCase()}] ${art.titulo}</option>`;
+      const respPut = await fetch(apiUrl, {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github.v3+json',
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(body)
       });
 
-      renderizarListaMarcosCronologia();
+      if (!respPut.ok) {
+        const erro = await respPut.json();
+        throw new Error(erro.message || 'Erro ao enviar arquivo para o GitHub.');
+      }
     }
 
-    function atualizarSelectErasCronologia() {
-      const eras = obterErasCronologia();
-      selectCronoEra.innerHTML = eras.map(e => `<option value="${e.id}">${e.ordem}. ${e.nome}</option>`).join('');
-
-      listaErasCadastradas.innerHTML = eras.map(e => `
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #1c2028; border: 1px solid var(--borda-sepia); border-radius: 3px; font-size: 0.88rem;">
-          <span><strong>${e.ordem}. ${e.nome}</strong> ${e.subtitulo ? `— <em>${e.subtitulo}</em>` : ''}</span>
-          <button type="button" class="btn-excluir" style="padding: 3px 8px; font-size: 0.78rem;" onclick="removerEraCronologia('${e.id}')">🗑️ Remover</button>
-        </div>
-      `).join('');
-    }
-
-    document.getElementById('btn-adicionar-era').addEventListener('click', () => {
-      const nome = document.getElementById('nova-era-nome').value.trim();
-      if (!nome) {
-        alert("Digite o nome da Era.");
+    // Conversor de imagem para WebP e Upload para pasta img/
+    async function enviarImagemWebpGitHub(inputFile, inputDestino, imgPreview, prefixoNome) {
+      const arquivo = inputFile.files[0];
+      if (!arquivo) {
+        mostrarStatus('Selecione um arquivo de imagem primeiro.', 'erro');
         return;
       }
-      const ordem = Number(document.getElementById('nova-era-ordem').value) || 1;
-      const subtitulo = document.getElementById('nova-era-subtitulo').value.trim();
-      const id = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
-
-      const erasAtuais = obterErasCronologia();
-      erasAtuais.push({ id, ordem, nome, subtitulo });
-      localStorage.setItem("dagmar_cronologia_eras", JSON.stringify(erasAtuais));
-
-      document.getElementById('nova-era-nome').value = '';
-      document.getElementById('nova-era-subtitulo').value = '';
-      atualizarSelectErasCronologia();
-      selectCronoEra.value = id;
-    });
-
-    function removerEraCronologia(eraId) {
-      const eras = obterErasCronologia();
-      if (eras.length <= 1) {
-        alert("É necessário manter pelo menos uma Era na linha do tempo.");
-        return;
-      }
-      if (!confirm("Remover esta Era da lista?")) return;
-      const restantes = eras.filter(e => e.id !== eraId);
-      localStorage.setItem("dagmar_cronologia_eras", JSON.stringify(restantes));
-      atualizarSelectErasCronologia();
-      renderizarListaMarcosCronologia();
-    }
-
-    function renderizarListaMarcosCronologia() {
-      const eras = obterErasCronologia();
-      const mapaEras = new Map(eras.map(e => [e.id, e.nome]));
-      const marcos = [...obterMarcosCronologia()].sort((a, b) => (Number(a.anoNumerico) || 0) - (Number(b.anoNumerico) || 0));
-
-      if (marcos.length === 0) {
-        listaMarcosCronologiaEditor.innerHTML = `<small style="color: var(--tinta-suave);">Nenhum marco cadastrado ainda.</small>`;
-        return;
-      }
-
-      listaMarcosCronologiaEditor.innerHTML = marcos.map(m => `
-        <div class="item-rascunho">
-          <div>
-            <strong>${m.titulo}</strong> <span style="color: var(--ouro-velho);">(${m.dataExibicao})</span><br>
-            <small style="color: var(--tinta-suave);">
-              ${mapaEras.get(m.eraId) || m.eraId} • ${m.regiao || 'Dagmar'}
-            </small>
-          </div>
-          <div class="acoes-rascunho">
-            <button type="button" class="btn-formato" onclick="editarMarcoCronologia(${m.id})">✏️ Editar</button>
-            <button type="button" class="btn-excluir" onclick="excluirMarcoCronologia(${m.id})">🗑️ Excluir</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function editarMarcoCronologia(id) {
-      const marco = obterMarcosCronologia().find(m => m.id === id);
-      if (!marco) return;
-
-      inputCronoEditandoId.value = marco.id;
-      selectCronoEra.value = marco.eraId;
-      document.getElementById('crono-ano-num').value = marco.anoNumerico;
-      document.getElementById('crono-data-texto').value = marco.dataExibicao;
-      document.getElementById('crono-titulo').value = marco.titulo;
-      document.getElementById('crono-tipo').value = marco.tipoEvento || 'fundacao';
-      document.getElementById('crono-regiao').value = marco.regiao || 'Dagmar (Geral)';
-      selectCronoArtigo.value = marco.artigoId ? String(marco.artigoId) : '';
-      document.getElementById('crono-resumo').value = marco.resumo || '';
-
-      btnCancelarEdicaoCrono.classList.remove('escondido');
-      formMarcoCronologia.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function cancelarEdicaoMarcoCrono() {
-      inputCronoEditandoId.value = '';
-      formMarcoCronologia.reset();
-      btnCancelarEdicaoCrono.classList.add('escondido');
-    }
-
-    btnCancelarEdicaoCrono.addEventListener('click', cancelarEdicaoMarcoCrono);
-
-    function excluirMarcoCronologia(id) {
-      if (!confirm("Remover este marco da Linha do Tempo?")) return;
-      const restantes = obterMarcosCronologia().filter(m => m.id !== id);
-      localStorage.setItem("dagmar_cronologia_marcos", JSON.stringify(restantes));
-      renderizarListaMarcosCronologia();
-    }
-
-    formMarcoCronologia.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const idExistente = inputCronoEditandoId.value ? Number(inputCronoEditandoId.value) : null;
-      const artigoVal = selectCronoArtigo.value;
-
-      const novoMarco = {
-        id: idExistente || Date.now(),
-        eraId: selectCronoEra.value,
-        anoNumerico: Number(document.getElementById('crono-ano-num').value),
-        dataExibicao: document.getElementById('crono-data-texto').value.trim(),
-        titulo: document.getElementById('crono-titulo').value.trim(),
-        tipoEvento: document.getElementById('crono-tipo').value,
-        regiao: document.getElementById('crono-regiao').value,
-        resumo: document.getElementById('crono-resumo').value.trim(),
-        artigoId: artigoVal ? Number(artigoVal) : null
-      };
-
-      const marcosAtuais = obterMarcosCronologia();
-      const idx = marcosAtuais.findIndex(m => m.id === novoMarco.id);
-      if (idx >= 0) {
-        marcosAtuais[idx] = novoMarco;
-      } else {
-        marcosAtuais.push(novoMarco);
-      }
-
-      localStorage.setItem("dagmar_cronologia_marcos", JSON.stringify(marcosAtuais));
-      cancelarEdicaoMarcoCrono();
-      renderizarListaMarcosCronologia();
-
-      feedbackCronologiaGh.style.color = "var(--ouro-velho)";
-      feedbackCronologiaGh.innerText = "💾 Marco salvo na lista! Clique em 'Publicar Linha do Tempo no GitHub' para tornar oficial.";
-    });
-
-    document.getElementById('btn-publicar-cronologia-gh').addEventListener('click', async () => {
-      const eras = obterErasCronologia();
-      const marcos = obterMarcosCronologia();
-
-      const conteudoCronologiaJs = `// =========================================================================
-// ERAS OFICIAIS DE DAGMAR (Editáveis pela Escrivaninha)
-// =========================================================================
-const ERAS_DAGMAR = ${JSON.stringify(eras, null, 2)};
-
-// =========================================================================
-// MARCOS HISTÓRICOS DA LINHA DO TEMPO (Publicados via Escrivaninha)
-// =========================================================================
-const marcosCronologiaIniciais = ${JSON.stringify(marcos, null, 2)};
-
-function obterErasCronologia() {
-  const erasLocais = JSON.parse(localStorage.getItem("dagmar_cronologia_eras"));
-  const base = Array.isArray(erasLocais) && erasLocais.length > 0 ? erasLocais : ERAS_DAGMAR;
-  return [...base].sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
-}
-
-function obterMarcosCronologia() {
-  const salvosLocais = JSON.parse(localStorage.getItem("dagmar_cronologia_marcos"));
-  if (Array.isArray(salvosLocais)) {
-    return salvosLocais;
-  }
-  return [...marcosCronologiaIniciais];
-}
-`;
-
-      feedbackCronologiaGh.style.color = "var(--tinta-principal)";
-      feedbackCronologiaGh.innerText = "⏳ Publicando Eras e Marcos em js/dados-cronologia.js...";
 
       try {
-        await enviarArquivoParaGithub(
-          "js/dados-cronologia.js",
-          conteudoCronologiaJs,
-          "Atualiza Linha do Tempo de Dagmar"
-        );
-
-        localStorage.removeItem("dagmar_cronologia_eras");
-        localStorage.removeItem("dagmar_cronologia_marcos");
-
-        ERAS_DAGMAR.length = 0;
-        ERAS_DAGMAR.push(...eras);
-        marcosCronologiaIniciais.length = 0;
-        marcosCronologiaIniciais.push(...marcos);
-
-        feedbackCronologiaGh.style.color = "#2ea043";
-        feedbackCronologiaGh.innerText = "✅ Linha do Tempo publicada oficialmente no GitHub! O site atualiza em ~45 segundos.";
-        renderizarListaMarcosCronologia();
-      } catch (erro) {
-        feedbackCronologiaGh.style.color = "var(--carmesim)";
-        feedbackCronologiaGh.innerText = `❌ Erro: ${erro.message}`;
-      }
-    });
-
-    // --- Preview, Compressão e Upload Direto de Imagem para img/ ---
-    function atualizarPreviewImagem(src) {
-      const urlLimpa = (src || '').trim();
-      if (!urlLimpa) {
-        boxPreviewImagem.style.display = 'none';
-        boxPreviewImagem.classList.add('escondido');
-        imgPreviewEditor.src = '';
-        return;
-      }
-      imgPreviewEditor.src = urlLimpa;
-      boxPreviewImagem.style.display = 'inline-block';
-      boxPreviewImagem.classList.remove('escondido');
-    }
-
-    imgPreviewEditor.addEventListener('error', () => {
-      boxPreviewImagem.style.display = 'none';
-    });
-
-    inputImagem.addEventListener('input', () => {
-      atualizarPreviewImagem(inputImagem.value);
-    });
-
-    function sanitizarNomeArquivo(nomeOriginal) {
-      const semExtensao = nomeOriginal.replace(/\.[^/.]+$/, "");
-      const limpo = semExtensao
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 40) || "imagem-dagmar";
-      return `${limpo}-${Date.now()}.webp`;
-    }
-
-    function comprimirParaWebP(arquivo, larguraMax = 1600, qualidade = 0.85) {
-      return new Promise((resolve, reject) => {
-        const leitor = new FileReader();
-        leitor.onerror = () => reject(new Error("Não foi possível ler o arquivo de imagem."));
-        leitor.onload = (ev) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("Arquivo inválido ou formato não suportado."));
-          img.onload = () => {
-            let largura = img.width;
-            let altura = img.height;
-
-            if (largura > larguraMax) {
-              altura = Math.round((altura * larguraMax) / largura);
-              largura = larguraMax;
-            }
-
-            const canvas = document.createElement('canvas');
-            canvas.width = largura;
-            canvas.height = altura;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, largura, altura);
-
-            const dataUrl = canvas.toDataURL('image/webp', qualidade);
-            const base64Puro = dataUrl.split(',')[1];
-            const bytesEstimados = Math.round((base64Puro.length * 3) / 4);
-
-            resolve({
-              dataUrl,
-              base64Puro,
-              tamanhoFinalKB: Math.max(1, Math.round(bytesEstimados / 1024))
-            });
+        mostrarStatus('Convertendo imagem para WebP e enviando ao GitHub...', 'sucesso');
+        const base64Webp = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 900;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                else { w = Math.round(w * maxDim / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const dataUrl = canvas.toDataURL('image/webp', 0.85);
+              resolve(dataUrl.split(',')[1]);
+            };
+            img.onerror = reject;
+            img.src = e.target.result;
           };
-          img.src = ev.target.result;
-        };
-        leitor.readAsDataURL(arquivo);
-      });
+          reader.onerror = reject;
+          reader.readAsDataURL(arquivo);
+        });
+
+        const slug = arquivo.name.replace(/\.[^/.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const caminhoDestino = `img/${prefixoNome}-${slug}-${Date.now().toString().slice(-4)}.webp`;
+
+        await publicarArquivoGitHub(caminhoDestino, base64Webp, `Upload de imagem ${caminhoDestino}`);
+        inputDestino.value = caminhoDestino;
+        imgPreview.src = `data:image/webp;base64,${base64Webp}`;
+        imgPreview.style.display = 'block';
+        mostrarStatus(`Imagem enviada com sucesso: ${caminhoDestino}`, 'sucesso');
+      } catch (err) {
+        mostrarStatus(err.message, 'erro');
+      }
     }
 
-    async function enviarBase64ParaGithub(caminhoArquivo, base64Puro, mensagemCommit) {
-      const token = localStorage.getItem('dagmar_gh_token');
-      if (!token) {
-        boxConfigGh.classList.remove('escondido');
-        throw new Error("Configure seu Personal Access Token do GitHub acima primeiro!");
-      }
-
-      const apiUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/${caminhoArquivo}`;
-      const headers = {
-        "Authorization": `Bearer ${token}`,
-        "Accept": "application/vnd.github+json",
-        "Content-Type": "application/json"
-      };
-
-      const getResp = await fetch(`${apiUrl}?ref=${GITHUB_BRANCH}`, { headers });
-      let shaAtual = undefined;
-      if (getResp.ok) {
-        const fileData = await getResp.json();
-        shaAtual = fileData.sha;
-      }
-
-      const putResp = await fetch(apiUrl, {
-        method: "PUT",
-        headers,
-        body: JSON.stringify({
-          message: mensagemCommit,
-          content: base64Puro,
-          sha: shaAtual,
-          branch: GITHUB_BRANCH
-        })
+    // =========================================================================
+    // NAVEGAÇÃO ENTRE ABAS DA ESCRIVANINHA
+    // =========================================================================
+    document.querySelectorAll('.btn-aba-editor').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.btn-aba-editor').forEach(b => b.classList.remove('ativo'));
+        document.querySelectorAll('.secao-editor').forEach(s => s.classList.remove('ativa'));
+        btn.classList.add('ativo');
+        document.getElementById(btn.dataset.painel).classList.add('ativa');
       });
-
-      if (!putResp.ok) {
-        const err = await putResp.json();
-        throw new Error(err.message || "Falha ao enviar arquivo para o GitHub.");
-      }
-      return await putResp.json();
-    }
-
-    btnUploadImagem.addEventListener('click', () => {
-      inputArquivoImagem.click();
     });
 
-    inputArquivoImagem.addEventListener('change', async (e) => {
-      const arquivo = e.target.files[0];
-      if (!arquivo) return;
+    // =========================================================================
+    // ESTADO EM MEMÓRIA & SINCRONIZAÇÃO DE PODERES (js/dados-poderes.js)
+    // =========================================================================
+    let imortaisEmMemoria = typeof DADOS_IMORTAIS !== 'undefined' ? [...DADOS_IMORTAIS] : [];
+    let faccoesEmMemoria = typeof DADOS_FACCOES !== 'undefined' ? [...DADOS_FACCOES] : [];
 
-      const tamanhoOriginalKB = Math.max(1, Math.round(arquivo.size / 1024));
-      btnUploadImagem.disabled = true;
-      btnUploadImagem.innerText = "⏳ Otimizando e enviando...";
-      feedbackUploadImagem.style.color = "var(--tinta-principal)";
-      feedbackUploadImagem.innerText = `Comprimindo "${arquivo.name}" (${tamanhoOriginalKB} KB) para WebP...`;
+    async function sincronizarArquivoPoderes(mensagemCommit) {
+      const conteudoJs = `// =========================================================================
+// PODERES DE DAGMAR — OS IMORTAIS & FACÇÕES
+// =========================================================================
+// Este arquivo é atualizado automaticamente pela Escrivaninha (editor.html)
+// =========================================================================
+
+const DADOS_IMORTAIS = ${JSON.stringify(imortaisEmMemoria, null, 2)};
+
+const DADOS_FACCOES = ${JSON.stringify(faccoesEmMemoria, null, 2)};
+`;
+      await publicarArquivoGitHub('js/dados-poderes.js', utf8ParaBase64(conteudoJs), mensagemCommit);
+    }
+
+    // =========================================================================
+    // POPULAR SELECTS DE REGIÕES E VÍNCULOS DE ARTIGOS
+    // =========================================================================
+    function popularOpcoesGlobais() {
+      const regioes = typeof REGIOES_DAGMAR !== 'undefined' ? REGIOES_DAGMAR : ['Dagmar (Geral)', 'Nodrenya', 'Ethugar'];
+
+      // Select de região nos artigos
+      const selSubregiao = document.getElementById('art-subregiao');
+      selSubregiao.innerHTML = regioes.map(r => `<option value="${r}">${r}</option>`).join('');
+
+      // Checkboxes de múltiplas regiões nas facções
+      const boxRegioesFac = document.getElementById('checkboxes-regioes-faccao');
+      boxRegioesFac.innerHTML = regioes.map(r => `
+        <label class="item-check-regiao">
+          <input type="checkbox" name="fac-regiao-check" value="${r}">
+          <span>${r}</span>
+        </label>
+      `).join('');
+
+      // Selects de vínculo com artigo
+      const artigos = typeof obterTodosArtigos === 'function' ? obterTodosArtigos() : [];
+      const optionsArtigos = `<option value="">-- Nenhum artigo vinculado --</option>` +
+        artigos.map(a => `<option value="${a.id}">[${a.categoria.toUpperCase()}] ${a.titulo}</option>`).join('');
+
+      document.getElementById('im-artigo-id').innerHTML = optionsArtigos;
+      document.getElementById('fac-artigo-id').innerHTML = optionsArtigos;
+    }
+
+    // =========================================================================
+    // CRUD: OS IMORTAIS
+    // =========================================================================
+    document.getElementById('btn-upload-im-imagem').addEventListener('click', () => {
+      enviarImagemWebpGitHub(
+        document.getElementById('file-im-imagem'),
+        document.getElementById('im-imagem'),
+        document.getElementById('preview-im-imagem'),
+        'imortal'
+      );
+    });
+
+    document.getElementById('btn-upload-im-simbolo').addEventListener('click', () => {
+      enviarImagemWebpGitHub(
+        document.getElementById('file-im-simbolo'),
+        document.getElementById('im-simbolo'),
+        document.getElementById('preview-im-simbolo'),
+        'simbolo'
+      );
+    });
+
+    function limparFormImortal() {
+      document.getElementById('imortal-editando-id').value = '';
+      document.getElementById('im-nome').value = '';
+      document.getElementById('im-raca').value = '';
+      document.getElementById('im-epiteto').value = '';
+      document.getElementById('im-dominios').value = '';
+      document.getElementById('im-imagem').value = '';
+      document.getElementById('im-simbolo').value = '';
+      document.getElementById('im-editos').value = '';
+      document.getElementById('im-anatemas').value = '';
+      document.getElementById('im-regiao-culto').value = '';
+      document.getElementById('im-status').value = '';
+      document.getElementById('im-artigo-id').value = '';
+      document.getElementById('preview-im-imagem').style.display = 'none';
+      document.getElementById('preview-im-simbolo').style.display = 'none';
+    }
+
+    document.getElementById('btn-limpar-imortal').addEventListener('click', limparFormImortal);
+
+    function renderizarListaImortaisEditor() {
+      const container = document.getElementById('lista-imortais-editor');
+      if (imortaisEmMemoria.length === 0) {
+        container.innerHTML = `<p style="color:var(--texto-suave);">Nenhum Imortal cadastrado.</p>`;
+        return;
+      }
+
+      container.innerHTML = imortaisEmMemoria.map(im => `
+        <div class="item-registro-editor">
+          <div>
+            <strong>${im.nome}</strong>
+            <span style="color:var(--texto-suave); font-size:0.85rem;"> · Raça: ${im.raca || 'N/A'}</span>
+          </div>
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" class="btn-acao-secundario" onclick="editarImortal('${im.id}')">✏️ Editar</button>
+            <button type="button" class="btn-perigo" onclick="excluirImortal('${im.id}')">🗑️ Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.editarImortal = function(id) {
+      const im = imortaisEmMemoria.find(item => item.id === id);
+      if (!im) return;
+      document.getElementById('imortal-editando-id').value = im.id;
+      document.getElementById('im-nome').value = im.nome || '';
+      document.getElementById('im-raca').value = im.raca || '';
+      document.getElementById('im-epiteto').value = im.epiteto || '';
+      document.getElementById('im-dominios').value = (im.dominios || []).join(', ');
+      document.getElementById('im-imagem').value = im.imagem || '';
+      document.getElementById('im-simbolo').value = im.simbolo || '';
+      document.getElementById('im-editos').value = im.editos || '';
+      document.getElementById('im-anatemas').value = im.anatemas || '';
+      document.getElementById('im-regiao-culto').value = im.regiaoCulto || '';
+      document.getElementById('im-status').value = im.status || '';
+      document.getElementById('im-artigo-id').value = im.artigoId || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.excluirImortal = async function(id) {
+      if (!confirm('Deseja realmente excluir este Imortal e atualizar o GitHub?')) return;
+      try {
+        imortaisEmMemoria = imortaisEmMemoria.filter(item => item.id !== id);
+        await sincronizarArquivoPoderes(`Removido Imortal (${id})`);
+        renderizarListaImortaisEditor();
+        mostrarStatus('Imortal removido e publicado no GitHub!', 'sucesso');
+      } catch (err) {
+        mostrarStatus(err.message, 'erro');
+      }
+    };
+
+    document.getElementById('btn-salvar-imortal').addEventListener('click', async () => {
+      const nome = document.getElementById('im-nome').value.trim();
+      const raca = document.getElementById('im-raca').value.trim();
+      if (!nome || !raca) {
+        mostrarStatus('Preencha pelo menos o Nome e a Raça de Origem do Imortal.', 'erro');
+        return;
+      }
+
+      const idExistente = document.getElementById('imortal-editando-id').value;
+      const dominiosArray = document.getElementById('im-dominios').value
+        .split(',')
+        .map(d => d.trim())
+        .filter(Boolean);
+
+      const registro = {
+        id: idExistente || `imortal-${Date.now()}`,
+        nome,
+        epiteto: document.getElementById('im-epiteto').value.trim(),
+        raca,
+        imagem: document.getElementById('im-imagem').value.trim(),
+        simbolo: document.getElementById('im-simbolo').value.trim(),
+        dominios: dominiosArray,
+        editos: document.getElementById('im-editos').value.trim(),
+        anatemas: document.getElementById('im-anatemas').value.trim(),
+        status: document.getElementById('im-status').value.trim(),
+        regiaoCulto: document.getElementById('im-regiao-culto').value.trim(),
+        artigoId: document.getElementById('im-artigo-id').value
+      };
 
       try {
-        const { dataUrl, base64Puro, tamanhoFinalKB } = await comprimirParaWebP(arquivo);
-        atualizarPreviewImagem(dataUrl);
-
-        const nomeFinal = sanitizarNomeArquivo(arquivo.name);
-        const caminhoDestino = `img/${nomeFinal}`;
-
-        feedbackUploadImagem.innerText = `Enviando ${caminhoDestino} (${tamanhoOriginalKB} KB → ${tamanhoFinalKB} KB) para o GitHub...`;
-
-        await enviarBase64ParaGithub(
-          caminhoDestino,
-          base64Puro,
-          `Adiciona imagem: ${nomeFinal}`
-        );
-
-        inputImagem.value = caminhoDestino;
-        feedbackUploadImagem.style.color = "#2ea043";
-        feedbackUploadImagem.innerText = `✅ Imagem salva em "${caminhoDestino}" (${tamanhoOriginalKB} KB → ${tamanhoFinalKB} KB)!`;
-      } catch (erro) {
-        feedbackUploadImagem.style.color = "var(--carmesim)";
-        feedbackUploadImagem.innerText = `❌ Erro no upload: ${erro.message}`;
-      } finally {
-        btnUploadImagem.disabled = false;
-        btnUploadImagem.innerText = "📤 Enviar Imagem do PC";
-        inputArquivoImagem.value = '';
-      }
-    });
-
-    // --- Funções Auxiliares ---
-    function aplicarFormato(prefixo, sufixo) {
-      const inicio = textareaConteudo.selectionStart;
-      const fim = textareaConteudo.selectionEnd;
-      const textoAtual = textareaConteudo.value;
-      const selecionado = textoAtual.substring(inicio, fim) || "texto";
-
-      textareaConteudo.value =
-        textoAtual.substring(0, inicio) +
-        prefixo + selecionado + sufixo +
-        textoAtual.substring(fim);
-
-      textareaConteudo.focus();
-    }
-
-    function desbloquearEditor() {
-      telaLogin.classList.add('escondido');
-      painelMestre.classList.remove('escondido');
-      atualizarStatusToken();
-      preencherCamposEstadoMundo();
-      inicializarPainelCronologia();
-      renderizarCatalogoCompleto();
-
-      const params = new URLSearchParams(window.location.search);
-      const editarIdParam = params.get('editarId');
-      if (editarIdParam) {
-        carregarArtigoParaEdicao(Number(editarIdParam));
-      }
-    }
-
-    if (sessionStorage.getItem('dagmar_mestre_ok') === 'true') {
-      desbloquearEditor();
-    }
-
-    formLogin.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (document.getElementById('senha-mestre').value === SENHA_CORRETA) {
-        sessionStorage.setItem('dagmar_mestre_ok', 'true');
-        desbloquearEditor();
-      } else {
-        erroSenha.classList.remove('escondido');
-      }
-    });
-
-    function lerDadosFormulario() {
-      const idExistente = inputEditandoId.value ? Number(inputEditandoId.value) : null;
-      return {
-        id: idExistente || Date.now(),
-        titulo: document.getElementById('titulo').value.trim(),
-        categoria: document.getElementById('categoria').value,
-        subregiao: document.getElementById('subregiao').value,
-        campanha: document.getElementById('campanha').value.trim() || 'Geral',
-        sessao: document.getElementById('sessao').value.trim() || 'Registro',
-        imagem: inputImagem.value.trim(),
-        resumo: document.getElementById('resumo').value.trim(),
-        textoCompleto: textareaConteudo.value,
-        data: document.getElementById('data-registro').value.trim()
-      };
-    }
-
-    function carregarArtigoParaEdicao(id) {
-      const alvo = obterTodosArtigos().find(a => a.id === id);
-      if (!alvo) return;
-
-      inputEditandoId.value = alvo.id;
-      document.getElementById('titulo').value = alvo.titulo || '';
-      document.getElementById('categoria').value = alvo.categoria || 'cronicas';
-      document.getElementById('subregiao').value = alvo.subregiao || 'Dagmar (Geral)';
-      document.getElementById('campanha').value = alvo.campanha || 'Terras-Sem Nome';
-      document.getElementById('sessao').value = alvo.sessao || '';
-      inputImagem.value = alvo.imagem || '';
-      atualizarPreviewImagem(alvo.imagem || '');
-      feedbackUploadImagem.innerText = '';
-      document.getElementById('data-registro').value = alvo.data || '';
-      document.getElementById('resumo').value = alvo.resumo || '';
-      textareaConteudo.value = alvo.textoCompleto || alvo.resumo || '';
-
-      nomeArtigoEditando.innerText = `${alvo.titulo} (ID: ${alvo.id})`;
-      bannerModoEdicao.style.display = 'flex';
-      bannerModoEdicao.classList.remove('escondido');
-      btnSalvarArtigo.innerText = "💾 Salvar Rascunho Local";
-
-      formArtigo.scrollIntoView({ behavior: 'smooth' });
-    }
-
-    function cancelarEdicao() {
-      inputEditandoId.value = '';
-      formArtigo.reset();
-      atualizarPreviewImagem('');
-      feedbackUploadImagem.innerText = '';
-      bannerModoEdicao.style.display = 'none';
-      bannerModoEdicao.classList.add('escondido');
-      btnSalvarArtigo.innerText = "💾 Salvar Rascunho Local";
-      window.history.replaceState({}, '', 'editor.html');
-    }
-
-    document.getElementById('btn-cancelar-edicao').addEventListener('click', cancelarEdicao);
-
-    // --- Salvar Apenas Localmente ---
-    formArtigo.addEventListener('submit', (evento) => {
-      evento.preventDefault();
-      const artigoSalvo = lerDadosFormulario();
-
-      const artigosLocais = JSON.parse(localStorage.getItem('dagmar_artigos')) || [];
-      const indiceLocal = artigosLocais.findIndex(a => a.id === artigoSalvo.id);
-
-      if (indiceLocal >= 0) {
-        artigosLocais[indiceLocal] = artigoSalvo;
-      } else {
-        artigosLocais.unshift(artigoSalvo);
-      }
-
-      localStorage.setItem('dagmar_artigos', JSON.stringify(artigosLocais));
-      codigoExportado.value = JSON.stringify(artigoSalvo, null, 2) + ",";
-      msgPublicado.classList.remove('escondido');
-      cancelarEdicao();
-      renderizarCatalogoCompleto();
-    });
-
-    // --- PUBLICAÇÃO DIRETA VIA API DO GITHUB ---
-    async function enviarArquivoParaGithub(caminhoArquivo, conteudoTexto, mensagemCommit) {
-      const bytes = new TextEncoder().encode(conteudoTexto);
-      let binString = "";
-      bytes.forEach((b) => binString += String.fromCharCode(b));
-      const contentBase64 = btoa(binString);
-
-      return await enviarBase64ParaGithub(caminhoArquivo, contentBase64, mensagemCommit);
-    }
-
-    document.getElementById('btn-publicar-direto-gh').addEventListener('click', async () => {
-      if (!formArtigo.reportValidity()) return;
-
-      const artigo = lerDadosFormulario();
-      const mapaCategorias = {
-        cronicas: { arquivo: "js/dados-cronicas.js", variavel: "artigosCronicas" },
-        geografia: { arquivo: "js/dados-geografia.js", variavel: "artigosGeografia" },
-        lore: { arquivo: "js/dados-lore.js", variavel: "artigosLore" }
-      };
-
-      const destino = mapaCategorias[artigo.categoria];
-      feedbackGithub.style.color = "var(--tinta-principal)";
-      feedbackGithub.innerText = `⏳ Publicando "${artigo.titulo}" em ${destino.arquivo}...`;
-
-      try {
-        const todosDaCategoria = obterTodosArtigos().filter(a => a.categoria === artigo.categoria);
-        const idx = todosDaCategoria.findIndex(a => a.id === artigo.id);
-
-        if (idx >= 0) {
-          todosDaCategoria[idx] = artigo;
+        mostrarStatus('Publicando Imortal no GitHub...', 'sucesso');
+        if (idExistente) {
+          const idx = imortaisEmMemoria.findIndex(i => i.id === idExistente);
+          if (idx !== -1) imortaisEmMemoria[idx] = registro;
         } else {
-          todosDaCategoria.unshift(artigo);
+          imortaisEmMemoria.push(registro);
         }
 
-        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(todosDaCategoria, null, 2)};\n`;
-
-        await enviarArquivoParaGithub(
-          destino.arquivo,
-          novoConteudoJs,
-          `Atualiza ${artigo.categoria}: ${artigo.titulo}`
-        );
-
-        const locais = (JSON.parse(localStorage.getItem('dagmar_artigos')) || []).filter(a => a.id !== artigo.id);
-        localStorage.setItem('dagmar_artigos', JSON.stringify(locais));
-
-        feedbackGithub.style.color = "#2ea043";
-        feedbackGithub.innerText = `✅ Publicado oficialmente no GitHub! O site público atualiza em ~45 segundos.`;
-
-        cancelarEdicao();
-        renderizarCatalogoCompleto();
-      } catch (erro) {
-        feedbackGithub.style.color = "var(--carmesim)";
-        feedbackGithub.innerText = `❌ Erro: ${erro.message}`;
+        await sincronizarArquivoPoderes(`Atualizado Imortal: ${nome}`);
+        limparFormImortal();
+        renderizarListaImortaisEditor();
+        mostrarStatus(`Imortal "${nome}" publicado com sucesso!`, 'sucesso');
+      } catch (err) {
+        mostrarStatus(err.message, 'erro');
       }
     });
 
-    btnCopiarJson.addEventListener('click', async () => {
-      await navigator.clipboard.writeText(codigoExportado.value);
-      btnCopiarJson.innerText = "Copiado!";
+    // =========================================================================
+    // CRUD: FACÇÕES
+    // =========================================================================
+    document.getElementById('btn-upload-fac-brasao').addEventListener('click', () => {
+      enviarImagemWebpGitHub(
+        document.getElementById('file-fac-brasao'),
+        document.getElementById('fac-brasao'),
+        document.getElementById('preview-fac-brasao'),
+        'brasao'
+      );
     });
 
-    btnBackupGeral.addEventListener('click', () => {
-      const backupCompleto = {
-        exportadoEm: new Date().toISOString(),
-        artigosTotais: obterTodosArtigos(),
-        rascunhosLocais: JSON.parse(localStorage.getItem('dagmar_artigos')) || [],
-        pinosMapaLocais: JSON.parse(localStorage.getItem('dagmar_marcadores_mapa')) || [],
-        erasCronologia: obterErasCronologia(),
-        marcosCronologia: obterMarcosCronologia()
-      };
-      const blob = new Blob([JSON.stringify(backupCompleto, null, 2)], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup-dagmar-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
-    });
+    function limparFormFaccao() {
+      document.getElementById('faccao-editando-id').value = '';
+      document.getElementById('fac-nome').value = '';
+      document.getElementById('fac-tipo').value = '';
+      document.getElementById('fac-lema').value = '';
+      document.getElementById('fac-status').value = '';
+      document.getElementById('fac-brasao').value = '';
+      document.getElementById('fac-sede').value = '';
+      document.getElementById('fac-lideranca').value = '';
+      document.getElementById('fac-objetivos').value = '';
+      document.getElementById('fac-aliados').value = '';
+      document.getElementById('fac-rivais').value = '';
+      document.getElementById('fac-artigo-id').value = '';
+      document.getElementById('preview-fac-brasao').style.display = 'none';
+      document.querySelectorAll('input[name="fac-regiao-check"]').forEach(cb => cb.checked = false);
+    }
 
-    function renderizarCatalogoCompleto() {
-      const termo = (filtroCatalogo.value || '').trim().toLowerCase();
-      const todos = obterTodosArtigos();
-      const locaisIds = new Set((JSON.parse(localStorage.getItem('dagmar_artigos')) || []).map(a => a.id));
+    document.getElementById('btn-limpar-faccao').addEventListener('click', limparFormFaccao);
 
-      const filtrados = termo
-        ? todos.filter(a =>
-            a.titulo.toLowerCase().includes(termo) ||
-            a.categoria.toLowerCase().includes(termo) ||
-            (a.subregiao || '').toLowerCase().includes(termo)
-          )
-        : todos;
+    function renderizarListaFaccoesEditor() {
+      const container = document.getElementById('lista-faccoes-editor');
+      if (faccoesEmMemoria.length === 0) {
+        container.innerHTML = `<p style="color:var(--texto-suave);">Nenhuma facção cadastrada.</p>`;
+        return;
+      }
 
-      listaRascunhos.innerHTML = filtrados.map((art) => {
-        const ehLocal = locaisIds.has(art.id);
-        const seloOrigem = ehLocal
-          ? `<span style="color: var(--carmesim); font-weight: bold;">• Local / Pendente</span>`
-          : `<span style="color: #2ea043;">• Oficial no Site</span>`;
-
-        return `
-          <div class="item-rascunho">
-            <div>
-              <strong>${art.titulo}</strong><br>
-              <small style="color: var(--tinta-suave);">
-                ${art.categoria.toUpperCase()} • ${art.subregiao} ${seloOrigem}
-              </small>
-            </div>
-            <div class="acoes-rascunho">
-              <button type="button" class="btn-formato" onclick="carregarArtigoParaEdicao(${art.id})">✏️ Editar</button>
-              <button type="button" class="btn-formato" onclick="exportarRascunho(${art.id})">Ver JSON</button>
-              <button type="button" class="btn-excluir" onclick="excluirPublicacao(${art.id})">
-                ${ehLocal ? '🗑️ Descartar' : '🗑️ Excluir'}
-              </button>
-            </div>
+      container.innerHTML = faccoesEmMemoria.map(fac => `
+        <div class="item-registro-editor">
+          <div>
+            <strong>${fac.nome}</strong>
+            <span style="color:var(--texto-suave); font-size:0.85rem;"> · ${(fac.regioes || []).join(', ') || 'Sem região'}</span>
           </div>
-        `;
-      }).join('');
+          <div style="display:flex; gap:0.5rem;">
+            <button type="button" class="btn-acao-secundario" onclick="editarFaccao('${fac.id}')">✏️ Editar</button>
+            <button type="button" class="btn-perigo" onclick="excluirFaccao('${fac.id}')">🗑️ Excluir</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    filtroCatalogo.addEventListener('input', renderizarCatalogoCompleto);
+    window.editarFaccao = function(id) {
+      const fac = faccoesEmMemoria.find(item => item.id === id);
+      if (!fac) return;
+      document.getElementById('faccao-editando-id').value = fac.id;
+      document.getElementById('fac-nome').value = fac.nome || '';
+      document.getElementById('fac-tipo').value = fac.tipo || '';
+      document.getElementById('fac-lema').value = fac.lema || '';
+      document.getElementById('fac-status').value = fac.status || '';
+      document.getElementById('fac-brasao').value = fac.brasao || '';
+      document.getElementById('fac-sede').value = fac.sede || '';
+      document.getElementById('fac-lideranca').value = fac.lideranca || '';
+      document.getElementById('fac-objetivos').value = fac.objetivos || '';
+      document.getElementById('fac-aliados').value = fac.aliados || '';
+      document.getElementById('fac-rivais').value = fac.rivais || '';
+      document.getElementById('fac-artigo-id').value = fac.artigoId || '';
 
-    function exportarRascunho(id) {
-      const alvo = obterTodosArtigos().find(a => a.id === id);
-      if (alvo) {
-        codigoExportado.value = JSON.stringify(alvo, null, 2) + ",";
-        msgPublicado.classList.remove('escondido');
-        msgPublicado.scrollIntoView({ behavior: 'smooth' });
+      const regioesFac = Array.isArray(fac.regioes) ? fac.regioes : [];
+      document.querySelectorAll('input[name="fac-regiao-check"]').forEach(cb => {
+        cb.checked = regioesFac.includes(cb.value);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.excluirFaccao = async function(id) {
+      if (!confirm('Deseja realmente excluir esta facção e atualizar o GitHub?')) return;
+      try {
+        faccoesEmMemoria = faccoesEmMemoria.filter(item => item.id !== id);
+        await sincronizarArquivoPoderes(`Removida Facção (${id})`);
+        renderizarListaFaccoesEditor();
+        mostrarStatus('Facção removida e publicada no GitHub!', 'sucesso');
+      } catch (err) {
+        mostrarStatus(err.message, 'erro');
       }
-    }
+    };
 
-    async function excluirPublicacao(id) {
-      const alvo = obterTodosArtigos().find(a => a.id === id);
-      if (!alvo) return;
+    document.getElementById('btn-salvar-faccao').addEventListener('click', async () => {
+      const nome = document.getElementById('fac-nome').value.trim();
+      const regioesSelecionadas = Array.from(document.querySelectorAll('input[name="fac-regiao-check"]:checked'))
+        .map(cb => cb.value);
 
-      const locais = JSON.parse(localStorage.getItem('dagmar_artigos')) || [];
-      const ehApenasLocal = locais.some(a => a.id === id) && !artigosIniciais.some(a => a.id === id);
-
-      if (ehApenasLocal) {
-        if (!confirm(`Descartar o rascunho local "${alvo.titulo}"?`)) return;
-        const restantes = locais.filter(a => a.id !== id);
-        localStorage.setItem('dagmar_artigos', JSON.stringify(restantes));
-        renderizarCatalogoCompleto();
+      if (!nome) {
+        mostrarStatus('Preencha o Nome da Facção.', 'erro');
+        return;
+      }
+      if (regioesSelecionadas.length === 0) {
+        mostrarStatus('Selecione pelo menos uma Região de Atuação para a facção.', 'erro');
         return;
       }
 
-      if (!confirm(`Tem certeza que deseja EXCLUIR "${alvo.titulo}" do site oficial? Esta ação atualizará o GitHub.`)) {
-        return;
-      }
-
-      const mapaCategorias = {
-        cronicas: { arquivo: "js/dados-cronicas.js", variavel: "artigosCronicas" },
-        geografia: { arquivo: "js/dados-geografia.js", variavel: "artigosGeografia" },
-        lore: { arquivo: "js/dados-lore.js", variavel: "artigosLore" }
+      const idExistente = document.getElementById('faccao-editando-id').value;
+      const registro = {
+        id: idExistente || `faccao-${Date.now()}`,
+        nome,
+        lema: document.getElementById('fac-lema').value.trim(),
+        tipo: document.getElementById('fac-tipo').value.trim(),
+        brasao: document.getElementById('fac-brasao').value.trim(),
+        regioes: regioesSelecionadas,
+        sede: document.getElementById('fac-sede').value.trim(),
+        lideranca: document.getElementById('fac-lideranca').value.trim(),
+        status: document.getElementById('fac-status').value.trim(),
+        objetivos: document.getElementById('fac-objetivos').value.trim(),
+        aliados: document.getElementById('fac-aliados').value.trim(),
+        rivais: document.getElementById('fac-rivais').value.trim(),
+        artigoId: document.getElementById('fac-artigo-id').value
       };
-
-      const destino = mapaCategorias[alvo.categoria];
-      feedbackGithub.style.color = "var(--tinta-principal)";
-      feedbackGithub.innerText = `⏳ Excluindo "${alvo.titulo}" de ${destino.arquivo}...`;
-      feedbackGithub.scrollIntoView({ behavior: 'smooth' });
 
       try {
-        const restantesCategoria = obterTodosArtigos()
-          .filter(a => a.categoria === alvo.categoria && a.id !== id);
+        mostrarStatus('Publicando Facção no GitHub...', 'sucesso');
+        if (idExistente) {
+          const idx = faccoesEmMemoria.findIndex(f => f.id === idExistente);
+          if (idx !== -1) faccoesEmMemoria[idx] = registro;
+        } else {
+          faccoesEmMemoria.push(registro);
+        }
 
-        const novoConteudoJs = `const ${destino.variavel} = ${JSON.stringify(restantesCategoria, null, 2)};\n`;
-
-        await enviarArquivoParaGithub(
-          destino.arquivo,
-          novoConteudoJs,
-          `Remove ${alvo.categoria}: ${alvo.titulo}`
-        );
-
-        const locaisAtualizados = locais.filter(a => a.id !== id);
-        localStorage.setItem('dagmar_artigos', JSON.stringify(locaisAtualizados));
-
-        const idxInicial = artigosIniciais.findIndex(a => a.id === id);
-        if (idxInicial >= 0) artigosIniciais.splice(idxInicial, 1);
-
-        feedbackGithub.style.color = "#2ea043";
-        feedbackGithub.innerText = `✅ "${alvo.titulo}" foi excluído do GitHub! O site público atualiza em ~45 segundos.`;
-        renderizarCatalogoCompleto();
-      } catch (erro) {
-        feedbackGithub.style.color = "var(--carmesim)";
-        feedbackGithub.innerText = `❌ Erro ao excluir: ${erro.message}`;
+        await sincronizarArquivoPoderes(`Atualizada Facção: ${nome}`);
+        limparFormFaccao();
+        renderizarListaFaccoesEditor();
+        mostrarStatus(`Facção "${nome}" publicada com sucesso!`, 'sucesso');
+      } catch (err) {
+        mostrarStatus(err.message, 'erro');
       }
+    });
+
+    // =========================================================================
+    // CRUD: ARTIGOS (GEOGRAFIA, LORE, CRÔNICAS)
+    // =========================================================================
+    function renderizarListaArtigosEditor() {
+      const container = document.getElementById('lista-artigos-editor');
+      const artigos = typeof obterTodosArtigos === 'function' ? obterTodosArtigos() : [];
+      container.innerHTML = artigos.map(art => `
+        <div class="item-registro-editor">
+          <div>
+            <strong>${art.titulo}</strong>
+            <span style="color:var(--texto-suave); font-size:0.85rem;"> · ${art.categoria.toUpperCase()} (${art.subregiao || ''})</span>
+          </div>
+          <button type="button" class="btn-acao-secundario" onclick="carregarArtigoNoForm('${art.id}')">✏️ Editar</button>
+        </div>
+      `).join('');
     }
+
+    window.carregarArtigoNoForm = function(id) {
+      const art = (typeof obterTodosArtigos === 'function' ? obterTodosArtigos() : []).find(a => a.id === id);
+      if (!art) return;
+      document.getElementById('artigo-editando-id').value = art.id;
+      document.getElementById('art-categoria').value = art.categoria;
+      document.getElementById('art-subregiao').value = art.subregiao || 'Dagmar (Geral)';
+      document.getElementById('art-titulo').value = art.titulo;
+      document.getElementById('art-resumo').value = art.resumo || '';
+      document.getElementById('art-conteudo').value = art.conteudo || '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.getElementById('btn-limpar-artigo').addEventListener('click', () => {
+      document.getElementById('artigo-editando-id').value = '';
+      document.getElementById('art-titulo').value = '';
+      document.getElementById('art-resumo').value = '';
+      document.getElementById('art-conteudo').value = '';
+    });
+
+    document.getElementById('btn-publicar-artigo').addEventListener('click', async () => {
+      const categoria = document.getElementById('art-categoria').value;
+      const subregiao = document.getElementById('art-subregiao').value;
+      const titulo = document.getElementById('art-titulo').value.trim();
+      const resumo = document.getElementById('art-resumo').value.trim();
+      const conteudo = document.getElementById('art-conteudo').value.trim();
+      const idExistente = document.getElementById('artigo-editando-id').value;
+
+      if (!titulo || !conteudo) {
+        mostrarStatus('Preencha Título e Conteúdo do artigo.', 'erro');
+        return;
+      }
+
+      const mapaArquivos = {
+        geografia: { arquivo: 'js/dados-geografia.js', varName: 'DADOS_GEOGRAFIA', lista: typeof DADOS_GEOGRAFIA !== 'undefined' ? [...DADOS_GEOGRAFIA] : [] },
+        lore: { arquivo: 'js/dados-lore.js', varName: 'DADOS_LORE', lista: typeof DADOS_LORE !== 'undefined' ? [...DADOS_LORE] : [] },
+        cronicas: { arquivo: 'js/dados-cronicas.js', varName: 'DADOS_CRONICAS', lista: typeof DADOS_CRONICAS !== 'undefined' ? [...DADOS_CRONICAS] : [] }
+      };
+
+      const alvo = mapaArquivos[categoria];
+      const novoArtigo = {
+        id: idExistente || `${categoria}-${Date.now()}`,
+        categoria,
+        subregiao,
+        titulo,
+        resumo,
+        conteudo
+      };
+
+      if (idExistente) {
+        const idx = alvo.lista.findIndex(a => a.id === idExistente);
+        if (idx !== -1) alvo.lista[idx] = novoArtigo;
+        else alvo.lista.push(novoArtigo);
+      } else {
+        alvo.lista.push(novoArtigo);
+      }
+
+      const jsFinal = `const ${alvo.varName} = ${JSON.stringify(alvo.lista, null, 2)};
+`;
+      try {
+        mostrarStatus('Publicando artigo no GitHub...', 'sucesso');
+        await publicarArquivoGitHub(alvo.arquivo, utf8ParaBase64(jsFinal), `Publicado artigo: ${titulo}`);
+        mostrarStatus(`Artigo "${titulo}" publicado com sucesso em ${alvo.arquivo}!`, 'sucesso');
+      } catch (err) {
+        mostrarStatus(err.message, 'erro');
+      }
+    });
+
+    // Inicialização geral
+    carregarConfigGitHub();
+    popularOpcoesGlobais();
+    renderizarListaImortaisEditor();
+    renderizarListaFaccoesEditor();
+    renderizarListaArtigosEditor();
   </script>
 </body>
 </html>
