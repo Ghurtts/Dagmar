@@ -49,7 +49,7 @@
               <button type="button" id="btn-toggle-config-gh" class="btn-formato">🔑 Configurar Token</button>
             </div>
 
-            <div id="box-config-gh" class="escondido" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--borda-pergaminho);">
+            <div id="box-config-gh" class="escondido" style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--borda-sepia);">
               <div class="campo-grimorio" style="margin-bottom: 10px;">
                 <label for="input-github-token">Personal Access Token do GitHub (Ghurtts/Dagmar)</label>
                 <input type="password" id="input-github-token" placeholder="Cole aqui seu github_pat_...">
@@ -68,7 +68,7 @@
               <button type="button" id="btn-toggle-mundo" class="btn-formato">🌓 Expandir / Recolher</button>
             </div>
 
-            <div id="box-estado-mundo" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--borda-pergaminho);">
+            <div id="box-estado-mundo" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--borda-sepia);">
               <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px;">
                 <div class="campo-grimorio" style="margin-bottom: 0;">
                   <label for="mundo-dia">Dia</label>
@@ -143,6 +143,143 @@
               <p id="feedback-mundo-gh" style="margin-top: 10px; font-weight: 600;"></p>
             </div>
           </div>
+
+          <!-- Painel Gerenciador da Linha do Tempo (Cronologia & Eras) -->
+          <div class="box-editor" style="margin-bottom: 24px; border-left: 4px solid var(--ouro-velho, #c49a52);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="margin: 0; font-size: 1.15rem;">🕰️ Gerenciador da Linha do Tempo (Cronologia)</h3>
+                <small style="color: var(--tinta-suave);">Crie Eras, adicione ou edite marcos históricos e publique direto em cronologia.html.</small>
+              </div>
+              <button type="button" id="btn-toggle-cronologia" class="btn-formato">📜 Expandir / Recolher</button>
+            </div>
+
+            <div id="box-cronologia-editor" class="escondido" style="margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--borda-sepia);">
+              
+              <!-- Sub-seção: Adicionar Nova Era -->
+              <details style="margin-bottom: 18px; background: #14171d; padding: 12px; border-radius: 4px; border: 1px solid var(--borda-sepia);">
+                <summary style="cursor: pointer; font-family: 'IM Fell English SC', serif; color: var(--ouro-velho);">
+                  ➕ Cadastrar ou Gerenciar Eras de Dagmar
+                </summary>
+                <div style="margin-top: 12px; display: grid; grid-template-columns: 80px 1fr 1fr; gap: 10px;">
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="nova-era-ordem">Ordem</label>
+                    <input type="number" id="nova-era-ordem" value="4" min="1">
+                  </div>
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="nova-era-nome">Nome da Era *</label>
+                    <input type="text" id="nova-era-nome" placeholder="Ex: Quinta Era">
+                  </div>
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="nova-era-subtitulo">Subtítulo / Descrição</label>
+                    <input type="text" id="nova-era-subtitulo" placeholder="Ex: A era do despertar metálico">
+                  </div>
+                </div>
+                <button type="button" id="btn-adicionar-era" class="btn-formato" style="margin-top: 10px;">➕ Adicionar Era à Lista</button>
+                <div id="lista-eras-cadastradas" style="margin-top: 12px; display: flex; flex-direction: column; gap: 6px;"></div>
+              </details>
+
+              <!-- Formulário de Marco Histórico -->
+              <form id="form-marco-cronologia">
+                <input type="hidden" id="crono-editando-id" value="">
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px;">
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="crono-era">Era Histórica *</label>
+                    <select id="crono-era" required></select>
+                  </div>
+
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="crono-ano-num">Ano (Número p/ ordenar) *</label>
+                    <input type="number" id="crono-ano-num" placeholder="Ex: 412" required>
+                  </div>
+
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="crono-data-texto">Data Exibida no Card *</label>
+                    <input type="text" id="crono-data-texto" placeholder="Ex: Ano 412 ou 14 de Colheita" required>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="crono-titulo">Título do Acontecimento *</label>
+                    <input type="text" id="crono-titulo" placeholder="Ex: A Batalha da Ponte de Ferro" required>
+                  </div>
+
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="crono-tipo">Natureza do Evento</label>
+                    <select id="crono-tipo">
+                      <option value="fundacao">🏛️ Fundação & Reinos</option>
+                      <option value="guerra">⚔️ Guerra & Conflito</option>
+                      <option value="cataclismo">🌋 Cataclismo & Magia</option>
+                      <option value="politica">📜 Política & Aliança</option>
+                      <option value="campanha">🎲 Evento de Campanha</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px;">
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="crono-regiao">Região</label>
+                    <select id="crono-regiao">
+                      <option value="Dagmar (Geral)">Dagmar (Geral)</option>
+                      <option value="Rotheim">Rotheim</option>
+                      <option value="Acar">Acar</option>
+                      <option value="Estren">Estren</option>
+                      <option value="Broenia">Broenia</option>
+                      <option value="Eshen">Eshen</option>
+                      <option value="Asharya">Asharya</option>
+                      <option value="Rokesh">Rokesh</option>
+                      <option value="Nodrenya">Nodrenya</option>
+                      <option value="Venygrad">Venygrad</option>
+                      <option value="Ugradh">Ugradh</option>
+                      <option value="Ethugar">Ethugar</option>
+                      <option value="Adrary">Adrary</option>
+                      <option value="Tadror">Tadror</option>
+                      <option value="Ustrya">Ustrya</option>
+                      <option value="Mvelym">Mvelym</option>
+                      <option value="Edrya">Edrya</option>
+                      <option value="Ilha de Shairion">Ilha de Shairion</option>
+                      <option value="Ilha de Camnorr">Ilha de Camnorr</option>
+                      <option value="Ilha de Arvellian">Ilha de Arvellian</option>
+                    </select>
+                  </div>
+
+                  <div class="campo-grimorio" style="margin-bottom: 0;">
+                    <label for="crono-artigo">Vincular a um Artigo (opcional)</label>
+                    <select id="crono-artigo">
+                      <option value="">Nenhum artigo vinculado</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="campo-grimorio" style="margin-top: 12px; margin-bottom: 14px;">
+                  <label for="crono-resumo">Descrição do Marco Histórico *</label>
+                  <textarea id="crono-resumo" rows="2" placeholder="Resumo do que aconteceu neste marco..." required></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                  <button type="submit" id="btn-salvar-marco-crono" class="btn-grimorio" style="padding: 9px 18px;">
+                    ➕ Adicionar / Atualizar na Lista
+                  </button>
+                  <button type="button" id="btn-cancelar-edicao-crono" class="btn-formato escondido">
+                    ✕ Cancelar Edição
+                  </button>
+                  <button type="button" id="btn-publicar-cronologia-gh" class="btn-grimorio" style="background: #1f6feb; border-color: #1f6feb; padding: 9px 18px;">
+                    🚀 Publicar Linha do Tempo no GitHub
+                  </button>
+                </div>
+              </form>
+
+              <p id="feedback-cronologia-gh" style="margin-top: 10px; font-weight: 600;"></p>
+
+              <!-- Lista de Marcos Cadastrados -->
+              <div style="margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--borda-sepia);">
+                <strong style="display: block; margin-bottom: 10px; color: var(--ouro-velho);">📋 Marcos Cadastrados:</strong>
+                <div id="lista-marcos-cronologia-editor"></div>
+              </div>
+            </div>
+          </div>
           
           <!-- Faixa de Modo Edição -->
           <div id="banner-modo-edicao" class="box-editor aviso-sucesso escondido" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
@@ -213,7 +350,7 @@
                 </button>
               </div>
               <small id="feedback-upload-imagem" style="display: block; margin-top: 6px; font-weight: 600;"></small>
-              <div id="box-preview-imagem" class="escondido" style="margin-top: 10px; padding: 8px; border: 1px dashed var(--borda-pergaminho); border-radius: 6px; display: inline-block; max-width: 100%;">
+              <div id="box-preview-imagem" class="escondido" style="margin-top: 10px; padding: 8px; border: 1px dashed var(--borda-sepia); border-radius: 6px; display: inline-block; max-width: 100%;">
                 <img id="img-preview-editor" src="" alt="Pré-visualização" style="max-height: 180px; max-width: 100%; border-radius: 4px; display: block;">
               </div>
             </div>
@@ -284,6 +421,7 @@
   <script src="js/dados-lore.js"></script>
   <script src="js/dados-cronicas.js"></script>
   <script src="js/dados.js"></script>
+  <script src="js/dados-cronologia.js"></script>
   <script src="js/layout.js"></script>
   <script>
     const SENHA_CORRETA = "dagmar2026";
@@ -438,6 +576,226 @@ function obterTodosArtigos() {
       } catch (erro) {
         feedbackMundoGh.style.color = "var(--carmesim)";
         feedbackMundoGh.innerText = `❌ Erro: ${erro.message}`;
+      }
+    });
+
+    // --- Gerenciador da Linha do Tempo (Cronologia & Eras) ---
+    const boxCronologiaEditor = document.getElementById('box-cronologia-editor');
+    const selectCronoEra = document.getElementById('crono-era');
+    const selectCronoArtigo = document.getElementById('crono-artigo');
+    const formMarcoCronologia = document.getElementById('form-marco-cronologia');
+    const inputCronoEditandoId = document.getElementById('crono-editando-id');
+    const btnCancelarEdicaoCrono = document.getElementById('btn-cancelar-edicao-crono');
+    const feedbackCronologiaGh = document.getElementById('feedback-cronologia-gh');
+    const listaMarcosCronologiaEditor = document.getElementById('lista-marcos-cronologia-editor');
+    const listaErasCadastradas = document.getElementById('lista-eras-cadastradas');
+
+    document.getElementById('btn-toggle-cronologia').addEventListener('click', () => {
+      boxCronologiaEditor.classList.toggle('escondido');
+    });
+
+    function inicializarPainelCronologia() {
+      if (typeof obterErasCronologia !== 'function') return;
+      atualizarSelectErasCronologia();
+
+      selectCronoArtigo.innerHTML = `<option value="">Nenhum artigo vinculado</option>`;
+      obterTodosArtigos().forEach(art => {
+        selectCronoArtigo.innerHTML += `<option value="${art.id}">[${art.categoria.toUpperCase()}] ${art.titulo}</option>`;
+      });
+
+      renderizarListaMarcosCronologia();
+    }
+
+    function atualizarSelectErasCronologia() {
+      const eras = obterErasCronologia();
+      selectCronoEra.innerHTML = eras.map(e => `<option value="${e.id}">${e.ordem}. ${e.nome}</option>`).join('');
+
+      listaErasCadastradas.innerHTML = eras.map(e => `
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 10px; background: #1c2028; border: 1px solid var(--borda-sepia); border-radius: 3px; font-size: 0.88rem;">
+          <span><strong>${e.ordem}. ${e.nome}</strong> ${e.subtitulo ? `— <em>${e.subtitulo}</em>` : ''}</span>
+          <button type="button" class="btn-excluir" style="padding: 3px 8px; font-size: 0.78rem;" onclick="removerEraCronologia('${e.id}')">🗑️ Remover</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-adicionar-era').addEventListener('click', () => {
+      const nome = document.getElementById('nova-era-nome').value.trim();
+      if (!nome) {
+        alert("Digite o nome da Era.");
+        return;
+      }
+      const ordem = Number(document.getElementById('nova-era-ordem').value) || 1;
+      const subtitulo = document.getElementById('nova-era-subtitulo').value.trim();
+      const id = nome.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString().slice(-4);
+
+      const erasAtuais = obterErasCronologia();
+      erasAtuais.push({ id, ordem, nome, subtitulo });
+      localStorage.setItem("dagmar_cronologia_eras", JSON.stringify(erasAtuais));
+
+      document.getElementById('nova-era-nome').value = '';
+      document.getElementById('nova-era-subtitulo').value = '';
+      atualizarSelectErasCronologia();
+      selectCronoEra.value = id;
+    });
+
+    function removerEraCronologia(eraId) {
+      const eras = obterErasCronologia();
+      if (eras.length <= 1) {
+        alert("É necessário manter pelo menos uma Era na linha do tempo.");
+        return;
+      }
+      if (!confirm("Remover esta Era da lista?")) return;
+      const restantes = eras.filter(e => e.id !== eraId);
+      localStorage.setItem("dagmar_cronologia_eras", JSON.stringify(restantes));
+      atualizarSelectErasCronologia();
+      renderizarListaMarcosCronologia();
+    }
+
+    function renderizarListaMarcosCronologia() {
+      const eras = obterErasCronologia();
+      const mapaEras = new Map(eras.map(e => [e.id, e.nome]));
+      const marcos = [...obterMarcosCronologia()].sort((a, b) => (Number(a.anoNumerico) || 0) - (Number(b.anoNumerico) || 0));
+
+      if (marcos.length === 0) {
+        listaMarcosCronologiaEditor.innerHTML = `<small style="color: var(--tinta-suave);">Nenhum marco cadastrado ainda.</small>`;
+        return;
+      }
+
+      listaMarcosCronologiaEditor.innerHTML = marcos.map(m => `
+        <div class="item-rascunho">
+          <div>
+            <strong>${m.titulo}</strong> <span style="color: var(--ouro-velho);">(${m.dataExibicao})</span><br>
+            <small style="color: var(--tinta-suave);">
+              ${mapaEras.get(m.eraId) || m.eraId} • ${m.regiao || 'Dagmar'}
+            </small>
+          </div>
+          <div class="acoes-rascunho">
+            <button type="button" class="btn-formato" onclick="editarMarcoCronologia(${m.id})">✏️ Editar</button>
+            <button type="button" class="btn-excluir" onclick="excluirMarcoCronologia(${m.id})">🗑️ Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editarMarcoCronologia(id) {
+      const marco = obterMarcosCronologia().find(m => m.id === id);
+      if (!marco) return;
+
+      inputCronoEditandoId.value = marco.id;
+      selectCronoEra.value = marco.eraId;
+      document.getElementById('crono-ano-num').value = marco.anoNumerico;
+      document.getElementById('crono-data-texto').value = marco.dataExibicao;
+      document.getElementById('crono-titulo').value = marco.titulo;
+      document.getElementById('crono-tipo').value = marco.tipoEvento || 'fundacao';
+      document.getElementById('crono-regiao').value = marco.regiao || 'Dagmar (Geral)';
+      selectCronoArtigo.value = marco.artigoId ? String(marco.artigoId) : '';
+      document.getElementById('crono-resumo').value = marco.resumo || '';
+
+      btnCancelarEdicaoCrono.classList.remove('escondido');
+      formMarcoCronologia.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelarEdicaoMarcoCrono() {
+      inputCronoEditandoId.value = '';
+      formMarcoCronologia.reset();
+      btnCancelarEdicaoCrono.classList.add('escondido');
+    }
+
+    btnCancelarEdicaoCrono.addEventListener('click', cancelarEdicaoMarcoCrono);
+
+    function excluirMarcoCronologia(id) {
+      if (!confirm("Remover este marco da Linha do Tempo?")) return;
+      const restantes = obterMarcosCronologia().filter(m => m.id !== id);
+      localStorage.setItem("dagmar_cronologia_marcos", JSON.stringify(restantes));
+      renderizarListaMarcosCronologia();
+    }
+
+    formMarcoCronologia.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idExistente = inputCronoEditandoId.value ? Number(inputCronoEditandoId.value) : null;
+      const artigoVal = selectCronoArtigo.value;
+
+      const novoMarco = {
+        id: idExistente || Date.now(),
+        eraId: selectCronoEra.value,
+        anoNumerico: Number(document.getElementById('crono-ano-num').value),
+        dataExibicao: document.getElementById('crono-data-texto').value.trim(),
+        titulo: document.getElementById('crono-titulo').value.trim(),
+        tipoEvento: document.getElementById('crono-tipo').value,
+        regiao: document.getElementById('crono-regiao').value,
+        resumo: document.getElementById('crono-resumo').value.trim(),
+        artigoId: artigoVal ? Number(artigoVal) : null
+      };
+
+      const marcosAtuais = obterMarcosCronologia();
+      const idx = marcosAtuais.findIndex(m => m.id === novoMarco.id);
+      if (idx >= 0) {
+        marcosAtuais[idx] = novoMarco;
+      } else {
+        marcosAtuais.push(novoMarco);
+      }
+
+      localStorage.setItem("dagmar_cronologia_marcos", JSON.stringify(marcosAtuais));
+      cancelarEdicaoMarcoCrono();
+      renderizarListaMarcosCronologia();
+
+      feedbackCronologiaGh.style.color = "var(--ouro-velho)";
+      feedbackCronologiaGh.innerText = "💾 Marco salvo na lista! Clique em 'Publicar Linha do Tempo no GitHub' para tornar oficial.";
+    });
+
+    document.getElementById('btn-publicar-cronologia-gh').addEventListener('click', async () => {
+      const eras = obterErasCronologia();
+      const marcos = obterMarcosCronologia();
+
+      const conteudoCronologiaJs = `// =========================================================================
+// ERAS OFICIAIS DE DAGMAR (Editáveis pela Escrivaninha)
+// =========================================================================
+const ERAS_DAGMAR = ${JSON.stringify(eras, null, 2)};
+
+// =========================================================================
+// MARCOS HISTÓRICOS DA LINHA DO TEMPO (Publicados via Escrivaninha)
+// =========================================================================
+const marcosCronologiaIniciais = ${JSON.stringify(marcos, null, 2)};
+
+function obterErasCronologia() {
+  const erasLocais = JSON.parse(localStorage.getItem("dagmar_cronologia_eras"));
+  const base = Array.isArray(erasLocais) && erasLocais.length > 0 ? erasLocais : ERAS_DAGMAR;
+  return [...base].sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+}
+
+function obterMarcosCronologia() {
+  const salvosLocais = JSON.parse(localStorage.getItem("dagmar_cronologia_marcos"));
+  if (Array.isArray(salvosLocais)) {
+    return salvosLocais;
+  }
+  return [...marcosCronologiaIniciais];
+}
+`;
+
+      feedbackCronologiaGh.style.color = "var(--tinta-principal)";
+      feedbackCronologiaGh.innerText = "⏳ Publicando Eras e Marcos em js/dados-cronologia.js...";
+
+      try {
+        await enviarArquivoParaGithub(
+          "js/dados-cronologia.js",
+          conteudoCronologiaJs,
+          "Atualiza Linha do Tempo de Dagmar"
+        );
+
+        localStorage.removeItem("dagmar_cronologia_eras");
+        localStorage.removeItem("dagmar_cronologia_marcos");
+
+        ERAS_DAGMAR.length = 0;
+        ERAS_DAGMAR.push(...eras);
+        marcosCronologiaIniciais.length = 0;
+        marcosCronologiaIniciais.push(...marcos);
+
+        feedbackCronologiaGh.style.color = "#2ea043";
+        feedbackCronologiaGh.innerText = "✅ Linha do Tempo publicada oficialmente no GitHub! O site atualiza em ~45 segundos.";
+        renderizarListaMarcosCronologia();
+      } catch (erro) {
+        feedbackCronologiaGh.style.color = "var(--carmesim)";
+        feedbackCronologiaGh.innerText = `❌ Erro: ${erro.message}`;
       }
     });
 
@@ -614,6 +972,7 @@ function obterTodosArtigos() {
       painelMestre.classList.remove('escondido');
       atualizarStatusToken();
       preencherCamposEstadoMundo();
+      inicializarPainelCronologia();
       renderizarCatalogoCompleto();
 
       const params = new URLSearchParams(window.location.search);
@@ -778,7 +1137,9 @@ function obterTodosArtigos() {
         exportadoEm: new Date().toISOString(),
         artigosTotais: obterTodosArtigos(),
         rascunhosLocais: JSON.parse(localStorage.getItem('dagmar_artigos')) || [],
-        pinosMapaLocais: JSON.parse(localStorage.getItem('dagmar_marcadores_mapa')) || []
+        pinosMapaLocais: JSON.parse(localStorage.getItem('dagmar_marcadores_mapa')) || [],
+        erasCronologia: obterErasCronologia(),
+        marcosCronologia: obterMarcosCronologia()
       };
       const blob = new Blob([JSON.stringify(backupCompleto, null, 2)], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
