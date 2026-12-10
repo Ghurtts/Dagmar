@@ -42,7 +42,7 @@ const DADOS_IMORTAIS = [
     "anatemas": "Abraçar as trevas e a corrupção ou buscar extinguir a luz solar. Desafiar a autoridade da chama sagrada ou enfraquecer sua influência sobre o mundo. Desprezar o ciclo natural da vida ou buscar prolongar a existência além do seu tempo por meios antinaturais, como a não-vida.",
     "status": "Culto Oficial & Amplamente Venerado",
     "regiaoCulto": "Dagmar (Geral)",
-    "artigoId": ""
+    "artigoId": "1796816197925"
   },
   {
     "id": "imortal-1796921234767",
