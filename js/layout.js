@@ -3,6 +3,7 @@ const paginasMenu = [
   { nome: "Início", arquivo: "index.html" },
   { nome: "Geografia", arquivo: "geografia.html" },
   { nome: "Lore & História", arquivo: "lore.html" },
+  { nome: "Poderes de Dagmar", arquivo: "poderes.html" },
   { nome: "Linha do Tempo", arquivo: "cronologia.html" },
   { nome: "Crônicas", arquivo: "cronicas.html" }
 ];
@@ -160,7 +161,7 @@ function configurarBuscaGlobal() {
   const inputBusca = document.getElementById("input-busca-global");
   const caixaResultados = document.getElementById("resultados-busca");
 
-  if (!inputBusca || typeof obterTodosArtigos !== "function") return;
+  if (!inputBusca) return;
 
   inputBusca.addEventListener("input", () => {
     const termo = inputBusca.value.trim().toLowerCase();
@@ -170,19 +171,57 @@ function configurarBuscaGlobal() {
       return;
     }
 
-    const todos = obterTodosArtigos();
-    const encontrados = todos.filter((art) => {
-      const textoCompleto = `${art.titulo} ${art.resumo} ${art.textoCompleto || ""} ${art.subregiao} ${art.campanha || ""}`.toLowerCase();
-      return textoCompleto.includes(termo);
-    });
+    let itensEncontrados = [];
 
-    if (encontrados.length === 0) {
+    // 1. Artigos (Geografia, Lore, Crônicas)
+    if (typeof obterTodosArtigos === "function") {
+      obterTodosArtigos().forEach((art) => {
+        const textoCompleto = `${art.titulo} ${art.resumo} ${art.textoCompleto || ""} ${art.subregiao} ${art.campanha || ""}`.toLowerCase();
+        if (textoCompleto.includes(termo)) {
+          itensEncontrados.push({
+            titulo: art.titulo,
+            meta: `${art.categoria.toUpperCase()} • ${art.subregiao}`,
+            url: `artigo.html?id=${art.id}`
+          });
+        }
+      });
+    }
+
+    // 2. Os Imortais
+    if (typeof DADOS_IMORTAIS !== "undefined") {
+      DADOS_IMORTAIS.forEach((im) => {
+        const textoIm = `${im.nome} ${im.epiteto || ""} ${im.raca || ""} ${(im.dominios || []).join(" ")} ${im.regiaoCulto || ""}`.toLowerCase();
+        if (textoIm.includes(termo)) {
+          itensEncontrados.push({
+            titulo: im.nome,
+            meta: `OS IMORTAIS • Raça: ${im.raca || "Desconhecida"}`,
+            url: `poderes.html?aba=imortais`
+          });
+        }
+      });
+    }
+
+    // 3. Facções
+    if (typeof DADOS_FACCOES !== "undefined") {
+      DADOS_FACCOES.forEach((fac) => {
+        const textoFac = `${fac.nome} ${fac.lema || ""} ${fac.tipo || ""} ${fac.sede || ""} ${fac.lideranca || ""} ${(fac.regioes || []).join(" ")}`.toLowerCase();
+        if (textoFac.includes(termo)) {
+          itensEncontrados.push({
+            titulo: fac.nome,
+            meta: `FACÇÃO • ${fac.tipo || "Organização"}`,
+            url: `poderes.html?aba=faccoes`
+          });
+        }
+      });
+    }
+
+    if (itensEncontrados.length === 0) {
       caixaResultados.innerHTML = `<div class="item-busca"><span>Nenhum registro encontrado para "${inputBusca.value}".</span></div>`;
     } else {
-      caixaResultados.innerHTML = encontrados.slice(0, 8).map((art) => `
-        <a href="artigo.html?id=${art.id}" class="item-busca">
-          <strong>${art.titulo}</strong>
-          <span>${art.categoria.toUpperCase()} • ${art.subregiao}</span>
+      caixaResultados.innerHTML = itensEncontrados.slice(0, 8).map((item) => `
+        <a href="${item.url}" class="item-busca">
+          <strong>${item.titulo}</strong>
+          <span>${item.meta}</span>
         </a>
       `).join("");
     }
