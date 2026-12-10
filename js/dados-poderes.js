@@ -6,25 +6,6 @@
 
 const DADOS_IMORTAIS = [
   {
-    "id": "imortal-exemplo-1",
-    "nome": "Vaelgor, o Senhor das Cinzas",
-    "epiteto": "O Primeiro Ferreiro · Guardião da Chama Eterna",
-    "raca": "Anão",
-    "imagem": "",
-    "simbolo": "",
-    "dominios": [
-      "Fogo",
-      "Forja",
-      "Resistência",
-      "Juramentos"
-    ],
-    "editos": "Honrar a palavra empenhada, temperar o espírito nas provações e proteger os artefatos dos antigos.",
-    "anatemas": "Quebrar um juramento selado em sangue, destruir uma obra-prima por inveja ou recuar diante da tirania.",
-    "status": "Culto Oficial & Amplamente Venerado",
-    "regiaoCulto": "Dagmar (Geral)",
-    "artigoId": ""
-  },
-  {
     "id": "imortal-1796914605511",
     "nome": "Karsis",
     "epiteto": "Senhor do Fogo e da Luz",
