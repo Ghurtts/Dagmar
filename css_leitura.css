@@ -1,0 +1,330 @@
+/* =========================================================================
+   LEITURA E ÍNDICES: início, lore, crônicas, artigo, busca e 404
+   Carregado depois de css/codice.css. Estas páginas não usam mais as classes
+   antigas de css/style.css (carrossel, cards, .secao: já podadas).
+     .moldura            capa de couro: quatro cantos orn-canto + filetes duplos
+     .capa .ultima       abertura da home
+     .indice             lista de registros com selo de cera (home, índices, busca)
+     .pagina .intro      cabeçalho de página de índice
+     .filtro             filtro por região (botões com aria-pressed)
+     .folio .arvore .col registro: sumário à esquerda e texto
+     .rasgada            folha arrancada (404)
+     .era .marcos .marco linha do tempo (cronologia.html): data, eixo com selo, corpo
+     .abas .verbete      Poderes de Dagmar (poderes.html): abas e verbetes de códice
+   ========================================================================= */
+
+main { width: 100%; }
+
+/* ---------- Moldura de capa de couro (só desktop) ---------- */
+.moldura { position: absolute; inset: 0; pointer-events: none; color: #5b4330; }
+.moldura svg { position: absolute; width: 150px; height: 150px; }
+.moldura .c1 { left: 0; top: 0; }
+.moldura .c2 { right: 0; top: 0; transform: scaleX(-1); }
+.moldura .c3 { left: 0; bottom: 0; transform: scaleY(-1); }
+.moldura .c4 { right: 0; bottom: 0; transform: scale(-1); }
+.moldura i { position: absolute; border: 0 solid #5b4330; }
+.moldura .t, .moldura .b { left: 150px; right: 150px; height: 9.6px; }
+.moldura .t { top: 22px; border-top-width: 1.6px; border-bottom-width: 1px; }
+.moldura .b { bottom: 22px; border-bottom-width: 1.6px; border-top-width: 1px; }
+.moldura .l, .moldura .r { top: 150px; bottom: 150px; width: 9.6px; }
+.moldura .l { left: 22px; border-left-width: 1.6px; border-right-width: 1px; }
+.moldura .r { right: 22px; border-right-width: 1.6px; border-left-width: 1px; }
+
+/* ---------- Home: capa ---------- */
+.capa { position: relative; max-width: var(--largura); margin: 18px auto 0; padding: 64px 96px 56px; text-align: center; }
+.capa h1 { font-size: 72px; line-height: .95; margin: 0 auto 8px; }
+.capa .sub { font: italic 21px/1.4 var(--f-rotulo); color: var(--tinta-2); margin-bottom: 6px; text-wrap: balance; }
+.comece { display: inline-flex; align-items: center; min-height: 44px; font: 16px/1.3 var(--f-rotulo); color: var(--rubrica); }
+.capa .vinheta { margin: 18px auto 26px; }
+.ultima { max-width: 620px; margin: 0 auto; }
+.ultima h2 { margin: 0; font: 400 15px/1.4 var(--f-rotulo); letter-spacing: .08em; text-transform: uppercase; color: var(--rubrica); }
+.ultima h3 { font: 700 40px/1.1 var(--f-gotica); color: var(--rubrica); margin: 6px 0 2px; }
+.ultima .camp { font: italic 16px/1.4 var(--f-rotulo); color: var(--tinta-2); margin-bottom: 8px; }
+.ultima p { font-size: 18px; line-height: 1.6; }
+.ultima .ler { margin-top: 16px; }
+
+.dupla { max-width: var(--largura); margin: 40px auto 64px; padding: 0 88px; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 64px; align-items: start; }
+.dupla h2 { margin-bottom: 6px; }
+.todos { display: inline-flex; align-items: center; min-height: 44px; margin-top: 6px; font: 600 17px/1.3 var(--f-rotulo); color: var(--rubrica); }
+.regioes { list-style: none; margin: 14px 0 22px; }
+.regioes li { border-bottom: 1px solid var(--linha); }
+.regioes a { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 6px 0; text-decoration: none; color: var(--titulo); font: 600 19px/1.3 var(--f-rotulo); }
+.regioes a:hover { color: var(--rubrica); }
+.regioes .selo-cera { width: 40px; filter: drop-shadow(1px 2px 1.5px rgba(30, 14, 6, .45)); }
+.regioes small { margin-left: auto; font: 400 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+.nota { font: italic 15.5px/1.5 var(--f-rotulo); color: var(--tinta-2); margin-bottom: 18px; }
+
+/* ---------- Índice de registros com selo de cera ---------- */
+.indice { list-style: none; margin-top: 14px; }
+.indice li { display: grid; grid-template-columns: 60px minmax(0, 1fr); column-gap: 22px; padding: 12px 0; border-bottom: 1px solid var(--linha); }
+.indice .selos { position: relative; grid-row: span 3; align-self: start; margin-top: 2px; }
+.indice .selos > span { display: block; }
+.indice .selos .selo-cera { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 1.5px rgba(30, 14, 6, .45)); }
+.indice [data-selo-novo] { position: absolute; right: -20px; bottom: -40px; width: 38px; transform: rotate(-12deg); }
+.indice .num { font: 400 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+/* título com linha pontilhada até o rótulo, como num sumário de livro */
+.indice a { display: flex; align-items: baseline; gap: 8px; min-height: 32px; text-decoration: none; color: var(--titulo); font: 600 20px/1.3 var(--f-rotulo); }
+.indice a::after { content: ""; order: 1; flex: 1; min-width: 16px; border-bottom: 1.5px dotted var(--tinta-2); transform: translateY(-4px); }
+.indice a span { order: 2; font-weight: 400; font-size: 15px; color: var(--tinta-2); white-space: nowrap; }
+.indice a:hover { color: var(--rubrica); }
+.indice .data { display: flex; justify-content: space-between; gap: 12px; margin-top: 3px; font: 400 15px/1.45 var(--f-rotulo); color: var(--tinta-2); }
+.indice .data i { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: var(--f-texto); font-size: 15.5px; }
+.indice .data > span { white-space: nowrap; }
+
+/* ---------- Páginas de índice (lore, crônicas, busca) ---------- */
+.pagina { position: relative; max-width: var(--largura); margin: 18px auto 60px; padding: 84px 96px 90px; }
+.pagina > :not(.moldura) { position: relative; }
+.intro { max-width: var(--medida); }
+.intro p { font-size: 18.5px; line-height: 1.64; margin-top: 10px; color: var(--tinta); }
+.intro .filete-fino { margin-top: 18px; }
+.colunas { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 56px; align-items: start; margin-top: 34px; }
+.grupo + .grupo { margin-top: 40px; }
+.grupo h2 { margin-bottom: 2px; }
+.grupo .camp { font: italic 16px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+
+.filtro { font-family: var(--f-rotulo); }
+.filtro h2 { font-size: 24px; margin-bottom: 8px; }
+.filtro ul { list-style: none; }
+.filtro button {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 0;
+  background: none; border: 0; border-bottom: 1px solid var(--linha); cursor: pointer; text-align: left;
+  font: 400 17px/1.3 var(--f-rotulo); color: var(--tinta);
+}
+.filtro button small { margin-left: auto; font-size: 15px; color: var(--tinta-2); }
+.filtro button:hover { color: var(--rubrica); }
+.filtro button[aria-pressed=true] { color: var(--rubrica); font-weight: 600; }
+.filtro button[aria-pressed=true]::before { content: ""; width: 8px; height: 8px; background: var(--rubrica); transform: rotate(45deg); flex: none; }
+.filtro .atlas { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; font-size: 16px; }
+
+
+/* ---------- Busca ---------- */
+.busca-grande { display: flex; gap: 12px; align-items: stretch; max-width: 560px; margin-top: 22px; }
+.busca-grande input { flex: 1; min-width: 0; font: italic 18px var(--f-rotulo); }
+.busca-grande .btn { flex: none; }
+/* resultados na mesma medida dos índices: selo + texto de até 680px */
+#resultado { max-width: calc(var(--medida) + 82px); }
+.resultado-cont { font: 400 17px/1.4 var(--f-rotulo); color: var(--tinta-2); margin: 26px 0 8px; }
+.resultado-cont + .grupo { margin-top: 18px; }
+.sugestoes { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 24px; font: 17px/1.3 var(--f-rotulo); }
+.sugestoes a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; }
+.pagina mark { background: rgba(109, 26, 18, .14); color: inherit; }
+
+/* ---------- Registro (artigo) ---------- */
+.folio { position: relative; max-width: var(--largura); margin: 18px auto 60px; padding: 84px 88px 96px; display: grid; grid-template-columns: 220px minmax(0, var(--medida)); gap: 56px; justify-content: center; }
+.arvore { position: relative; padding-right: 26px; font: 400 16.5px/1.35 var(--f-rotulo); }
+.arvore .rotulo { font: 700 24px/1.1 var(--f-gotica); color: var(--rubrica); margin-bottom: 10px; }
+.arvore ul { list-style: none; }
+.arvore a { display: block; padding: 4px 0; color: var(--tinta-2); text-decoration: none; }
+.arvore a:hover { color: var(--rubrica); }
+.arvore a[aria-current] { color: var(--tinta); font-weight: 600; }
+.arvore .sub a { padding-left: 16px; font-size: 15.5px; }
+.coluna-filete { position: absolute; right: 0; top: 0; bottom: 0; width: 9px; display: flex; flex-direction: column; align-items: center; color: var(--detalhe); }
+.coluna-filete::before { content: ""; flex: 1; width: 5px; border-left: 1px solid; border-right: 1px solid; opacity: .8; order: 1; }
+.coluna-filete svg { width: 9px; height: 9px; flex: none; }
+.coluna-filete svg:last-child { order: 2; }
+
+.col { min-width: 0; }
+.col h1 { margin-bottom: 10px; }
+/* Metadados: rótulos em tinta desbotada, nada em bronze */
+.meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 20px; font: 400 15.5px/1.5 var(--f-rotulo); color: var(--tinta-2); }
+.meta dt { display: inline; }
+.meta dd { display: inline; margin: 0 0 0 4px; color: var(--tinta); font-style: italic; }
+.meta div { display: flex; align-items: baseline; }
+.meta a { color: var(--rubrica); display: inline-flex; align-items: center; min-height: 32px; }
+.col > .filete-fino { margin: 8px 0 18px; }
+
+.ferramentas { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-bottom: 24px; font: 400 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+.ferramentas .tempo { margin-right: auto; }
+.ferramentas .btn { min-height: 44px; min-width: 44px; padding: 6px 12px; font-size: 16px; }
+.ferramentas .btn[aria-pressed=true] { color: var(--rubrica); }
+
+/* Sumário recolhível só no celular */
+.neste { display: none; margin: 0 0 22px; border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); font-family: var(--f-rotulo); }
+.neste summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 600 17px/1.3 var(--f-rotulo); color: var(--rubrica); }
+.neste ol { margin: 0 0 10px 22px; }
+.neste li::marker { color: var(--tinta-2); }
+.neste a { display: inline-flex; align-items: center; min-height: 44px; color: var(--tinta); text-decoration: none; font-size: 16.5px; }
+
+/* Texto do registro; o tamanho segue a escala do leitor (A− / A+) */
+/* 33em ≈ 75 caracteres de Alegreya: a medida segue o tamanho escolhido pelo leitor */
+.col .texto { font-size: calc(18.5px * var(--escala, 1)); max-width: 33em; }
+.col .texto > p:first-of-type::first-letter {
+  float: left; font: 800 96px/.78 var(--f-gotica); color: var(--rubrica); padding: 6px 12px 0 0;
+}
+.figura-capa { margin-top: 0; }
+
+/* Wiki-link para registro inexistente: desbotado e pontilhado, com aviso no próprio texto */
+.wiki-link-quebrado { color: var(--tinta-2); cursor: help; text-decoration: underline dotted 1.5px var(--tinta-2); text-underline-offset: 4px; }
+
+.depois { margin-top: 40px; }
+.depois h2 { font-size: 28px; margin-bottom: 8px; }
+.depois ul { list-style: none; }
+.depois li a { display: inline-flex; align-items: center; min-height: 44px; font: 600 18px/1.3 var(--f-rotulo); color: var(--titulo); }
+.depois li small { font: 400 15px var(--f-rotulo); color: var(--tinta-2); margin-left: 8px; }
+.seguintes { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 34px; }
+.seguintes a { display: block; min-height: 44px; padding: 10px 0; text-decoration: none; color: var(--titulo); border-top: 1.6px solid var(--tinta-2); }
+.seguintes a small { display: block; font: italic 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+.seguintes a strong { font: 600 18px/1.3 var(--f-rotulo); }
+.seguintes a:hover strong { color: var(--rubrica); }
+.seguintes .prox { grid-column: 2; text-align: right; }
+
+.tooltip-wiki { border: 1.6px solid var(--tinta-2); outline: 1px solid var(--tinta-2); outline-offset: -5px; padding: 14px 16px; }
+.tooltip-wiki strong { color: var(--titulo); }
+
+/* Barra de progresso fina em rubrica; voltar ao topo como botão de códice */
+.barra-progresso-leitura { height: 2px; }
+.btn-voltar-topo.btn { width: auto; height: auto; background: var(--papel-claro); color: var(--titulo); font-size: 16px; }
+.btn-voltar-topo.btn:hover { transform: none; background: var(--papel-claro); color: var(--rubrica); }
+
+/* Modo foco: só o texto */
+body.modo-foco .arvore, body.modo-foco .moldura, body.modo-foco .depois, body.modo-foco .seguintes { display: none; }
+body.modo-foco .folio { grid-template-columns: minmax(0, var(--medida)); padding-top: 40px; }
+
+/* ---------- 404: folha arrancada (contorno rasgado desenhado no esboço 404-codice) ---------- */
+.rasgada { --rasgo: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0.00 1.55 L0.56 2.14 L1.33 2.33 L1.73 3.20 L2.36 3.20 L2.76 4.20 L3.49 4.20 L4.07 3.20 L4.93 3.02 L5.27 3.20 L5.81 2.81 L6.18 4.20 L6.58 3.20 L7.42 2.90 L8.16 2.26 L8.72 1.91 L9.10 2.74 L9.59 2.30 L10.09 3.84 L10.81 3.20 L11.38 2.63 L11.77 2.66 L12.38 2.46 L12.86 2.26 L13.34 1.94 L13.63 1.72 L14.38 1.24 L15.22 1.72 L15.73 2.87 L16.56 2.79 L17.05 2.81 L17.35 3.20 L18.10 3.61 L18.54 3.20 L18.90 3.20 L19.79 3.20 L20.35 3.18 L21.07 4.20 L21.87 3.20 L22.39 2.31 L23.20 2.11 L23.95 4.20 L24.82 3.20 L25.62 3.20 L26.04 2.26 L26.37 2.89 L26.68 3.20 L27.50 3.20 L27.83 2.81 L28.22 2.72 L28.59 2.21 L28.87 2.70 L29.69 4.20 L29.98 3.20 L30.35 3.12 L30.80 4.17 L31.25 3.20 L31.86 2.98 L32.17 2.55 L33.05 2.23 L33.76 1.66 L34.53 1.57 L35.02 0.98 L35.32 2.27 L36.09 2.30 L36.36 1.81 L36.90 1.37 L37.29 2.75 L37.70 2.52 L38.25 1.72 L38.75 1.09 L39.05 1.14 L39.62 0.95 L40.28 0.02 L40.97 0.46 L41.38 0.00 L41.88 0.00 L42.77 1.31 L43.22 1.12 L43.52 1.28 L44.39 1.25 L45.26 0.75 L45.64 0.42 L46.06 0.98 L46.52 0.95 L47.21 1.82 L47.85 1.75 L48.41 2.18 L49.06 2.13 L49.48 2.40 L50.36 3.20 L51.07 4.20 L51.34 3.20 L51.60 2.76 L51.91 2.58 L52.40 3.04 L53.16 4.20 L53.68 3.20 L54.07 3.20 L54.90 3.96 L55.20 3.20 L55.57 4.20 L56.22 3.20 L56.68 2.85 L57.16 2.66 L57.46 3.20 L58.04 3.07 L58.33 4.20 L59.02 3.20 L59.88 2.98 L60.39 2.72 L60.70 2.04 L61.08 2.45 L61.74 2.55 L62.45 2.29 L63.23 2.30 L63.92 2.46 L64.52 3.20 L65.40 2.37 L66.16 4.20 L66.81 3.20 L67.17 2.73 L67.77 2.95 L68.38 2.75 L69.11 3.06 L69.62 2.78 L70.22 2.95 L70.49 2.55 L71.12 3.20 L71.44 3.20 L72.03 3.20 L72.43 2.87 L73.10 2.97 L73.51 2.22 L74.01 1.87 L74.56 3.72 L75.19 3.20 L76.08 2.51 L76.59 3.17 L77.21 3.19 L77.59 3.20 L78.16 4.20 L78.94 3.20 L79.60 3.20 L80.30 3.20 L80.72 2.64 L81.48 2.91 L82.31 2.78 L82.76 2.61 L83.18 2.42 L83.62 2.48 L84.34 2.78 L85.03 2.45 L85.41 3.01 L85.70 2.86 L86.52 2.42 L86.78 2.32 L87.36 1.72 L87.85 1.30 L88.33 0.82 L88.99 0.30 L89.75 2.09 L90.30 2.20 L90.61 2.78 L90.96 2.91 L91.35 3.71 L91.70 3.09 L92.02 2.48 L92.35 1.85 L93.05 2.27 L93.36 2.30 L93.74 2.91 L94.52 3.55 L94.98 3.20 L95.46 3.20 L96.29 3.08 L96.92 3.20 L97.80 3.20 L98.51 2.94 L99.19 2.88 L99.70 2.93 L100 2.93 L100 96.80 L99.90 96.80 L99.34 96.80 L98.80 96.96 L98.08 96.80 L97.79 96.85 L97.53 96.86 L96.67 96.80 L95.80 96.34 L95.22 97.62 L94.68 97.47 L93.89 97.03 L93.54 96.80 L92.92 95.80 L92.25 96.80 L91.62 97.12 L90.80 97.06 L90.33 96.80 L89.95 96.80 L89.50 97.07 L89.17 96.80 L88.71 96.95 L88.05 97.27 L87.66 97.43 L87.24 98.05 L86.39 97.96 L86.03 97.45 L85.37 97.88 L84.98 98.16 L84.57 98.22 L84.15 97.58 L83.60 96.80 L82.90 96.80 L82.01 96.80 L81.21 95.80 L80.85 96.80 L80.40 95.80 L79.74 96.80 L79.03 96.91 L78.57 96.80 L78.24 95.80 L77.57 97.37 L77.07 97.12 L76.66 96.80 L75.77 96.96 L75.14 96.80 L74.52 96.80 L73.88 95.80 L73.50 96.92 L73.10 96.80 L72.22 97.23 L71.45 96.80 L70.88 97.18 L70.00 97.78 L69.14 97.97 L68.80 98.32 L68.34 98.37 L67.58 97.77 L66.89 98.68 L66.59 99.16 L65.84 99.06 L65.36 98.73 L64.89 99.65 L64.13 100.00 L63.36 100.00 L62.81 99.42 L62.52 99.62 L62.00 98.69 L61.22 98.75 L60.71 98.76 L60.23 98.36 L59.64 98.80 L58.92 98.18 L58.36 97.72 L57.86 97.39 L57.39 97.37 L57.01 97.09 L56.54 97.23 L55.87 96.80 L55.50 95.84 L54.99 97.22 L54.35 96.80 L53.48 96.86 L52.79 97.39 L52.04 97.67 L51.27 97.96 L50.40 97.99 L49.87 100.00 L49.58 100.00 L48.95 99.51 L48.09 98.90 L47.41 99.33 L47.15 99.21 L46.45 98.60 L45.92 98.32 L45.52 97.92 L44.94 96.80 L44.34 97.12 L44.01 96.80 L43.35 96.80 L42.75 96.80 L42.01 96.80 L41.17 96.95 L40.29 96.80 L39.63 96.80 L39.03 97.05 L38.33 96.80 L37.77 97.02 L37.30 96.80 L36.92 96.64 L36.32 98.13 L35.90 98.52 L35.06 98.77 L34.66 99.12 L33.93 99.27 L33.42 99.08 L32.88 98.70 L32.01 98.22 L31.67 97.80 L30.95 99.04 L30.59 98.82 L30.03 98.72 L29.20 98.88 L28.55 98.15 L28.00 97.87 L27.13 96.81 L26.60 97.86 L26.14 97.14 L25.33 97.12 L24.82 97.44 L23.97 97.31 L23.22 96.80 L22.42 97.14 L21.80 97.27 L21.41 98.07 L21.05 98.03 L20.62 98.04 L19.96 98.91 L19.62 98.32 L18.92 98.95 L18.03 98.92 L17.32 98.70 L16.82 98.67 L16.11 98.64 L15.78 98.27 L15.50 98.54 L15.25 98.95 L14.75 98.63 L14.22 98.44 L13.34 98.44 L12.45 97.74 L11.62 96.94 L10.97 96.91 L10.55 97.30 L10.19 96.80 L9.70 97.73 L8.87 97.76 L8.18 98.30 L7.38 98.71 L6.92 98.11 L6.28 98.45 L5.79 98.68 L5.12 97.98 L4.43 98.86 L4.16 99.07 L3.64 99.32 L3.19 99.18 L2.81 99.27 L2.15 98.71 L1.63 99.14 L1.09 99.19 L0.77 98.94 L0.00 98.94Z'/%3E%3C/svg%3E"); }
+.perdida { max-width: 760px; margin: 64px auto 72px; padding: 0 24px; }
+.rasgada {
+  position: relative; padding: 72px 64px 80px; text-align: center;
+  background: #ecdcb6 url(../img/papel/papel.webp); background-blend-mode: multiply;
+  -webkit-mask: var(--rasgo) 0 0 / 100% 100%; mask: var(--rasgo) 0 0 / 100% 100%;
+  transform: rotate(-.6deg); filter: drop-shadow(0 4px 6px rgba(30, 14, 6, .35));
+}
+.rasgada h1 { font-size: 48px; line-height: 1.05; }
+.rasgada p { font-size: 19px; line-height: 1.6; max-width: 46ch; margin: 18px auto 0; }
+.saidas { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 30px; }
+
+
+/* ---------- Linha do Tempo (cronologia.html) ---------- */
+/* Filtro com vários grupos: mais ar antes de cada título de grupo */
+.filtro ul + h2 { margin-top: 26px; }
+.era > h2 { margin-bottom: 2px; }
+.era .camp { font: italic 16.5px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+#lista > .filete { margin: 34px 0; }
+.marcos { list-style: none; margin-top: 22px; }
+/* data | eixo (régua dupla de bronze com o selo da região no ponto do marco) | corpo */
+.marco { display: grid; grid-template-columns: 132px 52px minmax(0, 1fr); column-gap: 16px; }
+.marco .quando { padding-top: 8px; text-align: right; font: italic 15.5px/1.35 var(--f-rotulo); color: var(--tinta-2); }
+.marco .quando span { display: block; font: 600 18px/1.3 var(--f-rotulo); font-style: normal; color: var(--titulo); font-variant-numeric: lining-nums; }
+.marco .eixo { position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: 4px; color: var(--detalhe); }
+.marco .eixo::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; border-left: 1px solid; border-right: 1px solid; opacity: .8; }
+.marco:first-child .eixo::before { top: 26px; }
+.marco:last-child .eixo::before { bottom: auto; height: 26px; }
+.marco:only-child .eixo::before { display: none; }
+.marco .eixo > span { position: relative; display: block; width: 44px; }
+.marco .eixo .selo-cera { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 1.5px rgba(30, 14, 6, .45)); }
+.marco .eixo svg { position: relative; width: 13px; height: 13px; margin-top: 16px; background: var(--papel); }
+.marco .corpo { padding: 6px 0 30px; max-width: var(--medida); }
+.marco h3 { font-size: 21px; }
+.marco .natureza { font: italic 15.5px/1.4 var(--f-rotulo); color: var(--tinta-2); margin-top: 1px; }
+.marco .resumo { font-size: 17.5px; line-height: 1.6; margin-top: 8px; }
+.ler-marco { display: inline-flex; align-items: center; min-height: 44px; font: 600 16px/1.3 var(--f-rotulo); }
+.sem-registro { margin-top: 8px; font: italic 15px/1.4 var(--f-rotulo); color: var(--tinta-2); }
+.marco:target .corpo h3 { color: var(--rubrica); }
+
+/* ---------- Poderes de Dagmar (poderes.html) ---------- */
+/* Abas: como a navegação, Grenze com sublinhado de rubrica na aba ativa */
+.abas { display: flex; flex-wrap: wrap; gap: 0 34px; margin-top: 30px; border-bottom: 1px solid var(--linha); }
+.abas button {
+  display: inline-flex; align-items: baseline; gap: 8px; min-height: 48px; padding: 8px 0 6px; margin-bottom: -1px;
+  background: none; border: 0; border-bottom: 2px solid transparent; cursor: pointer;
+  font: 600 22px/1.2 var(--f-rotulo); color: var(--tinta);
+}
+.abas button small { font: 400 15px var(--f-rotulo); color: var(--tinta-2); }
+.abas button:hover { color: var(--rubrica); }
+.abas button[aria-selected=true] { color: var(--rubrica); border-bottom-color: var(--rubrica); }
+.abas + .colunas { margin-top: 30px; }
+.colunas[hidden] { display: none; }
+
+/* Verbete: entrada de códice. Retrato emoldurado à esquerda (220px) e ficha + doutrina à direita */
+.verbete { max-width: 100%; scroll-margin-top: 20px; }
+.verbete + .filete { margin: 34px 0; }
+.cabeca-verbete { display: flex; align-items: center; gap: 16px; margin-bottom: 18px; }
+.cabeca-verbete h2 { margin: 0; font-size: 32px; line-height: 1.1; }
+.emblema { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.epiteto { font: italic 17.5px/1.35 var(--f-rotulo); color: var(--tinta-2); margin-top: 2px; }
+.corpo-verbete { display: block; }
+.verbete.com-retrato .corpo-verbete { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; align-items: start; }
+.coluna-retrato .retrato { margin: 0; max-width: 100%; }
+.coluna-retrato .retrato img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.coluna-dados { min-width: 0; }
+.verbete .lema { margin: 0 0 14px; font-size: 18px; line-height: 1.5; }
+.ficha-verbete { margin: 0 0 14px; border-top: 1.6px solid var(--tinta-2); border-bottom: 1px solid var(--tinta-2); }
+.ficha-verbete div { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 12px; padding: 6px 0; }
+.ficha-verbete div + div { border-top: 1px solid var(--linha); }
+.ficha-verbete dt { font: 600 15px/1.45 var(--f-rotulo); color: var(--tinta-2); }
+.ficha-verbete dd { font-size: 17px; line-height: 1.45; }
+.lugar { display: inline-flex; align-items: center; gap: 8px; margin-right: 16px; }
+.lugar > span { display: block; width: 28px; flex: none; }
+.lugar .selo-cera { display: block; width: 100%; height: auto; filter: drop-shadow(1px 2px 1.5px rgba(30, 14, 6, .45)); }
+.lugar a { display: inline-flex; align-items: center; min-height: 36px; }
+.verbete .texto { max-width: var(--medida); }
+.verbete .texto h3 { margin: 14px 0 4px; font-size: 20px; }
+.verbete .texto h3:first-child { margin-top: 4px; }
+.verbete .texto p { font-size: 17px; line-height: 1.58; }
+.verbete .ler { margin-top: 12px; }
+.verbete .sem-registro { margin-top: 12px; }
+
+/* ---------- Home: outras seções do arquivo ---------- */
+.secoes { list-style: none; margin-top: 18px; border-top: 1px solid var(--linha); }
+.secoes li { border-bottom: 1px solid var(--linha); }
+.secoes a { display: flex; align-items: baseline; gap: 12px; min-height: 48px; padding: 10px 0; text-decoration: none; color: var(--titulo); font: 600 18px/1.3 var(--f-rotulo); }
+.secoes a:hover { color: var(--rubrica); }
+.secoes small { margin-left: auto; font: italic 15px/1.4 var(--f-rotulo); color: var(--tinta-2); text-align: right; }
+
+/* ---------- Celular: uma coluna, sem moldura ---------- */
+@media (max-width: 760px) {
+  .moldura { display: none; }
+  .capa { padding: 36px 22px 30px; }
+  .capa h1 { font-size: 50px; }
+  .capa .sub { font-size: 18px; }
+  .ultima h3 { font-size: 32px; }
+  .ultima p:not(.camp) { text-align: left; }
+  .dupla { grid-template-columns: minmax(0, 1fr); padding: 0 22px; gap: 40px; }
+  .indice li { grid-template-columns: 50px minmax(0, 1fr); column-gap: 18px; }
+  .indice a { font-size: 18px; flex-wrap: wrap; column-gap: 0; }
+  .indice a::after { display: none; }
+  .indice a span { order: -1; flex-basis: 100%; white-space: normal; }
+  .indice [data-selo-novo] { right: -8px; bottom: -30px; width: 32px; }
+  .indice .data { flex-direction: column; gap: 0; }
+
+  .pagina { padding: 24px 22px 40px; margin: 0 auto; }
+  .colunas { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 24px; }
+  .filtro { order: -1; }
+  .filtro ul { display: flex; flex-wrap: wrap; gap: 0 18px; }
+  .filtro button { width: auto; border: 0; }
+  .filtro button small { margin-left: 4px; }
+
+  .busca-grande { flex-direction: column; }
+
+  .folio { grid-template-columns: minmax(0, 1fr); padding: 24px 22px 50px; margin: 0 auto; gap: 0; }
+  .arvore { display: none; }
+  .neste { display: block; }
+  .col .texto { font-size: calc(17.5px * var(--escala, 1)); }
+  .col .texto > p:first-of-type::first-letter { font-size: 76px; }
+  .ferramentas .tempo { flex-basis: 100%; }
+  .meta a { min-height: 44px; }
+  .seguintes { grid-template-columns: minmax(0, 1fr); }
+  .seguintes .prox { grid-column: 1; }
+
+  .marco { grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; }
+  .marco .quando { grid-column: 2; padding-top: 4px; text-align: left; }
+  .marco .quando span { display: inline; margin-right: 8px; }
+  .marco .eixo { grid-column: 1; grid-row: 1 / span 2; }
+  .marco .eixo > span { width: 36px; }
+  .marco .corpo { grid-column: 2; padding-top: 0; }
+  .filtro ul + h2 { margin-top: 14px; }
+
+  .abas { gap: 0 24px; margin-top: 22px; }
+  .abas button { font-size: 20px; }
+  .verbete.com-retrato .corpo-verbete { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .coluna-retrato .retrato { max-width: 240px; }
+  .ficha-verbete div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cabeca-verbete { align-items: flex-start; }
+  .emblema { width: 48px; height: 48px; }
+
+  .perdida { margin: 36px auto 48px; padding: 0 14px; }
+  .rasgada { padding: 56px 22px 60px; }
+  .rasgada h1 { font-size: 36px; }
+  .rasgada p { font-size: 17px; }
+}
+.arvore[hidden] + .col { grid-column: 1 / -1; }

@@ -80,7 +80,8 @@
     const FECHO = '<div class="filete" aria-hidden="true"><svg><use href="#orn-fecho"/></svg></div>';
 
     function verbeteImortal(im) {
-      return `<article class="verbete" id="${e(im.id)}" aria-labelledby="t-${e(im.id)}">
+      const temRetrato = im.imagem && urlSegura(im.imagem);
+      return `<article class="verbete ${temRetrato ? 'com-retrato' : ''}" id="${e(im.id)}" aria-labelledby="t-${e(im.id)}">
         <header class="cabeca-verbete">
           ${imagem(im.simbolo, `Símbolo sagrado de ${im.nome}`, 'emblema')}
           <div>
@@ -88,42 +89,51 @@
             ${im.epiteto ? `<p class="epiteto">${e(im.epiteto)}</p>` : ''}
           </div>
         </header>
-        ${retrato(im.imagem, `Retrato de ${im.nome}`)}
-        <dl class="ficha-verbete">
-          ${campo('Raça de origem', e(im.raca))}
-          ${campo('Domínios', e((im.dominios || []).join(', ')))}
-          ${campo('Culto principal', lugar(im.regiaoCulto))}
-          ${campo('Situação', e(im.status))}
-        </dl>
-        <div class="texto">
-          ${im.editos ? `<h3>Éditos</h3><p>${e(im.editos)}</p>` : ''}
-          ${im.anatemas ? `<h3>Anátemas</h3><p>${e(im.anatemas)}</p>` : ''}
+        <div class="corpo-verbete">
+          ${temRetrato ? `<div class="coluna-retrato">${retrato(im.imagem, `Retrato de ${im.nome}`)}</div>` : ''}
+          <div class="coluna-dados">
+            <dl class="ficha-verbete">
+              ${campo('Raça de origem', e(im.raca))}
+              ${campo('Domínios', e((im.dominios || []).join(', ')))}
+              ${campo('Culto principal', lugar(im.regiaoCulto))}
+              ${campo('Situação', e(im.status))}
+            </dl>
+            <div class="texto">
+              ${im.editos ? `<h3>Éditos</h3><p>${e(im.editos)}</p>` : ''}
+              ${im.anatemas ? `<h3>Anátemas</h3><p>${e(im.anatemas)}</p>` : ''}
+            </div>
+            ${leitura(im.artigoId, 'Ler o mito completo')}
+          </div>
         </div>
-        ${leitura(im.artigoId, 'Ler o mito completo')}
       </article>`;
     }
 
     function verbeteFaccao(f) {
       const regioes = Array.isArray(f.regioes) ? f.regioes : [];
-      return `<article class="verbete" id="${e(f.id)}" aria-labelledby="t-${e(f.id)}">
+      const temBrasao = f.brasao && urlSegura(f.brasao);
+      return `<article class="verbete ${temBrasao ? 'com-retrato' : ''}" id="${e(f.id)}" aria-labelledby="t-${e(f.id)}">
         <header class="cabeca-verbete">
-          ${imagem(f.brasao, `Brasão de ${f.nome}`, 'emblema')}
           <div>
             <h2 id="t-${e(f.id)}">${e(f.nome)}</h2>
             ${f.tipo ? `<p class="epiteto">${e(f.tipo)}</p>` : ''}
           </div>
         </header>
         ${f.lema ? `<blockquote class="lema"><p>${e(f.lema)}</p></blockquote>` : ''}
-        <dl class="ficha-verbete">
-          ${campo(regioes.length > 1 ? 'Regiões' : 'Região', regioes.map(lugar).join(''))}
-          ${campo('Sede', e(f.sede))}
-          ${campo('Liderança', e(f.lideranca))}
-          ${campo('Situação', e(f.status))}
-          ${campo('Aliados', e(f.aliados))}
-          ${campo('Rivais', e(f.rivais))}
-        </dl>
-        ${f.objetivos ? `<div class="texto"><h3>Objetivos</h3><p>${e(f.objetivos)}</p></div>` : ''}
-        ${leitura(f.artigoId, 'Ler o dossiê completo')}
+        <div class="corpo-verbete">
+          ${temBrasao ? `<div class="coluna-retrato">${retrato(f.brasao, `Brasão de ${f.nome}`)}</div>` : ''}
+          <div class="coluna-dados">
+            <dl class="ficha-verbete">
+              ${campo(regioes.length > 1 ? 'Regiões' : 'Região', regioes.map(lugar).join(''))}
+              ${campo('Sede', e(f.sede))}
+              ${campo('Liderança', e(f.lideranca))}
+              ${campo('Situação', e(f.status))}
+              ${campo('Aliados', e(f.aliados))}
+              ${campo('Rivais', e(f.rivais))}
+            </dl>
+            ${f.objetivos ? `<div class="texto"><h3>Objetivos</h3><p>${e(f.objetivos)}</p></div>` : ''}
+            ${leitura(f.artigoId, 'Ler o dossiê completo')}
+          </div>
+        </div>
       </article>`;
     }
 
