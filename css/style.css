@@ -92,8 +92,8 @@ h2, h3 {
 .faixa-status-campanha {
   background-color: #0e1014;
   border-bottom: 1px solid var(--borda-sepia);
-  padding: 6px 0;
-  font-size: 0.84rem;
+  padding: 5px 0;
+  font-size: 0.8rem;
   color: var(--tinta-suave);
   text-align: center;
 }
@@ -102,8 +102,10 @@ h2, h3 {
   display: flex;
   justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 10px 18px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  white-space: nowrap;
+  overflow-x: auto;
 }
 
 .faixa-status-campanha strong {
@@ -125,8 +127,8 @@ h2, h3 {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 20px 0;
-  gap: 14px;
+  padding: 12px 0;
+  gap: 8px;
 }
 
 .cabecalho-site .nav-area-colapsavel {
@@ -134,7 +136,7 @@ h2, h3 {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 20px;
+  gap: 10px 16px;
   width: 100%;
 }
 
@@ -144,7 +146,7 @@ h2, h3 {
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 24px;
+  gap: 18px;
 }
 
 .menu-lista a {
@@ -350,11 +352,12 @@ h2, h3 {
   background-color: var(--pergaminho-card);
   color: var(--tinta-principal);
   border: 1px solid var(--borda-sepia);
-  padding: 8px 18px;
+  padding: 7px 16px;
   border-radius: 3px;
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-weight: 600;
   font-size: 0.95rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -408,11 +411,88 @@ h2, h3 {
   background: linear-gradient(180deg, #232730 0%, #1c2027 100%);
   border: 1px solid var(--borda-sepia);
   border-top: 3px solid var(--ouro-velho);
-  padding: 48px;
+  padding: 44px 52px;
   border-radius: 4px;
-  max-width: 820px;
+  max-width: 740px;
   margin: 0 auto;
   box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+}
+
+.breadcrumbs-artigo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--tinta-suave);
+  margin-bottom: 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(60, 66, 79, 0.6);
+}
+
+.breadcrumbs-artigo a {
+  color: var(--ouro-velho);
+  text-decoration: none;
+  transition: color 0.15s;
+}
+
+.breadcrumbs-artigo a:hover {
+  color: var(--carmesim-hover);
+  text-decoration: underline;
+}
+
+.navegacao-sequencial-artigo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--borda-sepia);
+}
+
+.btn-seq-artigo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background-color: #161920;
+  border: 1px solid var(--borda-sepia);
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--tinta-principal);
+  transition: all 0.2s ease;
+}
+
+.btn-seq-artigo:hover {
+  border-color: var(--ouro-velho);
+  transform: translateY(-2px);
+}
+
+.btn-seq-artigo.proximo {
+  text-align: right;
+}
+
+.btn-seq-artigo small {
+  font-size: 0.8rem;
+  color: var(--ouro-velho);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.btn-seq-artigo strong {
+  font-family: 'IM Fell English SC', serif;
+  font-size: 1.02rem;
+  color: var(--tinta-principal);
+}
+
+body.tema-escuro .btn-seq-artigo {
+  background-color: #d6cfc0;
+}
+
+body.modo-foco .cabecalho-site,
+body.modo-foco .rodape-site,
+body.modo-foco #area-relacionados {
+  display: none !important;
 }
 
 .voltar-link {
@@ -1084,7 +1164,8 @@ h2, h3 {
   padding: 6px 12px;
   border-radius: 3px;
   cursor: pointer;
-  font-family: 'IM Fell English SC', serif;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-weight: 600;
   font-size: 0.92rem;
   line-height: 1.2;
   transition: all 0.2s ease;
@@ -1402,6 +1483,15 @@ body.tema-escuro .badge-sessao {
 @media (max-width: 820px) {
   .container {
     padding: 0 16px;
+  }
+
+  .faixa-status-campanha .conteudo-status {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .navegacao-sequencial-artigo {
+    grid-template-columns: 1fr;
   }
 
   .btn-menu-mobile {
