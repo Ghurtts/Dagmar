@@ -19,6 +19,24 @@ const ERAS_DAGMAR = [
     "ordem": 3,
     "nome": "Primeira Era",
     "subtitulo": "Nascimento do grande Império Drakhin"
+  },
+  {
+    "id": "segunda-era-3729",
+    "ordem": 4,
+    "nome": "Segunda Era",
+    "subtitulo": "Convergência e Segunda Desolação"
+  },
+  {
+    "id": "terceira-era-0920",
+    "ordem": 5,
+    "nome": "Terceira Era",
+    "subtitulo": "Era das Revelações"
+  },
+  {
+    "id": "quarta-era-4128",
+    "ordem": 6,
+    "nome": "Quarta Era",
+    "subtitulo": "Tempos atuais"
   }
 ];
 
