@@ -123,7 +123,7 @@ const marcosCronologiaIniciais = [
   },
   {
     "id": 1796900559754,
-    "eraId": "aurora-dos-tempos-6078",
+    "eraId": "segunda-era-3729",
     "anoNumerico": 1380,
     "dataExibicao": "21 do Mês da Natureza",
     "titulo": "Fim das Grandes Caçadas",
@@ -134,7 +134,7 @@ const marcosCronologiaIniciais = [
   },
   {
     "id": 1796900595074,
-    "eraId": "aurora-dos-tempos-6078",
+    "eraId": "segunda-era-3729",
     "anoNumerico": 2286,
     "dataExibicao": "07 do Mês da Caça",
     "titulo": "A Erupção do Monte Void",
@@ -145,10 +145,10 @@ const marcosCronologiaIniciais = [
   },
   {
     "id": 1796900639970,
-    "eraId": "aurora-dos-tempos-6078",
+    "eraId": "segunda-era-3729",
     "anoNumerico": 2974,
     "dataExibicao": "25 do Mês da Mana",
-    "titulo": "A Segunda Desolação (O Período das Luas Negras",
+    "titulo": "A Segunda Desolação (O Período das Luas Negras)",
     "tipoEvento": "cataclismo",
     "regiao": "Dagmar (Geral)",
     "resumo": "As duas luas foram arrancadas do plano material. Mergulhado em trevas e caos, o mundo viu abrirem-se fendas permanentes para o plano das Sombras do Mundo, por onde emergiram hordas demoníacas — e de onde surgiu a linhagem dos Vampiros Signores.",
