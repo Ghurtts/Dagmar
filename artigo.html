@@ -18,7 +18,7 @@
       <div class="container">
         <article id="conteudo-artigo" class="pergaminho-leitura"></article>
 
-        <div id="area-relacionados" class="escondido" style="max-width: 820px; margin: 40px auto 0;">
+        <div id="area-relacionados" class="escondido" style="max-width: 740px; margin: 40px auto 0;">
           <div class="cabecalho-secao">
             <h2 id="titulo-relacionados">Registros Relacionados</h2>
           </div>
@@ -132,8 +132,22 @@
         ? `<img src="${artigo.imagem}" alt="${artigo.titulo}" class="imagem-artigo">`
         : '';
 
+      const mapaCategoriasNav = {
+        geografia: { nome: 'Geografia', url: 'geografia.html' },
+        lore: { nome: 'Lore & História', url: 'lore.html' },
+        cronicas: { nome: 'Crônicas', url: 'cronicas.html' }
+      };
+      const infoCat = mapaCategoriasNav[artigo.categoria] || { nome: 'Início', url: 'index.html' };
+
       container.innerHTML = `
-        <a href="javascript:history.back()" class="voltar-link">← Voltar</a>
+        <nav class="breadcrumbs-artigo" aria-label="Caminho de navegação">
+          <a href="index.html">Início</a>
+          <span>›</span>
+          <a href="${infoCat.url}">${infoCat.nome}</a>
+          ${artigo.subregiao ? `<span>›</span><a href="geografia.html?regiao=${encodeURIComponent(artigo.subregiao)}">${artigo.subregiao}</a>` : ''}
+          <span>›</span>
+          <span style="color: var(--tinta-principal);">${artigo.titulo}</span>
+        </nav>
         
         <div class="badges-cronica">
           <span class="badge-info badge-sessao">${artigo.sessao || artigo.categoria}</span>
@@ -236,6 +250,39 @@
           </div>
         `;
         container.appendChild(blocoBacklinks);
+      }
+
+      // Navegação Sequencial (Registro Anterior / Próximo dentro da mesma categoria/campanha)
+      const grupoSequencia = todosArtigos.filter(item => {
+        if (item.categoria !== artigo.categoria) return false;
+        if (artigo.categoria === 'cronicas' && artigo.campanha) {
+          return item.campanha === artigo.campanha;
+        }
+        return true;
+      });
+      const indiceAtual = grupoSequencia.findIndex(item => item.id === artigo.id);
+      const artAnterior = indiceAtual > 0 ? grupoSequencia[indiceAtual - 1] : null;
+      const artProximo = (indiceAtual !== -1 && indiceAtual < grupoSequencia.length - 1) ? grupoSequencia[indiceAtual + 1] : null;
+
+      if (artAnterior || artProximo) {
+        const navSeq = document.createElement('nav');
+        navSeq.className = 'navegacao-sequencial-artigo';
+        navSeq.setAttribute('aria-label', 'Navegação entre registros');
+        navSeq.innerHTML = `
+          ${artAnterior ? `
+            <a href="artigo.html?id=${artAnterior.id}" class="btn-seq-artigo anterior">
+              <small>← Registro Anterior</small>
+              <strong>${artAnterior.titulo}</strong>
+            </a>
+          ` : '<div></div>'}
+          ${artProximo ? `
+            <a href="artigo.html?id=${artProximo.id}" class="btn-seq-artigo proximo">
+              <small>Próximo Registro →</small>
+              <strong>${artProximo.titulo}</strong>
+            </a>
+          ` : '<div></div>'}
+        `;
+        container.appendChild(navSeq);
       }
 
       // Artigos relacionados da mesma região
