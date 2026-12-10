@@ -13,6 +13,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/codice.css">
   <link rel="stylesheet" href="css/leitura.css">
 </head>
@@ -27,32 +28,27 @@
       <p>As divindades que moldaram o mundo e as forças mortais que disputam seu destino.</p>
       <div class="filete-fino" aria-hidden="true"><svg><use href="#orn-losango"/></svg></div>
     </div>
-
     <div class="abas" role="tablist" aria-label="Poderes de Dagmar">
       <button type="button" role="tab" id="aba-imortais" aria-controls="painel-imortais" data-aba="imortais">Os Imortais<small id="n-imortais"></small></button>
       <button type="button" role="tab" id="aba-faccoes" aria-controls="painel-faccoes" data-aba="faccoes">Facções<small id="n-faccoes"></small></button>
     </div>
-
     <div class="colunas" role="tabpanel" id="painel-imortais" aria-labelledby="aba-imortais">
       <div id="lista-imortais" class="grade-poderes"></div>
       <nav class="filtro" aria-labelledby="f-raca"><h2 id="f-raca">Por raça de origem</h2><ul id="filtro-raca"></ul></nav>
     </div>
-
     <div class="colunas" role="tabpanel" id="painel-faccoes" aria-labelledby="aba-faccoes" hidden>
       <div id="lista-faccoes" class="grade-poderes"></div>
       <nav class="filtro" aria-labelledby="f-regiao"><h2 id="f-regiao">Por região de atuação</h2><ul id="filtro-regiao"></ul><a class="atlas" href="geografia.html">Ver as regiões no Atlas</a></nav>
     </div>
   </main>
 
-  <dialog id="dialogo-poder" class="dialogo-codice" aria-labelledby="dialogo-poder-titulo">
-    <div class="dialogo-corpo">
-      <div class="dialogo-topo">
-        <div id="dialogo-poder-cabeca"></div>
-        <button type="button" id="dialogo-poder-fechar" class="btn">Fechar</button>
-      </div>
-      <div class="filete" aria-hidden="true"><svg><use href="#orn-fecho"/></svg></div>
-      <div id="dialogo-poder-conteudo"></div>
+  <dialog id="dialogo-poder" class="dialogo-poder" aria-labelledby="dialogo-poder-titulo">
+    <div class="dialogo-poder-topo">
+      <div id="dialogo-poder-cabeca"></div>
+      <button type="button" id="dialogo-poder-fechar" class="btn">Fechar</button>
     </div>
+    <div class="filete" aria-hidden="true"><svg><use href="#orn-fecho"/></svg></div>
+    <div id="dialogo-poder-conteudo" class="verbete"></div>
   </dialog>
 
   <footer id="footer-principal" class="rodape-site"></footer>
@@ -114,7 +110,7 @@
         </div>
         ${textoResumo ? `<p class="carta-resumo">${e(resumir(textoResumo))}</p>` : ''}
         <div class="carta-rodape">
-          <button type="button" class="btn" data-abrir-imortal="${e(im.id)}">Ver detalhes</button>
+          <button type="button" class="btn">Ver detalhes</button>
         </div>
       </article>`;
     }
@@ -131,7 +127,7 @@
         </div>
         ${textoResumo ? `<p class="carta-resumo">${e(resumir(textoResumo))}</p>` : ''}
         <div class="carta-rodape">
-          <button type="button" class="btn" data-abrir-faccao="${e(f.id)}">Ver detalhes</button>
+          <button type="button" class="btn">Ver detalhes</button>
         </div>
       </article>`;
     }
