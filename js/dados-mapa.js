@@ -78,5 +78,15 @@ const marcadoresIniciaisMapa = [
 
 function obterTodosMarcadoresMapa() {
   const salvosLocais = JSON.parse(localStorage.getItem("dagmar_marcadores_mapa")) || [];
-  return [...marcadoresIniciaisMapa, ...salvosLocais];
+  const excluidos = new Set(JSON.parse(localStorage.getItem("dagmar_marcadores_excluidos")) || []);
+  const mapEditados = new Map(salvosLocais.map(p => [p.id, p]));
+
+  const baseConsolidada = marcadoresIniciaisMapa
+    .filter(p => !excluidos.has(p.id))
+    .map(p => mapEditados.get(p.id) || p);
+
+  const idsBase = new Set(marcadoresIniciaisMapa.map(p => p.id));
+  const novosLocais = salvosLocais.filter(p => !idsBase.has(p.id) && !excluidos.has(p.id));
+
+  return [...baseConsolidada, ...novosLocais];
 }
