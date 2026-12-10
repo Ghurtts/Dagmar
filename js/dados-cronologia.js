@@ -98,6 +98,17 @@ const marcosCronologiaIniciais = [
     "regiao": "Dagmar (Geral)",
     "resumo": "As grandes cadeias vulcânicas de Dagmar entraram em erupção simultânea. Nuvens de fuligem cobriram o céu por anos, trazendo fome, frio extremo e morte em escala continental, encerrando a Primeira Era.",
     "artigoId": null
+  },
+  {
+    "id": 1796900366746,
+    "eraId": "segunda-era-3729",
+    "anoNumerico": 245,
+    "dataExibicao": "10 do Mês da Mana",
+    "titulo": "A Convergência",
+    "tipoEvento": "cataclismo",
+    "regiao": "Dagmar (Geral)",
+    "resumo": "As barreiras planares que isolavam o universo de Aegis romperam-se temporariamente, conectando o mundo a realidades distantes e trazendo novas raças e linhagens para estas terras.",
+    "artigoId": null
   }
 ];
 
