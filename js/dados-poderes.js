@@ -43,6 +43,24 @@ const DADOS_IMORTAIS = [
     "status": "Culto Oficial & Amplamente Venerado",
     "regiaoCulto": "Dagmar (Geral)",
     "artigoId": ""
+  },
+  {
+    "id": "imortal-1796921234767",
+    "nome": "Alenia",
+    "epiteto": "Senhora das Areias",
+    "raca": "Elfo",
+    "imagem": "img/poderes/imagem-imagem-mxhsgrxt.webp",
+    "simbolo": "img/poderes/simbolo-simbolo-mxhsh3uu.webp",
+    "dominios": [
+      "Tempo",
+      "Morte",
+      "Decadência"
+    ],
+    "editos": "TEste",
+    "anatemas": "teste",
+    "status": "Culto Oficial & Amplamente Venerado",
+    "regiaoCulto": "Estren",
+    "artigoId": ""
   }
 ];
 
