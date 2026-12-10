@@ -48,7 +48,7 @@ const marcosCronologiaIniciais = [
     "id": 1796899929205,
     "eraId": "primeira-era-6563",
     "anoNumerico": 1,
-    "dataExibicao": "18 do Fogo",
+    "dataExibicao": "18 do Mês do Fogo",
     "titulo": "Fundação do Império Drakhin",
     "tipoEvento": "fundacao",
     "regiao": "Dagmar (Geral)",
@@ -59,7 +59,7 @@ const marcosCronologiaIniciais = [
     "id": 1796899995934,
     "eraId": "primeira-era-6563",
     "anoNumerico": 1687,
-    "dataExibicao": "29 da Terra",
+    "dataExibicao": "29 do Mês da Terra",
     "titulo": "Queda dos Dragões",
     "tipoEvento": "cataclismo",
     "regiao": "Dagmar (Geral)",
@@ -70,11 +70,33 @@ const marcosCronologiaIniciais = [
     "id": 1796900056106,
     "eraId": "primeira-era-6563",
     "anoNumerico": 1690,
-    "dataExibicao": "02 da Água",
+    "dataExibicao": "02 do Mês da Água",
     "titulo": "Início das Grandes Caçadas",
     "tipoEvento": "guerra",
     "regiao": "Dagmar (Geral)",
     "resumo": "que começou como uma necessidade de defesa contra as feras enlouquecidas rapidamente degenerou em busca por glória, troféus e prestígio, com ordens drakhins partindo para caçar dragões indiscriminadamente.",
+    "artigoId": null
+  },
+  {
+    "id": 1796900206507,
+    "eraId": "primeira-era-6563",
+    "anoNumerico": 2959,
+    "dataExibicao": "38 do Mês do Ar",
+    "titulo": "O Massacre da Baía da Chama do Dragão",
+    "tipoEvento": "guerra",
+    "regiao": "Dagmar (Geral)",
+    "resumo": "Uma massiva invasão kheldon atingiu a Baía Oeste — região hoje pertencente à Nodrenya — resultando em um confronto devastador que marcou para sempre a geografia e a memória da fronteira norte.",
+    "artigoId": null
+  },
+  {
+    "id": 1796900299411,
+    "eraId": "primeira-era-6563",
+    "anoNumerico": 3739,
+    "dataExibicao": "40 do Mês da Fúria",
+    "titulo": "Primeira Desolação (O Inverdo das Cinzas)",
+    "tipoEvento": "cataclismo",
+    "regiao": "Dagmar (Geral)",
+    "resumo": "As grandes cadeias vulcânicas de Dagmar entraram em erupção simultânea. Nuvens de fuligem cobriram o céu por anos, trazendo fome, frio extremo e morte em escala continental, encerrando a Primeira Era.",
     "artigoId": null
   }
 ];
