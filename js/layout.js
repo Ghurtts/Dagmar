@@ -3,6 +3,7 @@ const paginasMenu = [
   { nome: "Início", arquivo: "index.html" },
   { nome: "Geografia", arquivo: "geografia.html" },
   { nome: "Lore & História", arquivo: "lore.html" },
+  { nome: "Linha do Tempo", arquivo: "cronologia.html" },
   { nome: "Crônicas", arquivo: "cronicas.html" }
 ];
 
