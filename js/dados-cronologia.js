@@ -109,6 +109,50 @@ const marcosCronologiaIniciais = [
     "regiao": "Dagmar (Geral)",
     "resumo": "As barreiras planares que isolavam o universo de Aegis romperam-se temporariamente, conectando o mundo a realidades distantes e trazendo novas raças e linhagens para estas terras.",
     "artigoId": null
+  },
+  {
+    "id": 1796900509393,
+    "eraId": "segunda-era-3729",
+    "anoNumerico": 255,
+    "dataExibicao": "06 do Mês da Fúria",
+    "titulo": "O Tratado de Khejosh",
+    "tipoEvento": "politica",
+    "regiao": "Dagmar (Geral)",
+    "resumo": "Após uma década de tensões e contatos iniciais, selou-se o pacto diplomático entre os povos nativos de Aegis e as raças recém-chegadas, integrando-as à ordem continental.",
+    "artigoId": null
+  },
+  {
+    "id": 1796900559754,
+    "eraId": "aurora-dos-tempos-6078",
+    "anoNumerico": 1380,
+    "dataExibicao": "21 do Mês da Natureza",
+    "titulo": "Fim das Grandes Caçadas",
+    "tipoEvento": "guerra",
+    "regiao": "Dagmar (Geral)",
+    "resumo": "Após milênios de perseguição implacável iniciada ainda na Primeira Era, os drakhins abateram os últimos dragões vivos conhecidos em Dagmar, selando a extinção de seus antigos mestres.",
+    "artigoId": null
+  },
+  {
+    "id": 1796900595074,
+    "eraId": "aurora-dos-tempos-6078",
+    "anoNumerico": 2286,
+    "dataExibicao": "07 do Mês da Caça",
+    "titulo": "A Erupção do Monte Void",
+    "tipoEvento": "cataclismo",
+    "regiao": "Dagmar (Geral)",
+    "resumo": "Um cataclismo geológico e arcano abalou as terras próximas ao Monte Void, deixando cicatrizes profundas na região.",
+    "artigoId": null
+  },
+  {
+    "id": 1796900639970,
+    "eraId": "aurora-dos-tempos-6078",
+    "anoNumerico": 2974,
+    "dataExibicao": "25 do Mês da Mana",
+    "titulo": "A Segunda Desolação (O Período das Luas Negras",
+    "tipoEvento": "cataclismo",
+    "regiao": "Dagmar (Geral)",
+    "resumo": "As duas luas foram arrancadas do plano material. Mergulhado em trevas e caos, o mundo viu abrirem-se fendas permanentes para o plano das Sombras do Mundo, por onde emergiram hordas demoníacas — e de onde surgiu a linhagem dos Vampiros Signores.",
+    "artigoId": null
   }
 ];
 
