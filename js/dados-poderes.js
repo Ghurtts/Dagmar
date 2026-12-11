@@ -6,26 +6,6 @@
 
 const DADOS_IMORTAIS = [
   {
-    "id": "imortal-1796928725867",
-    "nome": "Aradis",
-    "epiteto": "A Regente da Natureza",
-    "raca": "Elfo",
-    "imagem": "img/poderes/aradis-imagem-mxhwyk60.webp",
-    "simbolo": "img/poderes/aradis-simbolo-mxhwytcc.webp",
-    "dominios": [
-      "Natureza",
-      "Cura",
-      "Criação",
-      "Terra"
-    ],
-    "resumo": "Aradis é a Imortal que sustenta o pulsar da vida em todas as suas manifestações, guardando um vínculo profundo com a terra, as matas e as criaturas que as habitam. Nela residem a beleza indomada do mundo natural, o ímpeto do crescimento, a fertilidade do solo e o poder da cura. Retratada com uma presença vibrante e radiante, ela personifica a vitalidade incessante dos ciclos de renovação, atuando como a força que tece a harmonia e o equilíbrio entre todos os seres vivos, tanto no plano material quanto além dele.\n\nSeu domínio extraplanar é Grisária, um reino de esplendor selvagem e indomado, onde florestas ancestrais se perdem no horizonte, rios cristalinos cortam vales profundos e montanhas transbordam de flora e fauna exuberantes. Em Grisária, o ar é puro e revigorante, perpetuamente perfumado pelo frescor da relva e embalado pelo canto incessante dos pássaros.",
-    "editos": "Respeite e proteja toda forma de vida natural. Promova o crescimento e a fertilidade da terra, zelando pelo equilíbrio do meio ambiente. Busque a cura e a renovação, tanto para si quanto para o mundo ao seu redor.",
-    "anatemas": "Causar danos gratuitos ou destruição desnecessária à natureza e aos seres vivos. Perturbar ou corromper os ciclos naturais da vida e da terra. Negligenciar a harmonia e a interdependência entre as criaturas e seu habitat.",
-    "status": "Culto Oficial & Amplamente Venerado",
-    "regiaoCulto": "Dagmar (Geral)",
-    "artigoId": ""
-  },
-  {
     "id": "imortal-1796929230563",
     "nome": "Balathor",
     "epiteto": "O Senhor da Guerra",
