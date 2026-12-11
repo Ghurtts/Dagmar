@@ -6,25 +6,6 @@
 
 const DADOS_IMORTAIS = [
   {
-    "id": "imortal-1796921011342",
-    "nome": "Karsis",
-    "epiteto": "O Sol Inabalável · Chama da Pureza",
-    "raca": "Humano",
-    "imagem": "img/poderes/karsis-imagem-mxhsd1xl.webp",
-    "simbolo": "img/poderes/karsis-simbolo-mxhw4v0j.webp",
-    "dominios": [
-      "Sol",
-      "Fogo",
-      "Fervor",
-      "Poder"
-    ],
-    "editos": "Buscar a luz e a pureza em todas as ações e pensamentos. Defender a vida e a santidade da luz contra todas as formas de corrupção e trevas. Honrar o sol como fonte primordial de vida e energia, vivendo em harmonia com sua claridade.",
-    "anatemas": "Abraçar as trevas e a corrupção ou buscar extinguir a luz solar. Desafiar a autoridade da chama sagrada ou enfraquecer sua influência sobre o mundo. Desprezar o ciclo natural da vida ou buscar prolongar a existência além do seu tempo por meios antinaturais, como a não-vida.",
-    "status": "Culto Oficial & Amplamente Venerado",
-    "regiaoCulto": "Dagmar (Geral)",
-    "artigoId": "1796816197925"
-  },
-  {
     "id": "imortal-1796928284654",
     "nome": "Aenna",
     "epiteto": "Senhora do Gélido Abismo",
